@@ -128,7 +128,7 @@
 	"Disarm when the lock is unlocked": "门锁解锁时撤防",
 	"Disarmed": "已撤防",
 	"Disarming means somebody comes home – often before the phone is in the Wi-Fi. So the presence simulation stops at once. Here you choose what happens when the presence detection still says nobody is at home.": "撤防意味着有人回家 – 往往在手机连上 Wi-Fi 之前。因此在家模拟会立即停止。这里选择当在家检测仍显示无人在家时如何处理。",
-	"Disarms like the PIN, but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.": "与 PIN 一样撤防，但会静默向消息服务发送报警 – 用于有人强迫您关闭系统的情况。必须与 PIN 不同。",
+	"Works like the PIN (disarm, acknowledge, arm), but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.": "与 PIN 作用相同（撤防、确认、布防），但会向消息服务发送静默报警——用于有人强迫你撤防的情况。必须与 PIN 不同。",
 	"Do not arm": "不布防",
 	"Do nothing": "不做任何操作",
 	"Do you want to use the assistant?": "您想使用助手吗？",

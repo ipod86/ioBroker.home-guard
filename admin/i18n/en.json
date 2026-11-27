@@ -541,7 +541,7 @@
 	"Window handles with 0 = closed, 1 = tilted, 2 = open: tilted is no alarm in perimeter and night protection, fully open is. In full protection tilted counts as open.": "Window handles with 0 = closed, 1 = tilted, 2 = open: tilted is no alarm in perimeter and night protection, fully open is. In full protection tilted counts as open.",
 	"Arm and leave them out until they are closed": "Arm and leave them out until they are closed",
 	"Duress PIN (optional)": "Duress PIN (optional)",
-	"Disarms like the PIN, but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.": "Disarms like the PIN, but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.",
+	"Works like the PIN (disarm, acknowledge, arm), but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.": "Works like the PIN (disarm, acknowledge, arm), but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.",
 	"Walk test": "Walk test",
 	"Checks that every sensor works: start it while the system is disarmed, then open every door and window and walk past every motion detector. Home Guard ticks off every sensor that reports and tells you at the end which ones stayed silent (empty battery, wrong state). Arming ends it.": "Checks that every sensor works: start it while the system is disarmed, then open every door and window and walk past every motion detector. Home Guard ticks off every sensor that reports and tells you at the end which ones stayed silent (empty battery, wrong state). Arming ends it.",
 	"Walk test duration (min)": "Walk test duration (min)",

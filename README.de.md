@@ -18,7 +18,7 @@ Home Guard vereint eine Alarmanlage und eine Anwesenheitssimulation in einem Ada
 - **Ausgangsverzögerung** je Modus, **sofort scharf**, wenn die Haustür zufällt, **Eingangsverzögerung** (stiller Alarm) für verzögerte Sensoren wie die Haustür.
 - **Offen-Fenster-Prüfung** beim Scharfschalten: warnen und trotzdem scharf, verweigern, ignorieren oder **ausnehmen** – offene Kontakte bleiben außen vor und sind wieder scharf, sobald sie geschlossen werden. Gekippte Fenster (Wert 1) zählen als offen; mit **„gekippt ist ok“** je Fenstergriff (0 = zu, 1 = gekippt, 2 = offen) ist gekippt im Hüll- und Nachtschutz kein Alarm, ganz offen schon.
 - **Bewegungsmelder** lösen erst aus, wenn mehrere verschiedene Melder innerhalb einer einstellbaren Zeit (Standard 120 s) melden – eine Katze oder ein Vorhang allein ist kein Alarm. Während der Eingangsverzögerung sind die Innen-Sensoren Mitläufer: Wer an den Bewegungsmeldern vorbei zum Panel geht, löst keinen Alarm aus.
-- **PIN** (verschlüsselt gespeichert), auf Wunsch auch zum Scharfschalten; Meldung nach Fehleingaben und Sperre der PIN-Eingabe für einige Minuten gegen Ausprobieren. Optional eine **Bedrohungs-PIN**: schaltet unscharf wie die PIN, schickt aber still einen Alarm an die Messenger.
+- **PIN** (verschlüsselt gespeichert), auf Wunsch auch zum Scharfschalten; Meldung nach Fehleingaben und Sperre der PIN-Eingabe für einige Minuten gegen Ausprobieren. Optional eine **Bedrohungs-PIN**: wirkt wie die PIN (unscharf schalten, quittieren, scharf schalten), schickt aber still einen Alarm an die Messenger.
 - **Türschloss** (z. B. Nuki) schaltet beim Aufschließen unscharf, **Anwesenheit** (Personen, Handys) schaltet scharf, wenn der Letzte geht, und den Vollschutz unscharf, wenn jemand heimkommt. **Nach dem Unscharfschalten ohne Anwesenheit** endet die Anwesenheitssimulation sofort; wählbar ist, ob sie aus bleibt, bis wieder scharf geschaltet wird (Standard), nach einigen Minuten wieder laufen darf oder sich die Anlage nach einigen Minuten wieder scharf schaltet, wenn die Anwesenheitserkennung weiter niemanden zu Hause sieht.
 - **Benachrichtigungen** direkt an Telegram, E-Mail, Pushover, Pushsafer, Gotify, WhatsApp und Signal (CallMeBot), SMS (gsmsms, seven.io), Discord, MAX, die ioBroker Visu App (iot) und Synology Chat – jeweils im eigenen Format mit den Feldern, die der Messenger braucht; angeboten werden nur installierte Messenger; zusätzlich an den Benachrichtigungsmanager selbst; Alarmmeldung wiederholen bis quittiert; **Sprachausgabe** (z. B. Alexa, SayIt).
 - **Bei Alarm**: Lampen an oder blinkend (danach wieder wie vorher), Sirenen, beliebige Geräte über eine Aktionstabelle (z. B. Tür abschließen beim Scharfschalten, Rollläden runter, Kameraaufnahme).
@@ -171,7 +171,7 @@ Home Guard ist eine Hausautomations-Hilfe, keine zertifizierte Alarmanlage. Sie 
 	### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
-* (ipod86) Fix: Quittieren oder Scharfschalten mit der Bedrohungs-PIN meldet im stillen Alarm und im Log nicht mehr „ausgeschaltet“
+* (ipod86) Fix: Quittieren oder Scharfschalten mit der Bedrohungs-PIN meldet im stillen Alarm und im Log nicht mehr „ausgeschaltet“; abgelehntes Scharfschalten wird als solches gemeldet; der Hilfetext nennt alle drei Verwendungen
 * (ipod86) Fix: ein Echo-Alarm, der mitten in einer Runde quittiert wird, hört sofort auf – die übrigen Echos spielen nicht noch eine Runde in Alarmlautstärke
 * (ipod86) Fix: Übersetzungen der 0.5.3-Neuigkeiten (Datenpunkt `control.ackPin` bleibt unverändert)
 

@@ -128,7 +128,7 @@
 	"Disarm when the lock is unlocked": "Uitschakelen wanneer het slot wordt ontgrendeld",
 	"Disarmed": "Uitgeschakeld",
 	"Disarming means somebody comes home – often before the phone is in the Wi-Fi. So the presence simulation stops at once. Here you choose what happens when the presence detection still says nobody is at home.": "Uitschakelen betekent: iemand komt thuis – vaak voordat de telefoon op de wifi zit. Daarom stopt de aanwezigheidssimulatie meteen. Hier kies je wat er gebeurt als de aanwezigheidsdetectie toch nog \"niemand thuis\" meldt.",
-	"Disarms like the PIN, but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.": "Schakelt uit zoals de pincode, maar stuurt stil een alarm naar de messengers – voor als iemand je dwingt uit te schakelen. Moet verschillen van de pincode.",
+	"Works like the PIN (disarm, acknowledge, arm), but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.": "Werkt als de pincode (uitschakelen, bevestigen, inschakelen), maar stuurt een stil alarm naar de messengers – voor als iemand je dwingt uit te schakelen. Moet verschillen van de pincode.",
 	"Do not arm": "Niet inschakelen",
 	"Do nothing": "Niets doen",
 	"Do you want to use the assistant?": "Wilt u gebruik maken van de assistent?",

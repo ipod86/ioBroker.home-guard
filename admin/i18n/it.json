@@ -128,7 +128,7 @@
 	"Disarm when the lock is unlocked": "Disinserire quando la serratura viene sbloccata",
 	"Disarmed": "Disinserito",
 	"Disarming means somebody comes home – often before the phone is in the Wi-Fi. So the presence simulation stops at once. Here you choose what happens when the presence detection still says nobody is at home.": "Disinserire significa che qualcuno rientra – spesso prima che il telefono sia nel Wi-Fi. Per questo la simulazione di presenza si ferma subito. Qui scegli cosa succede se il rilevamento di presenza indica ancora che non c'è nessuno in casa.",
-	"Disarms like the PIN, but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.": "Disinserisce come il PIN, ma invia in silenzio un allarme ai messenger – per quando qualcuno ti costringe a spegnere. Deve essere diverso dal PIN.",
+	"Works like the PIN (disarm, acknowledge, arm), but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.": "Funziona come il PIN (disinserire, confermare, inserire), ma invia un allarme silenzioso ai messenger – per quando qualcuno ti costringe a disinserire. Deve essere diverso dal PIN.",
 	"Do not arm": "Non inserire",
 	"Do nothing": "Non fare nulla",
 	"Do you want to use the assistant?": "Vuoi utilizzare l'assistente?",

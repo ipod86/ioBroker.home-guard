@@ -128,7 +128,7 @@
 	"Disarm when the lock is unlocked": "Unscharf schalten, wenn das Schloss aufgeschlossen wird",
 	"Disarmed": "Unscharf geschaltet",
 	"Disarming means somebody comes home – often before the phone is in the Wi-Fi. So the presence simulation stops at once. Here you choose what happens when the presence detection still says nobody is at home.": "Unscharfschalten heißt: Jemand kommt heim – oft, bevor das Handy im WLAN ist. Deshalb endet die Anwesenheitssimulation sofort. Hier wählst du, was passiert, wenn die Anwesenheitserkennung trotzdem weiter „niemand zu Hause“ meldet.",
-	"Disarms like the PIN, but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.": "Schaltet unscharf wie die PIN, schickt aber still einen Alarm an die Messenger – für den Fall, dass dich jemand zum Ausschalten zwingt. Muss sich von der PIN unterscheiden.",
+	"Works like the PIN (disarm, acknowledge, arm), but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.": "Wirkt wie die PIN (unscharf schalten, quittieren, scharf schalten), schickt aber still einen Alarm an die Messenger – für den Fall, dass dich jemand zum Ausschalten zwingt. Muss sich von der PIN unterscheiden.",
 	"Do not arm": "Nicht scharf schalten",
 	"Do nothing": "Nichts tun",
 	"Do you want to use the assistant?": "Möchtest du den Assistenten nutzen?",

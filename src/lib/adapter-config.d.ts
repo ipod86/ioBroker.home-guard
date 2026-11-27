@@ -151,7 +151,7 @@ declare global {
 			nightStart: string;
 			nightEnd: string;
 			pin: string;
-			/** duress PIN: disarms like the PIN, but sends a silent alarm to the messengers */
+			/** duress PIN: works like the PIN (disarm, acknowledge, arm), but sends a silent alarm to the messengers */
 			pinDuress?: string;
 			pinForDisarmState: boolean;
 			pinForArm: boolean;

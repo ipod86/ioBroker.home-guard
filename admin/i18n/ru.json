@@ -128,7 +128,7 @@
 	"Disarm when the lock is unlocked": "Снимать с охраны при открытии замка",
 	"Disarmed": "Снято с охраны",
 	"Disarming means somebody comes home – often before the phone is in the Wi-Fi. So the presence simulation stops at once. Here you choose what happens when the presence detection still says nobody is at home.": "Снятие с охраны означает, что кто-то пришёл домой – часто раньше, чем телефон подключится к Wi-Fi. Поэтому имитация присутствия сразу прекращается. Здесь вы выбираете, что происходит, если система присутствия всё ещё сообщает, что дома никого нет.",
-	"Disarms like the PIN, but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.": "Снимает с охраны как обычный PIN, но незаметно отправляет тревогу в мессенджеры – на случай, если вас заставляют отключить систему. Должен отличаться от PIN.",
+	"Works like the PIN (disarm, acknowledge, arm), but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.": "Действует как PIN (снять с охраны, подтвердить, поставить на охрану), но отправляет тихую тревогу в мессенджеры – на случай, если вас заставляют выключить. Должен отличаться от PIN.",
 	"Do not arm": "Не ставить на охрану",
 	"Do nothing": "Ничего не делать",
 	"Do you want to use the assistant?": "Хотите использовать помощника?",

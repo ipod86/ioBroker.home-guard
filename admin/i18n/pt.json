@@ -128,7 +128,7 @@
 	"Disarm when the lock is unlocked": "Desativar quando a fechadura é destrancada",
 	"Disarmed": "Desativado",
 	"Disarming means somebody comes home – often before the phone is in the Wi-Fi. So the presence simulation stops at once. Here you choose what happens when the presence detection still says nobody is at home.": "Desativar significa que alguém chega a casa – muitas vezes antes de o telemóvel estar no Wi-Fi. Por isso a simulação de presença termina de imediato. Aqui escolhe o que acontece quando a deteção de presença continua a indicar que não há ninguém em casa.",
-	"Disarms like the PIN, but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.": "Desativa como o PIN, mas envia em silêncio um alarme aos messengers – para o caso de alguém o obrigar a desligar. Tem de ser diferente do PIN.",
+	"Works like the PIN (disarm, acknowledge, arm), but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.": "Funciona como o PIN (desarmar, confirmar, armar), mas envia um alarme silencioso aos mensageiros – para quando alguém o obriga a desligar. Tem de ser diferente do PIN.",
 	"Do not arm": "Não ativar",
 	"Do nothing": "Não fazer nada",
 	"Do you want to use the assistant?": "Você quer usar o assistente?",

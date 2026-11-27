@@ -1256,27 +1256,32 @@ class HomeGuard extends utils.Adapter {
     }
     this.pinError = "wrong pin";
     const duress = !!c.pin && !!c.pinDuress && String(c.pinDuress) !== String(c.pin) && pin === String(c.pinDuress);
-    if (duress) {
-      this.notifyAll(
-        this.T.duress(mode === "ack" ? "ack" : mode === "off" ? "off" : "arm", this.src(source)),
-        false,
-        true
-      );
-      const what = mode === "ack" ? "Alarm acknowledged" : mode === "off" ? "Disarmed" : "Armed";
-      this.log.warn(`${what} with the duress PIN - silent alarm sent to the messengers`);
-    }
+    const silentAlarm = (what) => {
+      this.notifyAll(this.T.duress(what, this.src(source)), false, true);
+      const log = { off: "Disarmed", ack: "Alarm acknowledged", arm: "Armed", armRefused: "Arming refused" }[what];
+      this.log.warn(`${log} with the duress PIN - silent alarm sent to the messengers`);
+    };
     if (!c.pin || pin === String(c.pin) || duress) {
       this.wrongPin = 0;
       this.bg(this.setStateAsync("status.wrongPin", 0, true), "setStateAsync");
       if (mode === "ack") {
         this.bg(this.endTest(), "endTest");
         this.alarm.ack(source);
+        if (duress) {
+          silentAlarm("ack");
+        }
         return true;
       }
       if (mode === "off") {
         this.alarm.disarm(source);
+        if (duress) {
+          silentAlarm("off");
+        }
       } else {
-        this.alarm.arm(mode, source);
+        const res = this.alarm.arm(mode, source);
+        if (duress) {
+          silentAlarm(res.ok ? "arm" : "armRefused");
+        }
       }
       this.bg(this.updateSimulation(), "updateSimulation");
       return true;

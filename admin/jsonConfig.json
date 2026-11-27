@@ -2223,7 +2223,7 @@
 						"pinDuress": {
 							"type": "password",
 							"label": "Duress PIN (optional)",
-							"help": "Disarms like the PIN, but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.",
+							"help": "Works like the PIN (disarm, acknowledge, arm), but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.",
 							"xs": 12,
 							"sm": 12,
 							"md": 6,
@@ -5633,7 +5633,7 @@
 				"pinDuress": {
 					"type": "password",
 					"label": "Duress PIN (optional)",
-					"help": "Disarms like the PIN, but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.",
+					"help": "Works like the PIN (disarm, acknowledge, arm), but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.",
 					"xs": 12,
 					"sm": 12,
 					"md": 6,
