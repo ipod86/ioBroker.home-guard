@@ -190,6 +190,8 @@ class HomeGuard extends utils.Adapter {
 	/** missing sounds already reported in the log */
 	private echoSoundWarned = new Set<string>();
 	private echoAlarmUntil = 0;
+	/** counts the Echo alarms, so a round of an earlier alarm stops as soon as a new one starts or it is switched off */
+	private echoAlarmRun = 0;
 	private echoAlarmText = '';
 	/** volume of the Echos before the alarm, set again when it ends */
 	private echoVolBefore = new Map<string, number>();
@@ -1438,8 +1440,13 @@ class HomeGuard extends utils.Adapter {
 		const duress = !!c.pin && !!c.pinDuress && String(c.pinDuress) !== String(c.pin) && pin === String(c.pinDuress);
 		if (duress) {
 			// looks like a normal PIN entry (no hint in the logbook or the panel), but sends a silent alarm
-			this.notifyAll(this.T.duress(this.src(source)), false, true);
-			this.log.warn('Disarmed with the duress PIN - silent alarm sent to the messengers');
+			this.notifyAll(
+				this.T.duress(mode === 'ack' ? 'ack' : mode === 'off' ? 'off' : 'arm', this.src(source)),
+				false,
+				true,
+			);
+			const what = mode === 'ack' ? 'Alarm acknowledged' : mode === 'off' ? 'Disarmed' : 'Armed';
+			this.log.warn(`${what} with the duress PIN - silent alarm sent to the messengers`);
 		}
 		if (!c.pin || pin === String(c.pin) || duress) {
 			this.wrongPin = 0;
@@ -2926,6 +2933,7 @@ class HomeGuard extends utils.Adapter {
 			return;
 		}
 		if (!on) {
+			this.echoAlarmRun++;
 			if (this.echoAlarmUntil) {
 				this.echoAlarmUntil = 0;
 				for (const r of echos) {
@@ -2943,6 +2951,11 @@ class HomeGuard extends utils.Adapter {
 		// as the sirens: the alarm duration of the settings, 0 = until the alarm is acknowledged or disarmed
 		const secs = clamp(num(this.config.alarmDuration, 180), 0, 3600);
 		this.echoAlarmUntil = secs > 0 ? Date.now() + Math.max(20, secs) * 1000 : Number.MAX_SAFE_INTEGER;
+		const run = ++this.echoAlarmRun;
+		// still this alarm and not over: checked before every Echo, so an acknowledge in the middle of a round
+		// does not let the remaining Echos play once more at alarm volume after their volume was set back
+		const active = (): boolean =>
+			run === this.echoAlarmRun && !!this.echoAlarmUntil && Date.now() < this.echoAlarmUntil;
 		// remember the volume once per alarm, to set it back afterwards; check the sound once
 		for (const r of echos) {
 			if (!this.echoVolBefore.has(r.device)) {
@@ -2959,7 +2972,7 @@ class HomeGuard extends utils.Adapter {
 		// one round: sounds, text, sounds - the next round starts when the last one should be over
 		const round = async (): Promise<void> => {
 			this.echoAlarmTimer = undefined;
-			if (!this.echoAlarmUntil || Date.now() > this.echoAlarmUntil) {
+			if (!active()) {
 				return;
 			}
 			const words = (this.echoAlarmText || this.T.phase.alarm || 'Alarm')
@@ -2968,6 +2981,9 @@ class HomeGuard extends utils.Adapter {
 				.replace(/[<>&]/g, ' ');
 			let longest = 10;
 			for (const r of echos) {
+				if (!active()) {
+					return;
+				}
 				const nodes = this.echoAlarmNodes(r, words, this.echoAlarmSound.get(r.device));
 				longest = Math.max(longest, this.echoRoundSecs(nodes));
 				try {
@@ -2976,7 +2992,7 @@ class HomeGuard extends utils.Adapter {
 					this.log.warn(`Echo ${r.device}: ${(e as Error).message}`);
 				}
 			}
-			if (this.echoAlarmUntil && Date.now() < this.echoAlarmUntil) {
+			if (active()) {
 				this.echoAlarmTimer = this.setTimeout(() => this.bg(round(), 'echoAlarm'), longest * 1000);
 			}
 		};

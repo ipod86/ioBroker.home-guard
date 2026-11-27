@@ -181,6 +181,11 @@ Home Guard is a home automation helper, not a certified alarm system. It depends
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (ipod86) fix: acknowledging or arming with the duress PIN no longer reports "disarmed" in the silent alarm and the log
+* (ipod86) fix: an Echo alarm acknowledged in the middle of a round stops at once – the remaining Echos no longer play one more round at alarm volume
+* (ipod86) fix: translations of the 0.5.3 news (state id `control.ackPin` kept as it is)
+
 ### 0.5.3 (2026-11-26)
 * (ipod86) new: option "Acknowledge only with the PIN" and state `control.ackPin` (write the PIN to acknowledge) – off by default; without it the message says clearly that the system stays armed; the setup assistant explains acknowledging and switching off in detail
 * (ipod86) after acknowledging an alarm while armed, the next sensor triggers at once (no new entry delay)

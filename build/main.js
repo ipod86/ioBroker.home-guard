@@ -136,6 +136,8 @@ class HomeGuard extends utils.Adapter {
   /** missing sounds already reported in the log */
   echoSoundWarned = /* @__PURE__ */ new Set();
   echoAlarmUntil = 0;
+  /** counts the Echo alarms, so a round of an earlier alarm stops as soon as a new one starts or it is switched off */
+  echoAlarmRun = 0;
   echoAlarmText = "";
   /** volume of the Echos before the alarm, set again when it ends */
   echoVolBefore = /* @__PURE__ */ new Map();
@@ -1255,8 +1257,13 @@ class HomeGuard extends utils.Adapter {
     this.pinError = "wrong pin";
     const duress = !!c.pin && !!c.pinDuress && String(c.pinDuress) !== String(c.pin) && pin === String(c.pinDuress);
     if (duress) {
-      this.notifyAll(this.T.duress(this.src(source)), false, true);
-      this.log.warn("Disarmed with the duress PIN - silent alarm sent to the messengers");
+      this.notifyAll(
+        this.T.duress(mode === "ack" ? "ack" : mode === "off" ? "off" : "arm", this.src(source)),
+        false,
+        true
+      );
+      const what = mode === "ack" ? "Alarm acknowledged" : mode === "off" ? "Disarmed" : "Armed";
+      this.log.warn(`${what} with the duress PIN - silent alarm sent to the messengers`);
     }
     if (!c.pin || pin === String(c.pin) || duress) {
       this.wrongPin = 0;
@@ -2600,6 +2607,7 @@ class HomeGuard extends utils.Adapter {
       return;
     }
     if (!on) {
+      this.echoAlarmRun++;
       if (this.echoAlarmUntil) {
         this.echoAlarmUntil = 0;
         for (const r of echos) {
@@ -2617,6 +2625,8 @@ class HomeGuard extends utils.Adapter {
     }
     const secs = clamp(num(this.config.alarmDuration, 180), 0, 3600);
     this.echoAlarmUntil = secs > 0 ? Date.now() + Math.max(20, secs) * 1e3 : Number.MAX_SAFE_INTEGER;
+    const run = ++this.echoAlarmRun;
+    const active = () => run === this.echoAlarmRun && !!this.echoAlarmUntil && Date.now() < this.echoAlarmUntil;
     for (const r of echos) {
       if (!this.echoVolBefore.has(r.device)) {
         const st = await this.getForeignStateAsync(`${r.device}.Player.volume`).catch(() => null);
@@ -2631,12 +2641,15 @@ class HomeGuard extends utils.Adapter {
     }
     const round = async () => {
       this.echoAlarmTimer = void 0;
-      if (!this.echoAlarmUntil || Date.now() > this.echoAlarmUntil) {
+      if (!active()) {
         return;
       }
       const words = (this.echoAlarmText || this.T.phase.alarm || "Alarm").replace(/[^\p{L}\p{N}\s.,:–-]/gu, "").trim().replace(/[<>&]/g, " ");
       let longest = 10;
       for (const r of echos) {
+        if (!active()) {
+          return;
+        }
         const nodes = this.echoAlarmNodes(r, words, this.echoAlarmSound.get(r.device));
         longest = Math.max(longest, this.echoRoundSecs(nodes));
         try {
@@ -2645,7 +2658,7 @@ class HomeGuard extends utils.Adapter {
           this.log.warn(`Echo ${r.device}: ${e.message}`);
         }
       }
-      if (this.echoAlarmUntil && Date.now() < this.echoAlarmUntil) {
+      if (active()) {
         this.echoAlarmTimer = this.setTimeout(() => this.bg(round(), "echoAlarm"), longest * 1e3);
       }
     };

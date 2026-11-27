@@ -170,6 +170,11 @@ Home Guard ist eine Hausautomations-Hilfe, keine zertifizierte Alarmanlage. Sie 
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (ipod86) Fix: Quittieren oder Scharfschalten mit der Bedrohungs-PIN meldet im stillen Alarm und im Log nicht mehr „ausgeschaltet“
+* (ipod86) Fix: ein Echo-Alarm, der mitten in einer Runde quittiert wird, hört sofort auf – die übrigen Echos spielen nicht noch eine Runde in Alarmlautstärke
+* (ipod86) Fix: Übersetzungen der 0.5.3-Neuigkeiten (Datenpunkt `control.ackPin` bleibt unverändert)
+
 ### 0.5.3 (2026-11-26)
 * (ipod86) neu: Option „Quittieren nur mit PIN“ und Datenpunkt `control.ackPin` (PIN schreiben zum Quittieren) – standardmäßig aus; ohne sie sagt die Meldung klar, dass die Anlage scharf bleibt; der Einrichtungsassistent erklärt Quittieren und Ausschalten ausführlich
 * (ipod86) nach dem Quittieren eines Alarms im scharfen Zustand löst der nächste Sensor sofort aus (keine neue Eingangsverzögerung)
