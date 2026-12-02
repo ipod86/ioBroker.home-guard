@@ -5,13 +5,13 @@
 
 Home Guard vereint eine Alarmanlage und eine Anwesenheitssimulation in einem Adapter. Beide Teile lassen sich einzeln oder zusammen nutzen.
 
-![Home Guard Panel](https://raw.githubusercontent.com/ipod86/ioBroker.home-guard/main/docs/widget_de.jpg)
+![Home Guard Panel](https://raw.githubusercontent.com/ipod86/ioBroker.home-guard/main/doc/widget_de.jpg)
 
 ## Highlights
 
 - **Einrichtungsassistent**: Eine neue Instanz startet mit einer geführten Einrichtung. Zuerst fragt er, was du nutzen möchtest (Alarmanlage, Anwesenheitssimulation, Abend- und Morgenlicht) und was es bei dir schon gibt (Tür- und Fensterkontakte, Bewegungs- und Rauchmelder, Sirene, Türschloss, Anwesenheitserkennung, Lautsprecher …) – *Automatisch suchen* durchsucht dein ioBroker und hakt das Gefundene gleich an. Danach kommen nur die Seiten, die zu deinen Antworten passen: jede mit einem Thema, in einfachen Worten erklärt, mit Vorschlägen für die Zeiten und einer Prüfung am Ende („kein Messenger“, „keine Tür verzögert“ …). Wer sich auskennt, überspringt ihn mit einem Haken.
 
-  <img src="https://raw.githubusercontent.com/ipod86/ioBroker.home-guard/main/docs/wizard_flow_de.png" alt="Ablauf des Einrichtungsassistenten" width="700">
+  <img src="https://raw.githubusercontent.com/ipod86/ioBroker.home-guard/main/doc/wizard_flow_de.png" alt="Ablauf des Einrichtungsassistenten" width="700">
 
 - **Automatische Sensorsuche** – auch ohne Funktionen: Sensoren werden über ihre Rolle, den Homematic-Gerätetyp und die Datenpunktnamen von Zigbee, deCONZ, Hue und Shelly gefunden. Gefundene Sensoren stehen ohne Haken in der Sensortabelle, mit Raum, Name und einem Hinweis (aktueller Wert, Kamera, seit 30+ Tagen keine Meldung) – du hakst an, was du nutzen willst. Aliase gehen vor ihren Zielen, Thermostat-Fenster und deaktivierte Adapter bleiben außen vor.
 - **Drei Modi**: Vollschutz (alle Sensoren), Hüllschutz (nur Türen und Fenster – du bist zu Hause) und Nachtschutz (wie Hüllschutz, nachts automatisch). Türen und Fenster, die ihr zu Hause öffnet (z. B. das Schlafzimmerfenster), lassen sich im Hüll- und Nachtschutz ignorieren. 24-h-Sensoren (Rauch, Wasser) lösen immer aus.
@@ -164,57 +164,4 @@ Nach der Installation steht das „Home Guard Panel“ in der Widget-Liste von A
 
 Home Guard ist eine Hausautomations-Hilfe, keine zertifizierte Alarmanlage. Sie funktioniert nur, solange ioBroker, Netzwerk und Sensoren laufen.
 
-## Changelog
-
-<!--
-	Placeholder for the next version (at the beginning of the line):
-	### **WORK IN PROGRESS**
--->
-### **WORK IN PROGRESS**
-* (ipod86) Fix: Quittieren oder Scharfschalten mit der Bedrohungs-PIN meldet im stillen Alarm und im Log nicht mehr „ausgeschaltet“; abgelehntes Scharfschalten wird als solches gemeldet; der Hilfetext nennt alle drei Verwendungen
-* (ipod86) Fix: ein Echo-Alarm, der mitten in einer Runde quittiert wird, hört sofort auf – die übrigen Echos spielen nicht noch eine Runde in Alarmlautstärke
-* (ipod86) Fix: Übersetzungen der 0.5.3-Neuigkeiten (Datenpunkt `control.ackPin` bleibt unverändert)
-
-### 0.5.3 (2026-11-26)
-* (ipod86) neu: Option „Quittieren nur mit PIN“ und Datenpunkt `control.ackPin` (PIN schreiben zum Quittieren) – standardmäßig aus; ohne sie sagt die Meldung klar, dass die Anlage scharf bleibt; der Einrichtungsassistent erklärt Quittieren und Ausschalten ausführlich
-* (ipod86) nach dem Quittieren eines Alarms im scharfen Zustand löst der nächste Sensor sofort aus (keine neue Eingangsverzögerung)
-* (ipod86) neu: weitere Sensoren während eines laufenden Alarms werden je einmal gemeldet (Nachricht, Protokoll), die Echos sagen alle an; die Alarmdauer nennt jetzt Sirenen, Echos und Lampen; neue Option „Erneut Alarm geben bei weiterer Bewegung oder einem weiteren Sensor“ (nach Ablauf der Alarmdauer)
-* (ipod86) neu: Knopf „Alarmton testen“ für jeden Echo (Echo-Tabelle und Reiter Aktionen & Test)
-* (ipod86) fix: Alarmtöne auf dem Echo werden jetzt wirklich abgespielt (Amazon-Routinentöne statt SSML-Audio); die Lautstärke wird danach zurückgesetzt; überwiegend Sirene (3× vor und nach der Ansage), Durchgänge ohne Pause hintereinander, Standard-Lautstärke 100, Ersatzton, falls Amazon den gewählten Ton entfernt
-* (ipod86) fix: Gehtest-Fehler englisch geloggt, zh-cn-Text übersetzt, ungenutzte Übersetzungen entfernt
-
-### 0.5.2 (2026-11-25)
-* (ipod86) Fix: verständlichere Texte in den Einstellungen und im Einrichtungsassistenten; Hinweise nennen die Seiten so wie die Seitenauswahl
-
-### 0.5.1 (2026-11-25)
-* (ipod86) Geändert: Einstellung „Nach dem Unscharfschalten ohne Anwesenheit“ – neuer Name, nur sichtbar, wenn Personen hinterlegt sind
-* (ipod86) Geändert: Gehtest – das Türschloss steht unter den Sensoren mit seinem aktuellen Zustand und zählt nicht mehr mit
-
-### 0.5.0 (2026-11-25)
-* (ipod86) Neu: Gehtest – das Türschloss ist ein eigener Prüfpunkt (einmal aufschließen)
-* (ipod86) Neu: Einstellung „Nach dem Unscharfschalten“: Simulation aus bis wieder scharf (Standard), Simulation nach einigen Minuten wieder oder nach einigen Minuten wieder scharf, wenn niemand zu Hause ist
-* (ipod86) Fix: Die Anwesenheitssimulation (Lampen, Fernseher, Echo-Radio) endet sofort beim Unscharfschalten, nicht erst, wenn die Anwesenheitserkennung es merkt
-* (ipod86) Neu: Gehtest mit Live-Liste in den Einstellungen (rotes Kreuz wird zum grünen Haken)
-
-### 0.4.0 (2026-11-20)
-* (ipod86) Neu: „gekippt ist ok“ je Fenstergriff, offene Kontakte beim Scharfschalten ausnehmen, Bedrohungs-PIN, Gehtest
-* (ipod86) Fix: Assistent – Sensorzeilen ohne Haken gelten nicht mehr als „schon eingerichtet“; die automatische Suche hakt stattdessen die passende Frage an
-
-### 0.3.4 (2026-11-20)
-* (ipod86) Fix: Befunde der Prüfung – Logmeldungen nur noch englisch, Fehler bei Hintergrundaufgaben werden geloggt, Texte des Assistenten und des Testalarms in allen Admin-Sprachen, Übersetzungen korrigiert
-* (ipod86) Geändert: Admin – breite Tabellen (Sensoren, Lampen, Echos, Messenger) als Karten, Reaktion nur bei Gefahrenmeldern, Alexa-Seite im Assistenten auch bei schon eingerichteten Echos, klarere Texte
-
-### 0.3.3 (2026-11-20)
-* (ipod86) Neu: Spalte „zu Hause ignorieren“ in der Sensortabelle – Türen und Fenster, die ihr zu Hause öffnet (z. B. das Schlafzimmerfenster), werden im Hüll- und Nachtschutz ignoriert, mit Info-Logmeldung beim Öffnen
-
-### 0.3.2 (2026-11-19)
-* (ipod86) Neu: Die automatische Suche findet auch Sensoren ohne Funktionen und listet sie ohne Haken in der Sensortabelle
-* (ipod86) Neu: Der Benachrichtigungs-Tab zeigt den Status des Benachrichtigungsmanagers
-* (ipod86) Geändert: kürzere Messenger-Einstellungen
-* (ipod86) Fix: bessere Erkennung bei der Suche (Aliase, Türschlösser, Kontakte, Türklingeln, Thermostat-Fenster)
-
-Ältere Einträge stehen in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
-
-## Lizenz
-
-Siehe [README.md](README.md#license).
+Changelog und Lizenz: siehe [README.md](../../README.md).

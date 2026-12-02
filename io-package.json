@@ -150,6 +150,10 @@
     "enabled": true,
     "extIcon": "https://raw.githubusercontent.com/ipod86/ioBroker.home-guard/main/admin/home-guard.png",
     "readme": "https://github.com/ipod86/ioBroker.home-guard/blob/main/README.md",
+    "docs": {
+      "en": "README.md",
+      "de": "doc/de/README.md"
+    },
     "loglevel": "info",
     "tier": 3,
     "mode": "daemon",

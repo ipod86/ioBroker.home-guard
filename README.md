@@ -12,17 +12,17 @@
 
 ## Home Guard adapter for ioBroker
 
-**Deutsche Anleitung: [README.de.md](README.de.md)**
+**Deutsche Anleitung: [doc/de/README.md](doc/de/README.md)**
 
 Home Guard is an alarm system and a presence simulation in one adapter. Both parts can be used on their own or together.
 
-![Home Guard panel](https://raw.githubusercontent.com/ipod86/ioBroker.home-guard/main/docs/widget_en.jpg)
+![Home Guard panel](https://raw.githubusercontent.com/ipod86/ioBroker.home-guard/main/doc/widget_en.jpg)
 
 ### Highlights
 
 - **Setup assistant**: a new instance starts with a guided setup. First it asks what you want to use (alarm system, presence simulation, evening and morning light) and what you already have (door and window contacts, motion and smoke detectors, siren, door lock, presence detection, speaker …) – *Search automatically* looks through your ioBroker and ticks what it finds. After that only the pages that fit your answers follow: one topic each, explained in plain words, with suggested times and a check at the end ("no messenger", "no door delayed" …). If you know your way around, skip it with one tick.
 
-  <img src="https://raw.githubusercontent.com/ipod86/ioBroker.home-guard/main/docs/wizard_flow_en.png" alt="Flow of the setup assistant" width="700">
+  <img src="https://raw.githubusercontent.com/ipod86/ioBroker.home-guard/main/doc/wizard_flow_en.png" alt="Flow of the setup assistant" width="700">
 
 - **Automatic sensor search** – also without functions: sensors are found by their role, by the Homematic device type and by the state names of Zigbee, deCONZ, Hue and Shelly. Found sensors are listed unticked in the sensor table with room, name and a note (current value, camera, no report for 30+ days) – tick what you want to use. Aliases win over their targets, thermostat windows and disabled adapters are left out.
 
@@ -186,6 +186,7 @@ Home Guard is a home automation helper, not a certified alarm system. It depends
 * (ipod86) fix: an Echo alarm acknowledged in the middle of a round stops at once – the remaining Echos no longer play one more round at alarm volume
 * (ipod86) fix: translations of the 0.5.3 news (state id `control.ackPin` kept as it is)
 * (ipod86) fix: switching the evening/morning light on or off in the panel no longer switches lamps at once – before, switching "on" caught up the whole plan and could turn off lamps that were on (e.g. in the morning the evening lamps); only the steps from now on run
+* (ipod86) docs: German guide moved to `doc/de/README.md` (without changelog and license), images to `doc/`, `common.docs` added to io-package.json
 
 ### 0.5.3 (2026-11-26)
 * (ipod86) new: option "Acknowledge only with the PIN" and state `control.ackPin` (write the PIN to acknowledge) – off by default; without it the message says clearly that the system stays armed; the setup assistant explains acknowledging and switching off in detail
