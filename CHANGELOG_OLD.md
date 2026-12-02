@@ -29,6 +29,10 @@
 
 ### 0.1.0 (2026-11-14)
 * (ipod86) initial release: alarm system with full, perimeter and night protection, presence simulation (dusk, learned, combined) and widget (web component; AURA 0.106.0+, vis-2 2.20.7+ and other visualisations)
+## 0.4.0 (2026-11-20)
+* (ipod86) feat: "tilted is OK" per window handle, bypass open contacts when arming, duress PIN, walk test
+* (ipod86) fix: setup assistant – sensor rows without a tick no longer count as "already set up"; the automatic search ticks the matching question instead
+
 ## 0.3.4 (2026-11-20)
 * (ipod86) fix: review findings – logs in English only, failures of background tasks are logged, texts of the setup assistant and the test alarm in all admin languages, corrected translations
 * (ipod86) change: admin – wide tables (sensors, lamps, Echos, messengers) as cards, reaction only for danger detectors, Alexa page in the assistant also for Echos already set up, clearer texts

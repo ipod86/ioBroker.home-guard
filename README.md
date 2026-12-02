@@ -181,7 +181,7 @@ Home Guard is a home automation helper, not a certified alarm system. It depends
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.5.4 (2026-12-02)
 * (ipod86) fix: acknowledging or arming with the duress PIN no longer reports "disarmed" in the silent alarm and the log; a refused arming says so; the help text names all three uses
 * (ipod86) fix: an Echo alarm acknowledged in the middle of a round stops at once – the remaining Echos no longer play one more round at alarm volume
 * (ipod86) fix: translations of the 0.5.3 news (state id `control.ackPin` kept as it is)
@@ -208,10 +208,6 @@ Home Guard is a home automation helper, not a certified alarm system. It depends
 * (ipod86) feat: setting "after disarming": simulation off until armed again (default), simulation again after some minutes, or arm again after some minutes when nobody is at home
 * (ipod86) fix: the presence simulation (lamps, TV, Echo radio) stops at once when the system is disarmed, not only when the presence detection notices
 * (ipod86) feat: walk test with a live list in the settings (red cross turns into a green tick)
-
-### 0.4.0 (2026-11-20)
-* (ipod86) feat: "tilted is OK" per window handle, bypass open contacts when arming, duress PIN, walk test
-* (ipod86) fix: setup assistant – sensor rows without a tick no longer count as "already set up"; the automatic search ticks the matching question instead
 
 Older changelogs are available in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 
