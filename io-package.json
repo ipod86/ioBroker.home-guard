@@ -5,7 +5,7 @@
     "news": {
       "0.6.0": {
         "en": "widget: the panel can grow with its content (\"Fit height to content\" in AURA)",
-        "de": "Widget: Das Panel wächst mit („Höhe an Inhalt anpassen“ in AURA)",
+        "de": "Widget: Das Panel kann mit seinem Inhalt mitwachsen („Höhe automatisch an Inhalt anpassen“ in AURA)",
         "ru": "виджет: панель может расти вместе с содержимым («Подгонять высоту к содержимому» в AURA)",
         "pt": "widget: o painel pode crescer com seu conteúdo (“Ajustar altura” no AURA)",
         "nl": "widget: het paneel kan met de inhoud meegroeien („Hoogte aanpassen aan inhoud” in AURA)",
