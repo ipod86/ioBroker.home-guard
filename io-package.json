@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "home-guard",
-    "version": "0.5.4",
+    "version": "0.6.0",
     "news": {
+      "0.6.0": {
+        "en": "widget: the panel can grow with its content (\"Fit height to content\" in AURA)",
+        "de": "Widget: Das Panel wächst mit („Höhe an Inhalt anpassen“ in AURA)",
+        "ru": "виджет: панель может расти вместе с содержимым («Подгонять высоту к содержимому» в AURA)",
+        "pt": "widget: o painel pode crescer com seu conteúdo (“Ajustar altura” no AURA)",
+        "nl": "widget: het paneel kan met de inhoud meegroeien („Hoogte aanpassen aan inhoud” in AURA)",
+        "fr": "widget : le panneau peut évoluer avec son contenu (« Adapter la hauteur au contenu » dans AURA)",
+        "it": "widget: il pannello può crescere con i contenuti (in AURA)",
+        "es": "widget: el panel puede crecer con su contenido («Ajustar altura al contenido» en AURA)",
+        "pl": "widget: panel może rosnąć wraz ze swoją zawartością („Dopasuj wysokość do treści” w AURA)",
+        "uk": "віджет: панель може зростати зі своїм вмістом («Пристосувати висоту до вмісту» в AURA)",
+        "zh-cn": "小部件：面板可以随其内容一起增长（AURA 中的 “调整内容的高度”）"
+      },
       "0.5.4": {
         "en": "fix: acknowledging or arming with the duress PIN no longer reports \"disarmed\" in the silent alarm and the log; a refused arming says so; the help text names all three uses\nfix: an Echo alarm acknowledged in the middle of a round stops at once – the remaining Echos no longer play one more round at alarm volume\nfix: translations of the 0.5.3 news (state id `control.ackPin` kept as it is)\nfix: switching the evening/morning light on or off in the panel no longer switches lamps at once – before, switching \"on\" caught up the whole plan and could turn off lamps that were on (e.g. in the morning the evening lamps); only the steps from now on run\ndocs: German guide moved to `doc/de/README.md` (without changelog and license), images to `doc/`, `common.docs` added to io-package.json",
         "de": "Fix: Quittieren oder Scharfschalten mit der Bedrohungs-PIN meldet im stillen Alarm und im Logbuch nicht mehr „unscharf“; ein abgelehntes Scharfschalten wird als solches gemeldet; der Hilfetext nennt alle drei Verwendungen\nFix: ein mitten in einer Runde quittierter Echo-Alarm stoppt sofort – die übrigen Echos spielen keine weitere Runde in Alarmlautstärke mehr\nFix: Übersetzungen der Neuigkeiten von 0.5.3 (Datenpunkt `control.ackPin` bleibt unverändert)\nFix: Ein- oder Ausschalten des Abend-/Morgenlichts im Panel schaltet keine Lampen mehr sofort – bisher holte das Einschalten den ganzen Plan nach und konnte brennende Lampen ausschalten (z. B. morgens die Abendlampen); es laufen nur noch die Schritte ab jetzt\nDoku: deutsche Anleitung nach `doc/de/README.md` verschoben (ohne Changelog und Lizenz), Bilder nach `doc/`, `common.docs` in der io-package.json ergänzt",
@@ -80,19 +93,6 @@
         "pl": "nowość: „uchylone jest OK” dla klamki okiennej, pomijanie otwartych kontaktów przy uzbrajaniu, PIN przymusu, test obchodu\npoprawka: asystent – wiersze czujników bez zaznaczenia nie liczą się już jako „już skonfigurowane”",
         "uk": "нове: «відкинуте – норма» для віконних ручок, виключення відчинених контактів під час постановки на охорону, PIN під примусом, перевірка обходом\nвиправлено: майстер налаштування – рядки датчиків без позначки більше не вважаються «уже налаштованими»",
         "zh-cn": "新功能：窗把手“微开可以”、布防时排除打开的触点、胁迫 PIN、巡检测试\n修复：设置向导 – 未勾选的传感器行不再算作“已设置”"
-      },
-      "0.3.4": {
-        "en": "fix: review findings – logs in English only, failures of background tasks are logged, texts of the setup assistant and the test alarm in all admin languages, corrected translations\nchange: admin – wide tables (sensors, lamps, Echos, messengers) as cards, reaction only for danger detectors, Alexa page in the assistant also for Echos already set up, clearer texts",
-        "de": "Fix: Befunde der Prüfung – Logmeldungen nur noch englisch, Fehler bei Hintergrundaufgaben werden geloggt, Texte des Assistenten und des Testalarms in allen Admin-Sprachen, Übersetzungen korrigiert\nGeändert: Admin – breite Tabellen (Sensoren, Lampen, Echos, Messenger) als Karten, Reaktion nur bei Gefahrenmeldern, Alexa-Seite im Assistenten auch bei schon eingerichteten Echos, klarere Texte",
-        "ru": "исправлено: замечания проверки – сообщения журнала только на английском, ошибки фоновых задач записываются в журнал, тексты мастера настройки и тестовой тревоги на всех языках админки, исправлены переводы\nизменено: админка – широкие таблицы (датчики, лампы, Echo, мессенджеры) в виде карточек, реакция только для датчиков опасности, страница Alexa в мастере и для уже настроенных Echo, более понятные тексты",
-        "pt": "correção: pontos da revisão – mensagens de log só em inglês, falhas de tarefas em segundo plano são registadas, textos do assistente e do alarme de teste em todos os idiomas do admin, traduções corrigidas\nalterado: admin – tabelas largas (sensores, lâmpadas, Echos, messengers) como cartões, reação só para detetores de perigo, página Alexa no assistente também com Echos já configurados, textos mais claros",
-        "nl": "fix: bevindingen van de review – logmeldingen alleen in het Engels, fouten van achtergrondtaken worden gelogd, teksten van de assistent en het testalarm in alle admin-talen, vertalingen gecorrigeerd\ngewijzigd: admin – brede tabellen (sensoren, lampen, Echo's, messengers) als kaarten, reactie alleen bij gevaarmelders, Alexa-pagina in de assistent ook bij al ingestelde Echo's, duidelijkere teksten",
-        "fr": "correctif : points de la revue – messages du journal uniquement en anglais, les erreurs des tâches en arrière-plan sont journalisées, textes de l'assistant et de l'alarme de test dans toutes les langues de l'admin, traductions corrigées\nmodifié : admin – tableaux larges (capteurs, lampes, Echo, messageries) sous forme de cartes, réaction uniquement pour les détecteurs de danger, page Alexa de l'assistant aussi avec des Echo déjà configurés, textes plus clairs",
-        "it": "correzione: rilievi della revisione – messaggi di log solo in inglese, gli errori delle attività in background vengono registrati, testi dell'assistente e dell'allarme di prova in tutte le lingue dell'admin, traduzioni corrette\nmodificato: admin – tabelle larghe (sensori, lampade, Echo, messenger) come schede, reazione solo per i rilevatori di pericolo, pagina Alexa nell'assistente anche con Echo già configurati, testi più chiari",
-        "es": "corrección: hallazgos de la revisión – mensajes del registro solo en inglés, los errores de tareas en segundo plano se registran, textos del asistente y de la alarma de prueba en todos los idiomas del admin, traducciones corregidas\ncambiado: admin – tablas anchas (sensores, lámparas, Echo, mensajería) como tarjetas, reacción solo para detectores de peligro, página de Alexa en el asistente también con Echo ya configurados, textos más claros",
-        "pl": "poprawka: uwagi z przeglądu – komunikaty logu tylko po angielsku, błędy zadań w tle są logowane, teksty asystenta i alarmu testowego we wszystkich językach admina, poprawione tłumaczenia\nzmiana: admin – szerokie tabele (czujniki, lampy, Echo, komunikatory) jako karty, reakcja tylko dla czujek zagrożeń, strona Alexa w asystencie także przy już skonfigurowanych Echo, czytelniejsze teksty",
-        "uk": "виправлено: зауваження перевірки – повідомлення журналу лише англійською, помилки фонових завдань записуються в журнал, тексти майстра налаштування й тестової тривоги всіма мовами адмінки, виправлено переклади\nзмінено: адмінка – широкі таблиці (датчики, лампи, Echo, месенджери) у вигляді карток, реакція лише для датчиків небезпеки, сторінка Alexa в майстрі й для вже налаштованих Echo, зрозуміліші тексти",
-        "zh-cn": "修复：审查发现的问题 – 日志消息仅使用英文，后台任务的错误会写入日志，设置向导和测试报警的文本支持管理界面的所有语言，修正了翻译\n更改：管理界面 – 宽表格（传感器、灯、Echo、消息服务）改为卡片显示，反应设置仅用于危险探测器，已设置 Echo 时向导中也显示 Alexa 页面，文字更清晰"
       }
     },
     "titleLang": {
