@@ -1363,8 +1363,9 @@ class HomeGuard extends utils.Adapter {
 						'light',
 						`💡 ${this.T.lightSwitch[k]}: ${this.lightSw[k] ? this.T.switchedOn : this.T.switchedOff}`,
 					);
-					// "on" switched on by hand: lamps that should be on now go on at once
-					this.updateEvening(this.lightSw[k] && k.endsWith('On'));
+					// nothing is caught up: whoever switches is at home and keeps the lamps as they are;
+					// only the steps from now on run (e.g. switched on in the afternoon: on at dusk the same day)
+					this.updateEvening();
 					// lamps without evening/morning light belong to the simulation again (or no longer)
 					if (this.sim.active) {
 						this.sim.replan();
@@ -2691,19 +2692,18 @@ class HomeGuard extends utils.Adapter {
 
 	/**
 	 * Starts, re-plans or stops the evening and morning light after the settings or the lamps changed
-	 *
-	 * @param catchUp switched on by hand: lamps that should be on now go on at once
+	 * (never catches up: steps already due are not carried out)
 	 */
-	private updateEvening(catchUp = false): void {
+	private updateEvening(): void {
 		if (this.eveningOn() || this.morningOn()) {
 			const lamps = this.simLamps.filter(
 				l => (l.type === 'evening' && this.eveningOn()) || (l.type === 'morning' && this.morningOn()),
 			).length;
 			this.log.info(`Evening/morning light active for ${lamps} lamps`);
 			if (this.evening.active) {
-				this.evening.replan(catchUp);
+				this.evening.replan();
 			} else {
-				this.evening.start(catchUp);
+				this.evening.start();
 			}
 		} else {
 			this.evening.stop();

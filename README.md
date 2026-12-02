@@ -116,7 +116,7 @@ A lamp in the table can have several roles at once (e.g. the kitchen as evening 
 | `control.pin` | write the PIN to disarm |
 | `control.ackPin` | write the PIN to acknowledge a running alarm – sirens, lights and Echos stop, the system stays armed |
 | `control.report` | report-only sensors on/off |
-| `control.eveningOn` / `control.eveningOff` | evening light: switch on / off automatically (also switches in the panel; "on" switched on in the evening: the lamps go on at once) |
+| `control.eveningOn` / `control.eveningOff` | evening light: switch on / off automatically (also switches in the panel; switching never turns a lamp on or off at once, only the steps from now on run) |
 | `control.morningOn` / `control.morningOff` | morning light: switch on / off automatically |
 | `control.autoArm` | automatic arming/disarming by presence on/off (also a switch in the panel) |
 | `control.walkTest` | start (true) or stop (false) the walk test |
@@ -185,6 +185,7 @@ Home Guard is a home automation helper, not a certified alarm system. It depends
 * (ipod86) fix: acknowledging or arming with the duress PIN no longer reports "disarmed" in the silent alarm and the log; a refused arming says so; the help text names all three uses
 * (ipod86) fix: an Echo alarm acknowledged in the middle of a round stops at once – the remaining Echos no longer play one more round at alarm volume
 * (ipod86) fix: translations of the 0.5.3 news (state id `control.ackPin` kept as it is)
+* (ipod86) fix: switching the evening/morning light on or off in the panel no longer switches lamps at once – before, switching "on" caught up the whole plan and could turn off lamps that were on (e.g. in the morning the evening lamps); only the steps from now on run
 
 ### 0.5.3 (2026-11-26)
 * (ipod86) new: option "Acknowledge only with the PIN" and state `control.ackPin` (write the PIN to acknowledge) – off by default; without it the message says clearly that the system stays armed; the setup assistant explains acknowledging and switching off in detail
