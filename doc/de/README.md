@@ -158,7 +158,7 @@ sendTo('home-guard.0', 'status', {}, status => log(JSON.stringify(status)));
 
 ## Widget (Web-Komponente)
 
-Nach der Installation steht das „Home Guard Panel“ in der Widget-Liste von AURA, vis-2 und jeder anderen Visualisierung, die Web-Komponenten unterstützt. Instanz wählen – es zeigt Status, Countdown, Modus-Tasten, PIN-Tastatur, offene Fenster, Schalter für Abend-/Morgenlicht (nur wenn eingerichtet) und Logbuch. **In AURA beim Widget „Klicks“ auf „Komponente“ stellen** (`wcClick: "component"`), sonst kommen die Tasten nicht an.
+Nach der Installation steht das „Home Guard Panel“ in der Widget-Liste von AURA, vis-2 und jeder anderen Visualisierung, die Web-Komponenten unterstützt. Instanz wählen – es zeigt Status, Countdown, Modus-Tasten, PIN-Tastatur, offene Fenster, Schalter für Abend-/Morgenlicht (nur wenn eingerichtet) und Logbuch. **In AURA beim Widget „Klicks“ auf „Komponente“ stellen** (`wcClick: "component"`), sonst kommen die Tasten nicht an. Mit **„Höhe automatisch an Inhalt anpassen“** (AURA, Version nach 1.12.1) wächst die Kachel, wenn das Logbuch oder ein Bereich aufgeklappt wird, und schrumpft beim Zuklappen wieder.
 
 ## Hinweis
 
