@@ -243,6 +243,8 @@ class HomeGuard extends utils.Adapter {
 	private pinLockedUntil = 0;
 	private pinError = 'wrong pin';
 	private outputsOn = false;
+	/** start: the status of the last run is not overwritten until it is restored */
+	private restoring = true;
 	/** counts every switch of the outputs: a slow "on" that was overtaken by "off" (acknowledge) stops switching */
 	private outputsGen = 0;
 	/** alarm lamps switched by the running alarm (only these are put back) */
@@ -446,12 +448,19 @@ class HomeGuard extends utils.Adapter {
 			await this.setStateAsync('control.autoArm', true, true);
 		}
 
-		// back to the mode of the last run (no exit delay, no notification)
+		// back to the mode of the last run (no exit delay, no notification) - from here on the status is written
+		this.restoring = false;
 		if (lastAlarm && MODES.includes(lastMode)) {
 			// restarted during an alarm: it stays until acknowledged; sirens off, they would never stop otherwise
 			this.alarm.restore(lastMode);
 			this.alarm.restoreAlarm(lastMode, trigger);
 			await this.sirens(false);
+			// the alarm lamps may still be on (stopped without cleaning up): acknowledging switches them off
+			this.outputsOn = true;
+			for (const l of this.lampOuts) {
+				l.prev = l.off;
+				this.lampsTouched.add(l.id);
+			}
 			// the reminder goes on until the alarm is acknowledged
 			this.startRepeat(this.T.alarm(trigger));
 			this.log.warn(`Restarted during an alarm (${trigger}) – please acknowledge`);
@@ -808,25 +817,44 @@ class HomeGuard extends utils.Adapter {
 	 * state IDs of an enum (states directly, channels/devices with their sensor states)
 	 *
 	 * @param enumId ID of the enum, e.g. enum.functions.alarm
+	 * @param use sensor: no lamps or dimmers; lamp: only the on/off (or dimmer) state of a device; any: all
 	 */
-	private async enumStates(enumId: string): Promise<string[]> {
+	private async enumStates(enumId: string, use: 'sensor' | 'lamp' | 'any' = 'any'): Promise<string[]> {
 		if (!enumId) {
 			return [];
 		}
 		const obj = await this.getForeignObjectAsync(enumId);
 		const members = (obj?.common as ioBroker.EnumCommon | undefined)?.members || [];
 		const out: string[] = [];
+		// lamps, dimmers and colour settings are never alarm sensors (a mixed function "hall" with motion detector
+		// and lamp would make the lamp a sensor); a lamp is switched by its on/off state, not by colour or effect
+		const LAMPISH = /^(switch\.light|level\.(dimmer|brightness|color|temperature)|light|level\.color)/i;
+		const SWITCH = /^(switch(\.light|\.lamp|\.power)?|light)$/i;
+		const DIMMER = /^level\.(dimmer|brightness)$/i;
 		for (const m of members) {
 			const o = await this.getForeignObjectAsync(m);
 			if (!o) {
 				continue;
 			}
 			if (o.type === 'state') {
+				const role = String((o.common as ioBroker.StateCommon | undefined)?.role || '');
+				if (use === 'sensor' && LAMPISH.test(role)) {
+					continue;
+				}
 				out.push(m);
 			} else {
 				const children = await this.getForeignObjectsAsync(`${m}.*`, 'state');
-				for (const [id, child] of Object.entries(children)) {
-					const role = String(child.common?.role || '');
+				const list = Object.entries(children).map(([id, child]) => [id, String(child.common?.role || '')]);
+				if (use === 'lamp') {
+					// the on/off state of the device, only without one its brightness
+					const sw = list.filter(([, r]) => SWITCH.test(r));
+					(sw.length ? sw : list.filter(([, r]) => DIMMER.test(r))).forEach(([id]) => out.push(id));
+					continue;
+				}
+				for (const [id, role] of list) {
+					if (use === 'sensor' && LAMPISH.test(role)) {
+						continue;
+					}
 					if (/sensor|state|window|door|motion|switch|level|light/i.test(role)) {
 						out.push(id);
 					}
@@ -972,24 +1000,24 @@ class HomeGuard extends utils.Adapter {
 			found.set(id, { id, name: await this.nameOf(id), circuit, delayed: false, invert: false, motion, hazard });
 		};
 		if (c.autoFull) {
-			for (const id of await this.enumStates(c.enumFull)) {
+			for (const id of await this.enumStates(c.enumFull, 'sensor')) {
 				await add(id, 'interior');
 			}
 		}
 		if (c.autoPerimeter) {
-			for (const id of await this.enumStates(c.enumPerimeter)) {
+			for (const id of await this.enumStates(c.enumPerimeter, 'sensor')) {
 				await add(id, 'perimeter');
 			}
 		}
 		if (c.autoFire) {
-			for (const id of await this.enumStates(c.enumFire)) {
+			for (const id of await this.enumStates(c.enumFire, 'sensor')) {
 				found.delete(id);
 				await add(id, '24h');
 			}
 		}
 		if (c.autoReport) {
 			// report-only sensors (garden gate, letter box, shed); a sensor of another area keeps that area
-			for (const id of await this.enumStates(c.enumReport)) {
+			for (const id of await this.enumStates(c.enumReport, 'sensor')) {
 				if (!found.has(id)) {
 					await add(id, 'report');
 				}
@@ -1039,6 +1067,15 @@ class HomeGuard extends utils.Adapter {
 				.map(s => [s.id, { name: s.name, invert: s.invert, open: isOpenValue(values[s.id], s.invert) }]),
 		);
 		this.alarm.setSensors(list, values);
+		// "several motion detectors must report": with fewer detectors than that, motion could never alarm
+		const wanted = clamp(num(c.motionCount, 2), 1, 10);
+		const detectors = list.filter(s => s.motion && s.circuit === 'interior').length;
+		this.alarm.opts.motionCount = detectors > 0 ? Math.min(wanted, detectors) : wanted;
+		if (detectors > 0 && wanted > detectors) {
+			this.log.warn(
+				`${wanted} motion detectors have to report for an alarm, but only ${detectors} are set up – ${detectors} are enough now`,
+			);
+		}
 		await this.setStateAsync(
 			'status.sensors',
 			JSON.stringify(
@@ -1177,7 +1214,7 @@ class HomeGuard extends utils.Adapter {
 				[c.enumSimLamps, 'evening'],
 				[c.enumMorningLamps, 'morning'],
 			] as [string, LampType][]) {
-				for (const id of await this.enumStates(enumId)) {
+				for (const id of await this.enumStates(enumId, 'lamp')) {
 					const l = lamps.get(id) ?? { name: await this.nameOf(id), roles: new Set<LampType>() };
 					l.roles.add(role);
 					lamps.set(id, l);
@@ -1257,7 +1294,7 @@ class HomeGuard extends utils.Adapter {
 		const c = this.config;
 		const ids = new Set<string>();
 		if (c.lampsAuto) {
-			(await this.enumStates(c.enumLamps)).forEach(id => ids.add(id));
+			(await this.enumStates(c.enumLamps, 'lamp')).forEach(id => ids.add(id));
 		}
 		for (const row of c.lamps || []) {
 			if (row?.id && row.enabled !== false) {
@@ -1356,8 +1393,16 @@ class HomeGuard extends utils.Adapter {
 			// only a change to "unlocked" disarms - a lock adapter that writes the same value again (polling)
 			// must not disarm a system armed later
 			const wasUnlocked = this.lockVal !== undefined && values.includes(String(this.lockVal));
-			if (values.includes(String(state.val)) && !wasUnlocked && this.alarm.mode !== 'off') {
-				if (this.alarm.status().phase === 'arming') {
+			// only while armed or in the exit delay - never during an entry delay or an alarm: the inside thumb-turn
+			// of a lock is reachable for whoever broke in
+			const lockPhase = this.alarm.status().phase;
+			if (
+				values.includes(String(state.val)) &&
+				!wasUnlocked &&
+				this.alarm.mode !== 'off' &&
+				(lockPhase === 'armed' || lockPhase === 'arming')
+			) {
+				if (lockPhase === 'arming') {
 					// during the exit delay: somebody comes back in - the exit delay ends (back to the mode armed
 					// before, or off), so nobody is armed in while inside
 					this.alarm.cancelArming('lock');
@@ -1416,6 +1461,10 @@ class HomeGuard extends utils.Adapter {
 				if (this.learner.record(id, on, ts)) {
 					this.saveLearnedSoon();
 				}
+			} else if (confirmed && !on && before !== on && ignored) {
+				// switched off by the adapter (or a script): this use of the lamp is not learned - its start is
+				// forgotten, so the next real switching on and off is measured right
+				this.learner.forget(id);
 			}
 		}
 		// learn source of a device (e.g. the real power state of the TV): learned under the device
@@ -1439,8 +1488,13 @@ class HomeGuard extends utils.Adapter {
 				}
 			}
 		}
+		// only a real number: null or false (sensor not reachable) is no darkness
 		if (c.simLuxId && id === c.simLuxId && confirmed) {
-			this.onLux(Number(state.val));
+			const v = state.val;
+			const lux = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
+			if (Number.isFinite(lux)) {
+				this.onLux(lux);
+			}
 		}
 	}
 
@@ -1478,13 +1532,13 @@ class HomeGuard extends utils.Adapter {
 				await reset(false);
 				return;
 			case 'control.cancel':
-				if (val) {
+				if (val === true || val === 'true' || val === 1) {
 					this.alarm.cancelArming('state');
 				}
 				await reset(false);
 				return;
 			case 'control.ack':
-				if (val) {
+				if (val === true || val === 'true' || val === 1) {
 					if (this.config.pin && this.config.pinForAck) {
 						// a button carries no PIN: control.ackPin (PIN as value), the panel or message "ack" with pin
 						this.log.warn(
@@ -1498,7 +1552,7 @@ class HomeGuard extends utils.Adapter {
 				await reset(false);
 				return;
 			case 'control.panic':
-				if (val) {
+				if (val === true || val === 'true' || val === 1) {
 					this.alarm.panic(this.T.by.panic);
 				}
 				await reset(false);
@@ -1633,7 +1687,7 @@ class HomeGuard extends utils.Adapter {
 		// looks like a normal PIN entry (no hint in the logbook or the panel), but sends a silent alarm - with what
 		// really happened, so it is sent after the action
 		const silentAlarm = (what: 'off' | 'ack' | 'arm' | 'armRefused'): void => {
-			this.notifyAll(this.T.duress(what, this.src(source)), false, true);
+			this.notifyAll(this.T.duress(what, this.src(source)), false, true, true);
 			const log = { off: 'Disarmed', ack: 'Alarm acknowledged', arm: 'Armed', armRefused: 'Arming refused' }[
 				what
 			];
@@ -1711,7 +1765,15 @@ class HomeGuard extends utils.Adapter {
 		if (c.alarmEnabled && !isHome && c.presenceArm && c.presenceArm !== 'off' && this.alarm.mode === 'off') {
 			this.alarm.arm(c.presenceArm, 'presence');
 		}
-		if (c.alarmEnabled && isHome && c.presenceDisarm && this.alarm.mode === 'full') {
+		// only while armed or in the exit delay - an entry delay or alarm is ended with the PIN
+		const presPhase = this.alarm.status().phase;
+		if (
+			c.alarmEnabled &&
+			isHome &&
+			c.presenceDisarm &&
+			this.alarm.mode === 'full' &&
+			(presPhase === 'armed' || presPhase === 'arming')
+		) {
 			this.alarm.disarm('presence');
 		}
 		await this.updateSimulation();
@@ -2478,13 +2540,14 @@ class HomeGuard extends utils.Adapter {
 	 * @param text message text
 	 * @param test true for the test message of the settings
 	 * @param alert true for alarms: severity "alert" for messengers that get the notification format
+	 * @param quiet no warning in the log (silent duress alarm)
 	 */
-	private notifyAll(text: string, test = false, alert = false): void {
+	private notifyAll(text: string, test = false, alert = false, quiet = false): void {
 		for (const row of this.config.notify || []) {
 			if (!row?.instance || row.enabled === false) {
 				continue;
 			}
-			this.bg(this.notifyOne(row, text, alert), 'notifyOne');
+			this.bg(this.notifyOne(row, text, alert, quiet), 'notifyOne');
 		}
 		if (test) {
 			this.log.info('Test notification sent');
@@ -2497,11 +2560,13 @@ class HomeGuard extends utils.Adapter {
 	 * @param row row of the notification table
 	 * @param text message
 	 * @param alert true for alarms (higher priority where the messenger has one)
+	 * @param quiet no warning in the log (silent duress alarm)
 	 */
-	private async notifyOne(row: MessengerRow, text: string, alert: boolean): Promise<void> {
+	private async notifyOne(row: MessengerRow, text: string, alert: boolean, quiet = false): Promise<void> {
 		try {
 			// a message to a stopped instance is lost without any error - at least say so in the log
-			if (alert) {
+			// (not for the silent duress alarm: nothing in the normal log may hint at it)
+			if (alert && !quiet) {
 				const alive = await this.getForeignStateAsync(`system.adapter.${row.instance}.alive`).catch(() => null);
 				if (alive && alive.val !== true) {
 					this.log.warn(`Messenger ${row.instance} is not running – this alarm message may not arrive`);
@@ -2872,6 +2937,9 @@ class HomeGuard extends utils.Adapter {
 			this.clearInterval(test.blink);
 		}
 		for (const l of test.lamps) {
+			if (this.outputsOn) {
+				return; // a real alarm started meanwhile: its outputs stay as they are
+			}
 			try {
 				await this.setForeignStateAsync(l.id, l.prev, false);
 				this.log.debug(`Test end: lamp ${l.id} back to ${JSON.stringify(l.prev)}`);
@@ -2879,11 +2947,14 @@ class HomeGuard extends utils.Adapter {
 				this.log.warn(`Test end: lamp ${l.id} could not be switched back: ${this.errText(e)}`);
 			}
 		}
+		if (this.outputsOn) {
+			return; // a real alarm started meanwhile: sirens and actions stay as they are
+		}
 		if (test.sirens) {
 			await this.sirens(false);
 			this.log.debug('Test end: sirens off');
 		}
-		if (test.actions) {
+		if (test.actions && !this.outputsOn) {
 			// own "alarm ended" actions run as configured; every other device switched by the test gets its old value back
 			const endIds = new Set(
 				(this.config.actions || [])
@@ -2920,6 +2991,11 @@ class HomeGuard extends utils.Adapter {
 	 * @param s status
 	 */
 	private async publishAlarm(s: AlarmStatus): Promise<void> {
+		// while starting: setting up the sensors already publishes "off" - the status of the last run must stay
+		// until it is restored, otherwise a stop in this moment would lose an armed state or a running alarm
+		if (this.restoring) {
+			return;
+		}
 		const json = JSON.stringify(s);
 		const countdownOnly =
 			this.lastStatusJson &&
@@ -3035,6 +3111,7 @@ class HomeGuard extends utils.Adapter {
 		if (want) {
 			this.learner.reset();
 			this.sim.start();
+			this.evening.replan(); // with the simulation the evening/morning light always switches off too
 			if (quiet) {
 				return;
 			}
@@ -3045,6 +3122,7 @@ class HomeGuard extends utils.Adapter {
 			await this.runActions('simStart');
 		} else {
 			this.sim.stop();
+			this.evening.replan();
 			if (this.config.notifySim) {
 				this.notifyAll(this.T.simStop);
 			}
@@ -3069,7 +3147,7 @@ class HomeGuard extends utils.Adapter {
 		);
 		// the current evening (until 12:00 the one before) and the next one, so there is always something ahead
 		const first = eveningNoon(now);
-		return [...this.planOne(first, now, lamps), ...this.planOne(first + 24 * 3600000, now, lamps)].sort(
+		return [...this.planOne(first, now, lamps), ...this.planOne(atMinutes(first, 24 * 60), now, lamps)].sort(
 			(a, b) => a.at - b.at,
 		);
 	}
@@ -3081,13 +3159,15 @@ class HomeGuard extends utils.Adapter {
 	 */
 	private makeEveningPlan(now: number): PlanStep[] {
 		const first = eveningNoon(now);
-		// evening and morning planned on their own: one lamp can be both, and each has its own switches
+		// evening and morning planned on their own: one lamp can be both, and each has its own switches; while the
+		// simulation runs (nobody at home) the lamps it switches on are always switched off again, even with only
+		// "on" switched on - nobody else would
 		const part = (type: LampType, on: boolean, off: boolean): PlanStep[] => {
 			const lamps = this.simLamps.filter(l => l.type === type);
 			return [
 				...this.planOne(first, now, lamps, true),
-				...this.planOne(first + 24 * 3600000, now, lamps, true),
-			].filter(st => (st.on ? on : off));
+				...this.planOne(atMinutes(first, 24 * 60), now, lamps, true),
+			].filter(st => (st.on ? on : off || this.sim.active));
 		};
 		return [
 			...(this.eveningOn() ? part('evening', this.lightSw.eveningOn, this.lightSw.eveningOff) : []),
@@ -3772,6 +3852,7 @@ class HomeGuard extends utils.Adapter {
 			// a kept end of the night is only valid for this morning: not after 12 h, not once a new night began
 			if (
 				this.alarm.mode !== 'night' ||
+				this.alarm.acknowledged ||
 				(this.nightEndPending &&
 					(nowTs - this.nightEndPending > 12 * 3600000 ||
 						this.timePassed(c.nightStart, this.nightEndPending, nowTs)))
@@ -3782,7 +3863,8 @@ class HomeGuard extends utils.Adapter {
 				this.alarm.disarm('night');
 			}
 		}
-		if (hm === '12:05') {
+		// a skipped minute (busy host) must not skip the daily new plan
+		if (this.timePassed('12:05', sinceTs, nowTs)) {
 			this.learner.prune(Date.now(), clamp(num(c.simLearnDays, 28), 1, 365));
 			this.sim.replan();
 			this.evening.replan();

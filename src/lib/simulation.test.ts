@@ -716,3 +716,60 @@ describe('polar day and night', () => {
 		expect(sunTimes(new Date(2026, 11, 21), 78, 15)).to.equal(null);
 	});
 });
+
+describe('evening light re-plans and learned days without usable switching', () => {
+	it('a learned day whose switching lies outside the window leaves the evening to dusk, not dark', () => {
+		const l = new Learner();
+		const day = new Date(2026, 10, 11, 12).getTime(); // a Wednesday, like the planned evening
+		l.record('wz', true, day + 1 * 60 * MIN); // 13:00, broad daylight
+		l.record('wz', false, day + (1 * 60 + 30) * MIN);
+		const dark = (ts: number): boolean => new Date(ts).getHours() >= 16 || new Date(ts).getHours() < 7;
+		const plan = planEvening(noon, sunset, lamps, { ...opts, mode: 'learned', learnFilter: dark }, l, seeded(3));
+		expect(plan.some(st => st.id === 'wz' && st.on && st.why === 'dusk')).to.equal(true);
+	});
+
+	it('the evening/morning light keeps a pending "off" over a re-plan and does not repeat a done "on"', () => {
+		const n = eveningNoon(new Date(2026, 10, 18, 15).getTime());
+		const clock = { now: atMinutes(n, 4 * 60) }; // 16:00
+		const state: Record<string, boolean> = { wz: false };
+		const log: string[] = [];
+		const timers: { at: number; fn: () => void }[] = [];
+		let plan: PlanStep[] = [
+			{ at: atMinutes(n, 3 * 60 + 40), id: 'wz', on: true, why: 'dusk' }, // 15:40 (already past)
+			{ at: atMinutes(n, 10 * 60), id: 'wz', on: false, why: 'dusk' }, // 22:00
+		];
+		const ev = new SimRunner(
+			{
+				now: () => clock.now,
+				setTimer: (fn, ms) => {
+					timers.push({ at: clock.now + ms, fn });
+					return timers.length;
+				},
+				clearTimer: () => undefined,
+				isOn: id => state[id],
+				switchLamp: (id, on) => {
+					state[id] = on;
+					log.push(`${id}:${on}`);
+				},
+				publish: () => undefined,
+			},
+			() => plan,
+			{ force: true, catchUp: false },
+		);
+		ev.start(true); // switched on at 16:00 by hand: catches up, lamp on
+		expect(log).to.deep.equal(['wz:true']);
+		state.wz = false; // switched off by hand at 16:10
+		clock.now = atMinutes(n, 4 * 60 + 30);
+		plan = [{ at: atMinutes(n, 4 * 60 + 20), id: 'wz', on: true, why: 'dusk' }]; // new plan: "on" 16:20, no "off"
+		ev.replan();
+		expect(log).to.deep.equal(['wz:true']); // the "on" of this evening is not done again
+		state.wz = true;
+		for (const t of timers.sort((a, b) => a.at - b.at)) {
+			if (t.at <= atMinutes(n, 10 * 60 + 1)) {
+				clock.now = t.at;
+				t.fn();
+			}
+		}
+		expect(log[log.length - 1]).to.equal('wz:false'); // the old "off" at 22:00 was kept
+	});
+});

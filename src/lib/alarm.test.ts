@@ -323,9 +323,10 @@ describe('AlarmEngine', () => {
 		expect(t.status().phase).to.equal('alarm');
 		expect(t.events.filter(e => e === 'alarmEnd').length).to.equal(0);
 		expect(t.outputs).to.deep.equal([true]);
-		// acknowledging ends it, then arming works again
+		// acknowledging ends it; right after it a change of mode needs the PIN (the next sensor alarms at once)
 		t.engine.ack('pin');
-		expect(t.engine.arm('full', 'state').ok).to.equal(true);
+		expect(t.engine.arm('full', 'state').reason).to.equal('pin');
+		expect(t.engine.arm('full', 'pin', { pinOk: true }).ok).to.equal(true);
 	});
 
 	it('an alarm restored after a restart stays until acknowledged', () => {
@@ -625,5 +626,24 @@ describe('AlarmEngine', () => {
 		const r = setup({ exitDelayFull: 60 });
 		r.engine.restoreArming('full', 'full');
 		expect(r.status().phase).to.equal('armed');
+	});
+
+	it('a tilted window with "tilted is fine" alarms when fully opened during a change to full protection', () => {
+		const t = setup({ exitDelayFull: 60 });
+		const bed: SensorDef = {
+			id: 'bed',
+			name: 'Schlafzimmer',
+			circuit: 'perimeter',
+			delayed: false,
+			invert: false,
+			motion: false,
+			tiltOk: true,
+		};
+		const closed = Object.fromEntries(t.engine.getSensors().map(s => [s.id, false]));
+		t.engine.setSensors([...t.engine.getSensors(), bed], { ...closed, bed: 1 });
+		t.engine.arm('perimeter', 'state');
+		t.engine.arm('full', 'state');
+		t.engine.sensorChanged('bed', 2);
+		expect(t.status().phase).to.equal('alarm');
 	});
 });

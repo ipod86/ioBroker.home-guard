@@ -133,6 +133,14 @@ class Learner {
     return true;
   }
   /**
+   * forget a running "on" of a lamp (it was switched off by the adapter - not the end of a real use)
+   *
+   * @param id lamp
+   */
+  forget(id) {
+    this.onSince.delete(id);
+  }
+  /**
    * drop days older than the learning window
    *
    * @param now current time in ms
@@ -253,7 +261,8 @@ function planEvening(noon, sunset, lamps, o, learner, rand = Math.random) {
       }
     }
   }
-  const duskNeeded = o.mode === "dusk" || o.mode === "combined" || !learned;
+  const learnedType = (t) => byType(t).some((l) => learnedIds.has(l.id));
+  const duskNeeded = o.mode === "dusk" || o.mode === "combined" || !learned || learnedIds.size === 0;
   if (duskNeeded) {
     const start = sunset + (o.startOffset + r(0, o.startRandom)) * MIN;
     let endMin = parseHm(o.end, 22 * 60 + 30) + r(0, o.endRandom) + (weekend ? o.weekendLater : 0);
@@ -265,7 +274,7 @@ function planEvening(noon, sunset, lamps, o, learner, rand = Math.random) {
       steps.push({ at: start + r(0, 15) * MIN, id: l.id, on: true, why: "dusk" });
       steps.push({ at: end + r(0, 20) * MIN, id: l.id, on: false, why: "dusk" });
     }
-    if (!learned || o.mode === "dusk") {
+    if (o.mode === "dusk" || !learnedType("visit")) {
       const visitLamps = byType("visit");
       if (visitLamps.length && end - start > 40 * MIN) {
         for (let i = 0; i < o.visits; i++) {
@@ -276,6 +285,8 @@ function planEvening(noon, sunset, lamps, o, learner, rand = Math.random) {
           steps.push({ at: at + dur * MIN, id: lamp.id, on: false, why: "visit" });
         }
       }
+    }
+    if (o.mode === "dusk" || !learnedType("bedtime")) {
       for (const l of byType("bedtime")) {
         const at = end + r(1, 10) * MIN;
         steps.push({ at, id: l.id, on: true, why: "bedtime" });
@@ -358,6 +369,8 @@ class SimRunner {
   // lamps the simulation switched on
   /** time up to which the plan has been carried out - a new plan still does the steps after it */
   doneUntil = 0;
+  /** steps carried out per evening ("evening day|lamp|on"): a new plan does not repeat them */
+  executed = /* @__PURE__ */ new Set();
   /**
    * Starts the simulation
    *
@@ -394,6 +407,7 @@ class SimRunner {
     (_b = (_a = this.host).oursChanged) == null ? void 0 : _b.call(_a, []);
     this.plan = [];
     this.doneUntil = 0;
+    this.executed.clear();
     this.host.publish(false, [], null);
   }
   /**
@@ -416,20 +430,23 @@ class SimRunner {
       }
     }
     for (const [id, on] of due) {
+      if (!catching && this.executed.has(`${eveningKey(now)}|${id}|${on}`)) {
+        continue;
+      }
       this.apply(id, on);
+      this.markDone(id, on, now);
     }
     const next = plan.filter((s) => s.at > now);
-    if (!this.opts.force) {
-      for (const id of this.ours) {
-        if (!next.some((s) => s.id === id)) {
-          const off = this.plan.find((s) => s.id === id && !s.on && s.at > now);
-          if (off) {
-            next.push(off);
-          }
+    const keep = this.opts.force ? [...new Set(this.plan.filter((s) => !s.on && s.at > now).map((s) => s.id))] : [...this.ours];
+    for (const id of keep) {
+      if (!next.some((s) => s.id === id)) {
+        const off = this.plan.find((s) => s.id === id && !s.on && s.at > now);
+        if (off) {
+          next.push(off);
         }
       }
-      next.sort((a, b) => a.at - b.at);
     }
+    next.sort((a, b) => a.at - b.at);
     this.plan = next;
     this.doneUntil = now;
     this.schedule();
@@ -465,6 +482,21 @@ class SimRunner {
     }
     this.ours.clear();
     (_b = (_a = this.host).oursChanged) == null ? void 0 : _b.call(_a, []);
+  }
+  /**
+   * Remembers a step carried out (this and the last evening only)
+   *
+   * @param id lamp
+   * @param on on or off
+   * @param at time of the step
+   */
+  markDone(id, on, at) {
+    const key = eveningKey(at);
+    this.executed.add(`${key}|${id}|${on}`);
+    if (this.executed.size > 500) {
+      const keep = /* @__PURE__ */ new Set([key, eveningKey(at - 864e5)]);
+      this.executed = new Set([...this.executed].filter((k) => keep.has(k.split("|")[0])));
+    }
   }
   /**
    * Was the lamp switched on by the simulation?
@@ -520,6 +552,7 @@ class SimRunner {
       while (this.plan.length && this.plan[0].at <= now) {
         const s = this.plan.shift();
         this.apply(s.id, s.on);
+        this.markDone(s.id, s.on, s.at);
       }
       this.doneUntil = now;
       this.schedule();

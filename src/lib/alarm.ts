@@ -336,7 +336,9 @@ export class AlarmEngine {
 			return;
 		}
 		const wasUnknown = this.unknown.has(id);
-		const was = this.isOpen(s, this.mode);
+		// judged by the mode that is really watched (during a change of mode: the weaker one, e.g. "tilted is fine")
+		const judge = this.watchMode();
+		const was = this.isOpen(s, judge);
 		this.open.set(id, isOpenValue(val, s.invert));
 		this.tilted.set(id, isTiltedValue(val));
 		if (isUnknownValue(val)) {
@@ -344,7 +346,7 @@ export class AlarmEngine {
 		} else {
 			this.unknown.delete(id);
 		}
-		const now = this.isOpen(s, this.mode);
+		const now = this.isOpen(s, judge);
 		// a bypassed contact is watched again as soon as it is closed
 		if (!now && !this.unknown.has(id) && this.bypassed.delete(id)) {
 			this.publish();
@@ -421,7 +423,7 @@ export class AlarmEngine {
 		if (changing && s.delayed) {
 			return; // the delayed way out (front door) is free during the exit delay - the owner is leaving
 		}
-		const watchMode = changing ? (this.armingMode === 'full' ? this.armingFrom : this.armingMode) : this.mode;
+		const watchMode = this.watchMode();
 		if (!circuitActive(s.circuit, watchMode)) {
 			return;
 		}
@@ -482,6 +484,12 @@ export class AlarmEngine {
 			if (mode === current) {
 				return { ok: true, open: [] }; // already armed / arming in this mode: nothing changes (double tap)
 			}
+			// right after an acknowledge without PIN: any change of mode needs the PIN - otherwise the person at the
+			// panel could free the front door with "full" and get an entry delay again
+			if (this.afterAck && !opts.pinOk) {
+				this.publish();
+				return { ok: false, open: [], reason: 'pin' };
+			}
 			if (this.phase === 'arming' && this.armingFrom !== 'off' && mode === this.armingFrom) {
 				this.cancelArming(source); // back to the mode armed before: at once, without a new exit delay
 				return { ok: true, open: [] };
@@ -525,6 +533,21 @@ export class AlarmEngine {
 			this.finishArming(source);
 		}
 		return { ok: true, open };
+	}
+
+	/**
+	 * mode whose sensors are watched: during a change between armed modes the weaker of both, otherwise the mode
+	 */
+	private watchMode(): Mode {
+		if (this.phase === 'arming' && this.armingFrom !== 'off') {
+			return this.armingMode === 'full' ? this.armingFrom : this.armingMode;
+		}
+		return this.mode;
+	}
+
+	/** acknowledged while armed: the next sensor alarms at once (until disarmed or armed anew with the PIN) */
+	get acknowledged(): boolean {
+		return this.afterAck;
 	}
 
 	/**

@@ -207,7 +207,8 @@ class AlarmEngine {
       return;
     }
     const wasUnknown = this.unknown.has(id);
-    const was = this.isOpen(s, this.mode);
+    const judge = this.watchMode();
+    const was = this.isOpen(s, judge);
     this.open.set(id, isOpenValue(val, s.invert));
     this.tilted.set(id, isTiltedValue(val));
     if (isUnknownValue(val)) {
@@ -215,7 +216,7 @@ class AlarmEngine {
     } else {
       this.unknown.delete(id);
     }
-    const now = this.isOpen(s, this.mode);
+    const now = this.isOpen(s, judge);
     if (!now && !this.unknown.has(id) && this.bypassed.delete(id)) {
       this.publish();
     }
@@ -270,7 +271,7 @@ class AlarmEngine {
     if (changing && s.delayed) {
       return;
     }
-    const watchMode = changing ? this.armingMode === "full" ? this.armingFrom : this.armingMode : this.mode;
+    const watchMode = this.watchMode();
     if (!circuitActive(s.circuit, watchMode)) {
       return;
     }
@@ -326,6 +327,10 @@ class AlarmEngine {
       if (mode === current) {
         return { ok: true, open: [] };
       }
+      if (this.afterAck && !opts.pinOk) {
+        this.publish();
+        return { ok: false, open: [], reason: "pin" };
+      }
       if (this.phase === "arming" && this.armingFrom !== "off" && mode === this.armingFrom) {
         this.cancelArming(source);
         return { ok: true, open: [] };
@@ -367,6 +372,19 @@ class AlarmEngine {
       this.finishArming(source);
     }
     return { ok: true, open };
+  }
+  /**
+   * mode whose sensors are watched: during a change between armed modes the weaker of both, otherwise the mode
+   */
+  watchMode() {
+    if (this.phase === "arming" && this.armingFrom !== "off") {
+      return this.armingMode === "full" ? this.armingFrom : this.armingMode;
+    }
+    return this.mode;
+  }
+  /** acknowledged while armed: the next sensor alarms at once (until disarmed or armed anew with the PIN) */
+  get acknowledged() {
+    return this.afterAck;
   }
   /**
    * exit delay of a mode (s)
