@@ -81,6 +81,19 @@ describe('names alone are not enough where roles exist', () => {
 		expect(bestEnum('full', enums)).to.equal(null);
 		expect(bestEnum('report', enums)).to.equal(null);
 	});
+
+	it('generic roles: a contact function is found by its name, lamps and valves are not', () => {
+		const generic: EnumInfo[] = [
+			{ id: 'enum.functions.innenbel', name: 'Innenbeleuchtung', roles: ['state', 'state'] },
+			{ id: 'enum.functions.aussenbel', name: 'Außenbeleuchtung', roles: ['state'] },
+			{ id: 'enum.functions.wasser', name: 'Wasser', roles: ['state', 'state'] },
+		];
+		expect(bestEnum('full', generic)).to.equal(null);
+		expect(bestEnum('perimeter', generic)).to.equal(null);
+		expect(bestEnum('fire', generic)).to.equal(null);
+		const contacts: EnumInfo[] = [{ id: 'enum.functions.fenster', name: 'Fenster', roles: ['state', 'state'] }];
+		expect(bestEnum('perimeter', contacts)?.id).to.equal('enum.functions.fenster');
+	});
 });
 
 describe('role patterns', () => {

@@ -101,7 +101,9 @@ function bestEnum(kind, enums) {
     }
     const count = rule.role ? e.roles.filter((r) => rule.role.test(r)).length : e.roles.length;
     const clearName = !!rule.nameEnough && (rule.nameEnough.test(e.name) || rule.nameEnough.test(e.id));
-    const generic = nameFit && e.roles.every((r) => /^(state|indicator|sensor)$/.test(r));
+    const generic = nameFit && (kind === "perimeter" || kind === "full") && !/licht|light|lamp|beleucht|z(ä|ae)hler|meter|ventil|valve|pump|steckdose|plug/i.test(
+      `${e.name} ${e.id}`
+    ) && e.roles.every((r) => /^(state|indicator|sensor)$/.test(r));
     if (count === 0 && !clearName && !generic && rule.role) {
       continue;
     }

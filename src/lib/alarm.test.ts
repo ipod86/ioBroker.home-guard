@@ -613,4 +613,17 @@ describe('AlarmEngine', () => {
 		expect(t.status().phase).to.equal('armed');
 		expect(t.status().mode).to.equal('night');
 	});
+
+	it('back to the mode armed before during a change: at once, and a restart never leaves it unwatched', () => {
+		const t = setup({ exitDelayFull: 0, exitDelayPerimeter: 60 });
+		t.engine.arm('full', 'state');
+		t.engine.arm('perimeter', 'pin', { pinOk: true });
+		expect(t.status().phase).to.equal('arming');
+		t.engine.arm('full', 'state'); // changed the mind: full again
+		expect(t.status().phase).to.equal('armed');
+		expect(t.status().mode).to.equal('full');
+		const r = setup({ exitDelayFull: 60 });
+		r.engine.restoreArming('full', 'full');
+		expect(r.status().phase).to.equal('armed');
+	});
 });

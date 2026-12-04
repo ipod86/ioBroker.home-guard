@@ -123,7 +123,14 @@ export function bestEnum(kind: ScanKind, enums: EnumInfo[]): { id: string; name:
 		const clearName = !!rule.nameEnough && (rule.nameEnough.test(e.name) || rule.nameEnough.test(e.id));
 		// some devices give their contacts only a generic role ("state", "indicator", "sensor"): then a fitting
 		// name is enough - measured values ("value…") never count
-		const generic = nameFit && e.roles.every(r => /^(state|indicator|sensor)$/.test(r));
+		// only for contacts and motion detectors, and never for lamps, meters, valves or pumps
+		const generic =
+			nameFit &&
+			(kind === 'perimeter' || kind === 'full') &&
+			!/licht|light|lamp|beleucht|z(ä|ae)hler|meter|ventil|valve|pump|steckdose|plug/i.test(
+				`${e.name} ${e.id}`,
+			) &&
+			e.roles.every(r => /^(state|indicator|sensor)$/.test(r));
 		if (count === 0 && !clearName && !generic && rule.role) {
 			continue;
 		}

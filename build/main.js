@@ -163,7 +163,8 @@ class HomeGuard extends utils.Adapter {
   minuteTimer;
   minuteAlign;
   /** the end of the night came during an entry delay or alarm: night mode ends once it is armed again */
-  nightEndPending = false;
+  nightEndPending = 0;
+  // time the end of the night was kept (0: none)
   /** PIN entries during a running lock (limits trying the duress PIN, see checkPin) */
   lockTries = 0;
   rescanTimer;
@@ -1174,8 +1175,12 @@ class HomeGuard extends utils.Adapter {
     if (c.lockEnabled && id === c.lockId && confirmed) {
       const values = String(c.lockValues || "").split(/[,;\s]+/).filter(Boolean);
       const wasUnlocked = this.lockVal !== void 0 && values.includes(String(this.lockVal));
-      if (values.includes(String(state.val)) && !wasUnlocked && this.alarm.mode !== "off" && this.alarm.status().phase !== "arming") {
-        this.alarm.disarm("lock");
+      if (values.includes(String(state.val)) && !wasUnlocked && this.alarm.mode !== "off") {
+        if (this.alarm.status().phase === "arming") {
+          this.alarm.cancelArming("lock");
+        } else {
+          this.alarm.disarm("lock");
+        }
       }
       this.lockVal = state.val;
       if (this.walk) {
@@ -3325,12 +3330,12 @@ class HomeGuard extends utils.Adapter {
       }
       const phase = this.alarm.status().phase;
       if (this.timePassed(c.nightEnd, sinceTs, nowTs) && this.alarm.mode === "night") {
-        this.nightEndPending = true;
+        this.nightEndPending = nowTs;
       }
-      if (this.alarm.mode !== "night") {
-        this.nightEndPending = false;
+      if (this.alarm.mode !== "night" || this.nightEndPending && (nowTs - this.nightEndPending > 12 * 36e5 || this.timePassed(c.nightStart, this.nightEndPending, nowTs))) {
+        this.nightEndPending = 0;
       } else if (this.nightEndPending && (phase === "armed" || phase === "arming")) {
-        this.nightEndPending = false;
+        this.nightEndPending = 0;
         this.alarm.disarm("night");
       }
     }

@@ -326,6 +326,10 @@ class AlarmEngine {
       if (mode === current) {
         return { ok: true, open: [] };
       }
+      if (this.phase === "arming" && this.armingFrom !== "off" && mode === this.armingFrom) {
+        this.cancelArming(source);
+        return { ok: true, open: [] };
+      }
       const fromOff = this.phase === "arming" && this.armingFrom === "off";
       if (mode !== "full" && !opts.pinOk && !fromOff) {
         this.publish();
@@ -461,9 +465,13 @@ class AlarmEngine {
     if (mode === "off") {
       return;
     }
+    if (from === mode) {
+      this.restore(mode);
+      return;
+    }
     this.mode = mode;
     this.armingMode = mode;
-    this.armingFrom = from === mode ? "off" : from;
+    this.armingFrom = from;
     this.phase = "arming";
     this.startCountdown(this.exitDelay(mode), () => this.finishArming("delay", true));
   }

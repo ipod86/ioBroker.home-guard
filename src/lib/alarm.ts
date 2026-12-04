@@ -482,6 +482,10 @@ export class AlarmEngine {
 			if (mode === current) {
 				return { ok: true, open: [] }; // already armed / arming in this mode: nothing changes (double tap)
 			}
+			if (this.phase === 'arming' && this.armingFrom !== 'off' && mode === this.armingFrom) {
+				this.cancelArming(source); // back to the mode armed before: at once, without a new exit delay
+				return { ok: true, open: [] };
+			}
 			// changing an armed mode: to full protection (stronger) is fine, anything weaker needs the PIN -
 			// not during an exit delay from "off" (nothing is armed yet, cancelling needs no PIN either)
 			const fromOff = this.phase === 'arming' && this.armingFrom === 'off';
@@ -629,9 +633,13 @@ export class AlarmEngine {
 		if (mode === 'off') {
 			return;
 		}
+		if (from === mode) {
+			this.restore(mode); // it was armed in this mode before - armed again, no unwatched exit delay
+			return;
+		}
 		this.mode = mode;
 		this.armingMode = mode;
-		this.armingFrom = from === mode ? 'off' : from;
+		this.armingFrom = from;
 		this.phase = 'arming';
 		this.startCountdown(this.exitDelay(mode), () => this.finishArming('delay', true));
 	}

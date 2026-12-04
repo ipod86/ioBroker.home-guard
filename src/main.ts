@@ -226,7 +226,7 @@ class HomeGuard extends utils.Adapter {
 	private minuteTimer: ioBroker.Interval | undefined;
 	private minuteAlign: ioBroker.Timeout | undefined;
 	/** the end of the night came during an entry delay or alarm: night mode ends once it is armed again */
-	private nightEndPending = false;
+	private nightEndPending = 0; // time the end of the night was kept (0: none)
 	/** PIN entries during a running lock (limits trying the duress PIN, see checkPin) */
 	private lockTries = 0;
 	private rescanTimer: ioBroker.Timeout | undefined;
@@ -1356,14 +1356,14 @@ class HomeGuard extends utils.Adapter {
 			// only a change to "unlocked" disarms - a lock adapter that writes the same value again (polling)
 			// must not disarm a system armed later
 			const wasUnlocked = this.lockVal !== undefined && values.includes(String(this.lockVal));
-			// not during the exit delay: whoever leaves unlocks the door (e.g. Nuki lock 'n' go)
-			if (
-				values.includes(String(state.val)) &&
-				!wasUnlocked &&
-				this.alarm.mode !== 'off' &&
-				this.alarm.status().phase !== 'arming'
-			) {
-				this.alarm.disarm('lock');
+			if (values.includes(String(state.val)) && !wasUnlocked && this.alarm.mode !== 'off') {
+				if (this.alarm.status().phase === 'arming') {
+					// during the exit delay: somebody comes back in - the exit delay ends (back to the mode armed
+					// before, or off), so nobody is armed in while inside
+					this.alarm.cancelArming('lock');
+				} else {
+					this.alarm.disarm('lock');
+				}
 			}
 			// walk test: the door lock is shown below the sensors with its current state
 			this.lockVal = state.val;
@@ -3767,12 +3767,18 @@ class HomeGuard extends utils.Adapter {
 			// kept and done as soon as night mode is armed again (e.g. after acknowledging)
 			const phase = this.alarm.status().phase;
 			if (this.timePassed(c.nightEnd, sinceTs, nowTs) && this.alarm.mode === 'night') {
-				this.nightEndPending = true;
+				this.nightEndPending = nowTs;
 			}
-			if (this.alarm.mode !== 'night') {
-				this.nightEndPending = false;
+			// a kept end of the night is only valid for this morning: not after 12 h, not once a new night began
+			if (
+				this.alarm.mode !== 'night' ||
+				(this.nightEndPending &&
+					(nowTs - this.nightEndPending > 12 * 3600000 ||
+						this.timePassed(c.nightStart, this.nightEndPending, nowTs)))
+			) {
+				this.nightEndPending = 0;
 			} else if (this.nightEndPending && (phase === 'armed' || phase === 'arming')) {
-				this.nightEndPending = false;
+				this.nightEndPending = 0;
 				this.alarm.disarm('night');
 			}
 		}
