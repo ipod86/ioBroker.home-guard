@@ -2644,7 +2644,7 @@ class HomeGuard extends utils.Adapter {
 			// a test alarm still running would take its own "on" values as "before" and switch the real sirens off
 			// when its timer ends - a real alarm ends it first
 			if (this.test) {
-				await this.endTest();
+				await this.endTest(true);
 				if (!current()) {
 					return;
 				}
@@ -2923,8 +2923,10 @@ class HomeGuard extends utils.Adapter {
 
 	/**
 	 * Ends a running test alarm: lamps as before, sirens off, actions of "alarm ended"
+	 *
+	 * @param byAlarm ended by a real alarm (restores everything first; otherwise a real alarm that started meanwhile keeps its outputs)
 	 */
-	private async endTest(): Promise<void> {
+	private async endTest(byAlarm = false): Promise<void> {
 		const test = this.test;
 		if (!test) {
 			return;
@@ -2937,7 +2939,7 @@ class HomeGuard extends utils.Adapter {
 			this.clearInterval(test.blink);
 		}
 		for (const l of test.lamps) {
-			if (this.outputsOn) {
+			if (this.outputsOn && !byAlarm) {
 				return; // a real alarm started meanwhile: its outputs stay as they are
 			}
 			try {
@@ -2947,14 +2949,14 @@ class HomeGuard extends utils.Adapter {
 				this.log.warn(`Test end: lamp ${l.id} could not be switched back: ${this.errText(e)}`);
 			}
 		}
-		if (this.outputsOn) {
+		if (this.outputsOn && !byAlarm) {
 			return; // a real alarm started meanwhile: sirens and actions stay as they are
 		}
 		if (test.sirens) {
 			await this.sirens(false);
 			this.log.debug('Test end: sirens off');
 		}
-		if (test.actions && !this.outputsOn) {
+		if (test.actions && (byAlarm || !this.outputsOn)) {
 			// own "alarm ended" actions run as configured; every other device switched by the test gets its old value back
 			const endIds = new Set(
 				(this.config.actions || [])

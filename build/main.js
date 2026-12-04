@@ -2306,7 +2306,7 @@ class HomeGuard extends utils.Adapter {
     const current = () => gen === this.outputsGen;
     if (on) {
       if (this.test) {
-        await this.endTest();
+        await this.endTest(true);
         if (!current()) {
           return;
         }
@@ -2565,8 +2565,10 @@ class HomeGuard extends utils.Adapter {
   }
   /**
    * Ends a running test alarm: lamps as before, sirens off, actions of "alarm ended"
+   *
+   * @param byAlarm ended by a real alarm (restores everything first; otherwise a real alarm that started meanwhile keeps its outputs)
    */
-  async endTest() {
+  async endTest(byAlarm = false) {
     const test = this.test;
     if (!test) {
       return;
@@ -2579,7 +2581,7 @@ class HomeGuard extends utils.Adapter {
       this.clearInterval(test.blink);
     }
     for (const l of test.lamps) {
-      if (this.outputsOn) {
+      if (this.outputsOn && !byAlarm) {
         return;
       }
       try {
@@ -2589,14 +2591,14 @@ class HomeGuard extends utils.Adapter {
         this.log.warn(`Test end: lamp ${l.id} could not be switched back: ${this.errText(e)}`);
       }
     }
-    if (this.outputsOn) {
+    if (this.outputsOn && !byAlarm) {
       return;
     }
     if (test.sirens) {
       await this.sirens(false);
       this.log.debug("Test end: sirens off");
     }
-    if (test.actions && !this.outputsOn) {
+    if (test.actions && (byAlarm || !this.outputsOn)) {
       const endIds = new Set(
         (this.config.actions || []).filter((a) => (a == null ? void 0 : a.id) && a.enabled !== false && a.event === "alarmEnd").map((a) => a.id)
       );
