@@ -181,6 +181,10 @@ Home Guard is a home automation helper, not a certified alarm system. It depends
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (ipod86) fix: the test alarm puts the devices of the "Switch devices on events" table back to their old value when it ends (before, they stayed on unless an "alarm ended" action existed); debug log lines for every step of the test (#1)
+* (ipod86) fix: a message sent while the adapter is still starting gets an answer instead of an error in the log
+
 ### 0.6.0 (2026-12-02)
 * (ipod86) widget: the panel can grow with its content ("Fit height to content" in AURA)
 

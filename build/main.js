@@ -1350,6 +1350,9 @@ class HomeGuard extends utils.Adapter {
         this.sendTo(obj.from, obj.command, data, obj.callback);
       }
     };
+    if (!this.alarm) {
+      return reply({ ok: false, error: "Home Guard is starting \u2013 please try again in a moment" });
+    }
     const c = this.config;
     switch (obj.command) {
       case "arm": {
@@ -2135,7 +2138,7 @@ class HomeGuard extends utils.Adapter {
    * @param msg parts to test: notify, speech, lamps, sirens, actions (booleans) and duration (s)
    */
   async startTest(msg) {
-    var _a, _b;
+    var _a, _b, _c, _d;
     const c = this.config;
     const T = this.T;
     const phase = this.alarm.status().phase;
@@ -2155,20 +2158,32 @@ class HomeGuard extends utils.Adapter {
     }
     this.addLog("test", text);
     this.log.info(`Test alarm for ${duration} s`);
+    this.log.debug(
+      `Test alarm: notify=${on("notify", true)} speech=${on("speech", true)} lamps=${on("lamps", true)} sirens=${on("sirens", false)} actions=${on("actions", false)}`
+    );
     if (on("notify", true) && (c.notify || []).some((r) => (r == null ? void 0 : r.instance) && r.enabled !== false)) {
       this.notifyAll(text, false, true);
+      this.log.debug("Test alarm: notifications sent");
       done.push(this.tr("notifications"));
     }
     if (on("speech", true) && c.speechId) {
       await this.setForeignStateAsync(c.speechId, text.replace(/[^\p{L}\p{N}\s.,:–-]/gu, "").trim());
+      this.log.debug(`Test alarm: speech output to ${c.speechId}`);
       done.push(this.tr("speech output"));
     }
-    const test = { timer: void 0, lamps: [], sirens: false, actions: false };
+    const test = {
+      timer: void 0,
+      lamps: [],
+      sirens: false,
+      actions: false,
+      actionPrev: /* @__PURE__ */ new Map()
+    };
     if (on("lamps", true) && this.lampOuts.length) {
       for (const l of this.lampOuts) {
         const prev = (_b = (_a = await this.getForeignStateAsync(l.id)) == null ? void 0 : _a.val) != null ? _b : l.off;
         test.lamps.push({ ...l, prev });
         await this.setForeignStateAsync(l.id, l.on, false);
+        this.log.debug(`Test alarm: lamp ${l.id} = ${JSON.stringify(l.on)} (before ${JSON.stringify(prev)})`);
       }
       if (c.lampMode === "blink") {
         let lit = true;
@@ -2187,10 +2202,18 @@ class HomeGuard extends utils.Adapter {
     if (on("sirens", false) && sirenCount) {
       this.echoAlarmText = text;
       await this.sirens(true);
+      this.log.debug(`Test alarm: ${sirenCount} siren(s) on`);
       test.sirens = true;
       done.push(sirenCount === 1 ? this.tr("1 siren") : this.tr("%s sirens", sirenCount));
     }
     if (on("actions", false) && actionCount) {
+      for (const a of c.actions || []) {
+        if ((a == null ? void 0 : a.id) && a.enabled !== false && a.event === "alarm" && !test.actionPrev.has(a.id)) {
+          const prev = (_d = (_c = await this.getForeignStateAsync(a.id)) == null ? void 0 : _c.val) != null ? _d : null;
+          test.actionPrev.set(a.id, prev);
+          this.log.debug(`Test alarm: action ${a.id} = ${a.value} (before ${JSON.stringify(prev)})`);
+        }
+      }
       await this.runActions("alarm");
       test.actions = true;
       done.push(actionCount === 1 ? this.tr("1 action") : this.tr("%s actions", actionCount));
@@ -2218,13 +2241,29 @@ class HomeGuard extends utils.Adapter {
     }
     for (const l of test.lamps) {
       await this.setForeignStateAsync(l.id, l.prev, false);
+      this.log.debug(`Test end: lamp ${l.id} back to ${JSON.stringify(l.prev)}`);
     }
     if (test.sirens) {
       await this.sirens(false);
+      this.log.debug("Test end: sirens off");
     }
     if (test.actions) {
+      const endIds = new Set(
+        (this.config.actions || []).filter((a) => (a == null ? void 0 : a.id) && a.enabled !== false && a.event === "alarmEnd").map((a) => a.id)
+      );
       await this.runActions("alarmEnd");
+      for (const [id, prev] of test.actionPrev) {
+        if (endIds.has(id)) {
+          this.log.debug(`Test end: action ${id} handled by its "alarm ended" action`);
+        } else if (prev !== null) {
+          await this.setForeignStateAsync(id, prev, false);
+          this.log.debug(`Test end: action ${id} back to ${JSON.stringify(prev)}`);
+        } else {
+          this.log.debug(`Test end: action ${id} had no value before - left as it is`);
+        }
+      }
     }
+    this.log.debug("Test alarm ended");
     this.addLog("test", this.T.testEnd);
   }
   // ======================================================================
