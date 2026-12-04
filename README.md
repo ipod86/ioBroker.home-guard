@@ -184,7 +184,7 @@ Home Guard is a home automation helper, not a certified alarm system. It depends
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.6.1 (2026-12-04)
 * (ipod86) improved: alarm logic – PIN, acknowledging, mode changes and the exit/entry delay work more consistently; switching to a weaker mode while armed now needs the PIN
 * (ipod86) improved: more robust after a restart and when single devices do not respond; sirens are switched before the Echo announcement
 * (ipod86) fix: the test alarm puts all switched devices back to their previous state (#1)
@@ -214,10 +214,6 @@ Home Guard is a home automation helper, not a certified alarm system. It depends
 
 ### 0.5.2 (2026-11-25)
 * (ipod86) fix: clearer texts in the settings and the setup assistant; hints name the pages as the page list does
-
-### 0.5.1 (2026-11-25)
-* (ipod86) change: setting "after disarming without presence" – new name, only shown when persons are set up
-* (ipod86) change: walk test – the door lock is shown below the sensors with its current state and no longer counts
 
 Older changelogs are available in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 

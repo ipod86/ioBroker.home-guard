@@ -29,6 +29,10 @@
 
 ### 0.1.0 (2026-11-14)
 * (ipod86) initial release: alarm system with full, perimeter and night protection, presence simulation (dusk, learned, combined) and widget (web component; AURA 0.106.0+, vis-2 2.20.7+ and other visualisations)
+## 0.5.1 (2026-11-25)
+* (ipod86) change: setting "after disarming without presence" – new name, only shown when persons are set up
+* (ipod86) change: walk test – the door lock is shown below the sensors with its current state and no longer counts
+
 ## 0.5.0 (2026-11-25)
 * (ipod86) feat: walk test – the door lock is its own check point (unlock once)
 * (ipod86) feat: setting "after disarming": simulation off until armed again (default), simulation again after some minutes, or arm again after some minutes when nobody is at home
