@@ -447,7 +447,7 @@
 	"Value on": "Значення увімк.",
 	"Value on (optional)": "Значення увімк. (необов'язково)",
 	"Values meaning \"unlocked/opened\"": "Значення, що означають «відімкнено/відчинено»",
-	"Values that mean \"unlocked\". Nuki: 3, 5, 6 (the search fills them in) – a simple switch: true": "Значення, що означають «розблоковано». Nuki: 3, 5, 6 (пошук їх заповнює) – простий перемикач: true",
+	"Values that mean \"unlocked\" (the search fills them in): a lock switch (true = unlocked, e.g. the nuki adapter): true – a number lock state: 3, 5, 6": "Значення, що означають «відімкнено» (пошук заповнює їх): перемикач замка (true = відчинено, напр. адаптер nuki): true – числовий стан замка: 3, 5, 6",
 	"Visit duration from (min)": "Тривалість відвідування від (хв)",
 	"Visit duration to (min)": "Тривалість відвідування до (хв)",
 	"Volume alarm": "Гучність тривоги",
@@ -545,7 +545,7 @@
 	"switch off": "вимкнути",
 	"the whole day (wake-up to lights out)": "увесь день (від підйому до відбою)",
 	"tilted is OK": "відкинуте – норма",
-	"true for locks that only know open/closed – Nuki lockState: 3,5,6 (3 = unlocked, 5 = unlatched, 6 = unlocked lock ’n’ go)": "true для замків, що знають лише відчинено/зачинено – Nuki lockState: 3,5,6 (3 = відчинено, 5 = засувку відкрито, 6 = відчинено lock ’n’ go)",
+	"true for a lock switch (true = unlocked, e.g. the nuki adapter) – a number lock state: 3,5,6 (3 = unlocked, 5 = unlatched, 6 = unlocked lock ’n’ go)": "true для перемикача замка (true = відчинено, напр. адаптер nuki) – числовий стан замка: 3,5,6 (3 = відімкнено, 5 = засувку відкрито, 6 = відімкнено lock ’n’ go)",
 	"when it is dark (from before sunset to sunrise)": "у темряві (від незадовго до заходу до сходу сонця)",
 	"… within (s)": "… протягом (с)",
 	"◀ Back": "◀ Назад",
@@ -587,5 +587,9 @@
 	"Sound again on further movement or another sensor": "Знову подавати тривогу при новому русі або іншому датчику",
 	"Only when the alarm duration has run out and nobody has acknowledged yet: a further sensor (e.g. a motion detector inside) starts sirens, Echos and lamps again for one more alarm duration – also when the same motion detector sees movement again. Off: further sensors are only reported (message and logbook). Note: an outdoor siren can then sound longer than 3 minutes in total – check what is allowed where you live.": "Лише коли тривалість тривоги минула, а квитування ще не було: наступний датчик (наприклад, датчик руху в будинку) знову вмикає сирени, Echo та лампи ще на одну тривалість тривоги – і тоді, коли той самий датчик руху знову фіксує рух. Вимк.: наступні датчики лише повідомляються (повідомлення і журнал). Примітка: зовнішня сирена може тоді звучати загалом довше 3 хвилин – перевір, що дозволено у тебе.",
 	"A test alarm is just starting": "Тестова тривога саме запускається",
-	"The test alarm was ended": "Тестову тривогу завершено"
+	"The test alarm was ended": "Тестову тривогу завершено",
+	"Time as HH:MM, e.g. 23:00": "Час у форматі ГГ:ХХ, напр. 23:00",
+	"4 to 12 digits (the keypad of the panel only has digits)": "Від 4 до 12 цифр (на клавіатурі панелі лише цифри)",
+	"Digits, as long as the PIN and different from it": "Цифри, такої ж довжини, як PIN, і відмінні від нього",
+	"Must not be smaller than the minimum": "Не може бути меншим за мінімум"
 }

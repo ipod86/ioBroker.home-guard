@@ -447,7 +447,7 @@
 	"Value on": "开启值",
 	"Value on (optional)": "开启值（可选）",
 	"Values meaning \"unlocked/opened\"": "表示“已解锁/已打开”的值",
-	"Values that mean \"unlocked\". Nuki: 3, 5, 6 (the search fills them in) – a simple switch: true": "表示“解锁”的值。 Nuki：3、5、6（搜索将其填入）——一个简单的开关：true",
+	"Values that mean \"unlocked\" (the search fills them in): a lock switch (true = unlocked, e.g. the nuki adapter): true – a number lock state: 3, 5, 6": "表示“已解锁”的值（搜索会自动填写）：门锁开关（true = 打开，例如 nuki 适配器）：true – 数字门锁状态：3, 5, 6",
 	"Visit duration from (min)": "进出时长从（分钟）",
 	"Visit duration to (min)": "进出时长到（分钟）",
 	"Volume alarm": "报警音量",
@@ -545,7 +545,7 @@
 	"switch off": "关闭",
 	"the whole day (wake-up to lights out)": "全天（起床到熄灯）",
 	"tilted is OK": "微开可以",
-	"true for locks that only know open/closed – Nuki lockState: 3,5,6 (3 = unlocked, 5 = unlatched, 6 = unlocked lock ’n’ go)": "仅有开/关状态的门锁填 true – Nuki lockState：3,5,6（3 = 已解锁，5 = 已开闩，6 = 已解锁 lock ’n’ go）",
+	"true for a lock switch (true = unlocked, e.g. the nuki adapter) – a number lock state: 3,5,6 (3 = unlocked, 5 = unlatched, 6 = unlocked lock ’n’ go)": "门锁开关为 true（true = 打开，例如 nuki 适配器）– 数字门锁状态：3,5,6（3 = 已解锁，5 = 锁舌已拉开，6 = 已解锁 lock ’n’ go）",
 	"when it is dark (from before sunset to sunrise)": "天黑时（日落前到日出）",
 	"… within (s)": "…（秒）内",
 	"◀ Back": "◀ 返回",
@@ -587,5 +587,9 @@
 	"Sound again on further movement or another sensor": "再次检测到移动或其他传感器触发时再次鸣响",
 	"Only when the alarm duration has run out and nobody has acknowledged yet: a further sensor (e.g. a motion detector inside) starts sirens, Echos and lamps again for one more alarm duration – also when the same motion detector sees movement again. Off: further sensors are only reported (message and logbook). Note: an outdoor siren can then sound longer than 3 minutes in total – check what is allowed where you live.": "仅在报警时长已结束且尚无人确认时：另一个传感器（例如室内移动探测器）会让警报器、Echo 和灯再响一个报警时长——同一个移动探测器再次检测到移动时也会如此。关闭：其他传感器只会被报告（消息和日志）。注意：室外警报器因此总共可能响超过 3 分钟——请确认你所在地的规定。",
 	"A test alarm is just starting": "测试报警正在启动",
-	"The test alarm was ended": "测试报警已结束"
+	"The test alarm was ended": "测试报警已结束",
+	"Time as HH:MM, e.g. 23:00": "时间格式为 HH:MM，例如 23:00",
+	"4 to 12 digits (the keypad of the panel only has digits)": "4 到 12 位数字（面板键盘只有数字）",
+	"Digits, as long as the PIN and different from it": "数字，长度与 PIN 相同且与其不同",
+	"Must not be smaller than the minimum": "不能小于最小值"
 }

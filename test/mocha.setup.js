@@ -1,5 +1,8 @@
 'use strict';
 
+// a time zone with daylight saving time, so the tests of the days the clocks change mean something everywhere
+process.env.TZ = 'Europe/Berlin';
+
 // Makes ts-node ignore warnings, so mocha --watch does work
 process.env.TS_NODE_IGNORE_WARNINGS = 'TRUE';
 // Sets the correct tsconfig for testing

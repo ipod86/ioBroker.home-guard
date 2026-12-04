@@ -319,7 +319,7 @@ describe('AlarmEngine', () => {
 		t.engine.sensorChanged('win', 2);
 		const r = t.engine.arm('full', 'state');
 		expect(r.ok).to.equal(false);
-		expect(r.alarm).to.equal(true);
+		expect(r.reason).to.equal('alarm');
 		expect(t.status().phase).to.equal('alarm');
 		expect(t.events.filter(e => e === 'alarmEnd').length).to.equal(0);
 		expect(t.outputs).to.deep.equal([true]);
@@ -461,5 +461,111 @@ describe('AlarmEngine', () => {
 		expect(i).to.be.greaterThan(-1);
 		expect(t2.infos[i].sensors?.map(s => s.id)).to.deep.equal(['win']);
 		expect(t2.infos[i].source).to.equal('restart');
+	});
+
+	it('no arming during the entry delay - the countdown cannot be stopped without the PIN', () => {
+		const t = setup({ exitDelayFull: 0, entryDelay: 30 });
+		t.engine.arm('full', 'state');
+		t.engine.sensorChanged('door', true);
+		expect(t.status().phase).to.equal('entry');
+		expect(t.engine.arm('night', 'widget').reason).to.equal('entry');
+		expect(t.engine.arm('full', 'widget').reason).to.equal('entry');
+		t.engine.cancelArming('widget');
+		t.tick(31);
+		expect(t.status().phase).to.equal('alarm');
+	});
+
+	it('a weaker mode while armed needs the PIN, a stronger one does not; cancelling goes back, never to off', () => {
+		const t = setup({ exitDelayFull: 60 });
+		t.engine.arm('perimeter', 'state');
+		expect(t.status().phase).to.equal('armed');
+		// stronger: full protection, with its exit delay - perimeter stays watched meanwhile
+		expect(t.engine.arm('full', 'state').ok).to.equal(true);
+		expect(t.status().phase).to.equal('arming');
+		t.engine.cancelArming('state');
+		expect(t.status().phase).to.equal('armed');
+		expect(t.status().mode).to.equal('perimeter');
+		// weaker without PIN: refused
+		t.engine.arm('full', 'state');
+		t.tick(61);
+		expect(t.status().mode).to.equal('full');
+		const r = t.engine.arm('night', 'state');
+		expect(r.ok).to.equal(false);
+		expect(r.reason).to.equal('pin');
+		expect(t.status().mode).to.equal('full');
+		expect(t.engine.arm('night', 'pin', { pinOk: true }).ok).to.equal(true);
+		expect(t.status().mode).to.equal('night');
+	});
+
+	it('during the exit delay of a change to full protection the old mode keeps watching', () => {
+		const t = setup({ exitDelayFull: 60 });
+		t.engine.arm('perimeter', 'state');
+		t.engine.arm('full', 'state');
+		t.engine.sensorChanged('win', 2);
+		expect(t.status().phase).to.equal('alarm');
+	});
+
+	it('cancelling a fresh exit delay disarms (nothing was armed before); arming twice changes nothing', () => {
+		const t = setup({ exitDelayFull: 60 });
+		t.engine.arm('full', 'state');
+		const n = t.events.length;
+		t.engine.arm('full', 'state'); // double tap
+		expect(t.events.length).to.equal(n);
+		t.engine.cancelArming('state');
+		expect(t.status().phase).to.equal('disarmed');
+	});
+
+	it('a second trigger during the alarm does not leave an old running time behind', () => {
+		const t = setup({ exitDelayFull: 0, alarmDuration: 180 });
+		t.engine.arm('perimeter', 'state');
+		t.engine.sensorChanged('win', 2);
+		t.tick(10);
+		t.engine.panic('panic');
+		t.tick(10);
+		t.engine.ack('pin');
+		t.tick(10);
+		t.engine.sensorChanged('win', 0);
+		t.engine.sensorChanged('win', 2); // new alarm at t=30
+		t.outputs.length = 0;
+		t.tick(160); // t=190: the first running time (from t=0) would have ended here
+		expect(t.outputs).to.deep.equal([]);
+		t.tick(30); // t=220 > 30+180
+		expect(t.outputs).to.deep.equal([false]);
+	});
+
+	it('acknowledging an alarm from the exit delay starts the exit delay again', () => {
+		const t = setup({ exitDelayFull: 60 });
+		t.engine.arm('full', 'state');
+		t.engine.panic('panic');
+		t.engine.ack('state');
+		expect(t.status().phase).to.equal('arming');
+		t.engine.sensorChanged('pir1', true); // still inside: no alarm during the exit delay
+		t.engine.sensorChanged('pir2', true);
+		expect(t.status().phase).to.equal('arming');
+		t.tick(61);
+		expect(t.status().phase).to.equal('armed');
+	});
+
+	it('a watched sensor losing its value while armed is reported as sabotage', () => {
+		const t = setup({ exitDelayFull: 0 });
+		t.engine.arm('perimeter', 'state');
+		t.engine.sensorChanged('win', null);
+		expect(t.events).to.include('sabotage');
+		expect(t.status().phase).to.equal('armed');
+	});
+
+	it('the early-arming contact need not be a monitored sensor', () => {
+		const t = setup({ exitDelayFull: 60, armEarlyId: 'frontLock' });
+		t.engine.arm('full', 'state');
+		t.engine.sensorChanged('frontLock', false);
+		expect(t.status().phase).to.equal('armed');
+	});
+
+	it('a restart during the entry delay starts it again and ends in the alarm', () => {
+		const t = setup({ entryDelay: 30 });
+		t.engine.restoreEntry('full', 'Haustür');
+		expect(t.status().phase).to.equal('entry');
+		t.tick(31);
+		expect(t.status().phase).to.equal('alarm');
 	});
 });

@@ -42,6 +42,14 @@ const TXT = {
 		sensors: 'Überwachte Sensoren',
 		circuit: { perimeter: 'Hülle', interior: 'Innen', '24h': '24 h' },
 		locked: 'PIN-Eingabe vorübergehend gesperrt',
+		offline: 'Home Guard nicht erreichbar',
+		errAlarm: 'Nicht möglich, solange der Alarm läuft – quittieren oder ausschalten',
+		errEntry: 'Während der Eingangsverzögerung nicht möglich – mit PIN ausschalten',
+		errDisabled: 'Alarmanlage in den Einstellungen ausgeschaltet',
+		errStarting: 'Home Guard startet – bitte gleich noch einmal',
+		errGeneric: 'Befehl nicht möglich',
+		close: 'Schließen',
+		delete: 'Löschen',
 	},
 	en: {
 		mode: { off: 'Off', full: 'Full', perimeter: 'Perimeter', night: 'Night' },
@@ -75,6 +83,14 @@ const TXT = {
 		sensors: 'Monitored sensors',
 		circuit: { perimeter: 'Perimeter', interior: 'Inside', '24h': '24 h' },
 		locked: 'PIN entry locked for a while',
+		offline: 'Home Guard not reachable',
+		errAlarm: 'Not possible while the alarm is running – acknowledge or switch off',
+		errEntry: 'Not possible during the entry delay – switch off with the PIN',
+		errDisabled: 'Alarm system switched off in the settings',
+		errStarting: 'Home Guard is starting – please try again',
+		errGeneric: 'Command not possible',
+		close: 'Close',
+		delete: 'Delete',
 	},
 	fr: {
 		mode: { off: 'Arrêt', full: 'Totale', perimeter: 'Périmètre', night: 'Nuit' },
@@ -108,6 +124,14 @@ const TXT = {
 		sensors: 'Capteurs surveillés',
 		circuit: { perimeter: 'Périmètre', interior: 'Intérieur', '24h': '24 h' },
 		locked: 'Saisie du PIN bloquée pour un moment',
+		offline: 'Home Guard injoignable',
+		errAlarm: "Impossible pendant l'alarme – acquitter ou désactiver",
+		errEntry: "Impossible pendant le délai d'entrée – désactiver avec le PIN",
+		errDisabled: 'Alarme désactivée dans les paramètres',
+		errStarting: 'Home Guard démarre – veuillez réessayer',
+		errGeneric: 'Commande impossible',
+		close: 'Fermer',
+		delete: 'Effacer',
 	},
 	es: {
 		mode: { off: 'Apagado', full: 'Total', perimeter: 'Perímetro', night: 'Noche' },
@@ -147,6 +171,14 @@ const TXT = {
 		sensors: 'Sensores vigilados',
 		circuit: { perimeter: 'Perímetro', interior: 'Interior', '24h': '24 h' },
 		locked: 'Entrada de PIN bloqueada un rato',
+		offline: 'Home Guard no disponible',
+		errAlarm: 'No es posible mientras la alarma está activa – confirmar o apagar',
+		errEntry: 'No es posible durante el retardo de entrada – apagar con el PIN',
+		errDisabled: 'Alarma desactivada en la configuración',
+		errStarting: 'Home Guard se está iniciando – inténtelo de nuevo',
+		errGeneric: 'Orden no posible',
+		close: 'Cerrar',
+		delete: 'Borrar',
 	},
 	it: {
 		mode: { off: 'Spento', full: 'Totale', perimeter: 'Perimetro', night: 'Notte' },
@@ -186,6 +218,14 @@ const TXT = {
 		sensors: 'Sensori sorvegliati',
 		circuit: { perimeter: 'Perimetro', interior: 'Interno', '24h': '24 h' },
 		locked: "Inserimento PIN bloccato per un po'",
+		offline: 'Home Guard non raggiungibile',
+		errAlarm: "Non possibile mentre l'allarme è attivo – confermare o spegnere",
+		errEntry: "Non possibile durante il ritardo d'ingresso – spegnere con il PIN",
+		errDisabled: 'Allarme disattivato nelle impostazioni',
+		errStarting: 'Home Guard si sta avviando – riprovare',
+		errGeneric: 'Comando non possibile',
+		close: 'Chiudi',
+		delete: 'Cancella',
 	},
 	nl: {
 		mode: { off: 'Uit', full: 'Volledig', perimeter: 'Schil', night: 'Nacht' },
@@ -225,6 +265,14 @@ const TXT = {
 		sensors: 'Bewaakte sensoren',
 		circuit: { perimeter: 'Schil', interior: 'Binnen', '24h': '24 u' },
 		locked: 'Pincode-invoer tijdelijk geblokkeerd',
+		offline: 'Home Guard niet bereikbaar',
+		errAlarm: 'Niet mogelijk zolang het alarm loopt – bevestigen of uitschakelen',
+		errEntry: 'Niet mogelijk tijdens de ingangsvertraging – uitschakelen met de pincode',
+		errDisabled: 'Alarmsysteem uitgeschakeld in de instellingen',
+		errStarting: 'Home Guard start – probeer het zo opnieuw',
+		errGeneric: 'Opdracht niet mogelijk',
+		close: 'Sluiten',
+		delete: 'Wissen',
 	},
 	pl: {
 		mode: { off: 'Wył.', full: 'Pełna', perimeter: 'Obwód', night: 'Noc' },
@@ -264,6 +312,14 @@ const TXT = {
 		sensors: 'Monitorowane czujniki',
 		circuit: { perimeter: 'Obwód', interior: 'Wewnątrz', '24h': '24 h' },
 		locked: 'Wprowadzanie PIN-u chwilowo zablokowane',
+		offline: 'Home Guard niedostępny',
+		errAlarm: 'Niemożliwe podczas alarmu – potwierdź lub wyłącz',
+		errEntry: 'Niemożliwe podczas opóźnienia wejścia – wyłącz kodem PIN',
+		errDisabled: 'System alarmowy wyłączony w ustawieniach',
+		errStarting: 'Home Guard uruchamia się – spróbuj ponownie',
+		errGeneric: 'Polecenie niemożliwe',
+		close: 'Zamknij',
+		delete: 'Usuń',
 	},
 	pt: {
 		mode: { off: 'Desligado', full: 'Total', perimeter: 'Perímetro', night: 'Noite' },
@@ -303,6 +359,14 @@ const TXT = {
 		sensors: 'Sensores vigiados',
 		circuit: { perimeter: 'Perímetro', interior: 'Interior', '24h': '24 h' },
 		locked: 'Introdução do PIN bloqueada por algum tempo',
+		offline: 'Home Guard indisponível',
+		errAlarm: 'Não é possível enquanto o alarme está ativo – confirmar ou desligar',
+		errEntry: 'Não é possível durante o atraso de entrada – desligar com o PIN',
+		errDisabled: 'Alarme desligado nas definições',
+		errStarting: 'O Home Guard está a iniciar – tente novamente',
+		errGeneric: 'Comando não possível',
+		close: 'Fechar',
+		delete: 'Apagar',
 	},
 	ru: {
 		mode: { off: 'Выкл.', full: 'Полная', perimeter: 'Периметр', night: 'Ночь' },
@@ -342,6 +406,14 @@ const TXT = {
 		sensors: 'Контролируемые датчики',
 		circuit: { perimeter: 'Периметр', interior: 'Внутри', '24h': '24 ч' },
 		locked: 'Ввод PIN временно заблокирован',
+		offline: 'Home Guard недоступен',
+		errAlarm: 'Невозможно во время тревоги – подтвердите или выключите',
+		errEntry: 'Невозможно во время задержки входа – выключите с PIN',
+		errDisabled: 'Сигнализация выключена в настройках',
+		errStarting: 'Home Guard запускается – попробуйте ещё раз',
+		errGeneric: 'Команда невозможна',
+		close: 'Закрыть',
+		delete: 'Удалить',
 	},
 	uk: {
 		mode: { off: 'Вимк.', full: 'Повна', perimeter: 'Периметр', night: 'Ніч' },
@@ -381,6 +453,14 @@ const TXT = {
 		sensors: 'Контрольовані датчики',
 		circuit: { perimeter: 'Периметр', interior: 'Всередині', '24h': '24 год' },
 		locked: 'Введення PIN тимчасово заблоковано',
+		offline: 'Home Guard недоступний',
+		errAlarm: 'Неможливо під час тривоги – підтвердьте або вимкніть',
+		errEntry: 'Неможливо під час затримки входу – вимкніть з PIN',
+		errDisabled: 'Сигналізацію вимкнено в налаштуваннях',
+		errStarting: 'Home Guard запускається – спробуйте ще раз',
+		errGeneric: 'Команда неможлива',
+		close: 'Закрити',
+		delete: 'Видалити',
 	},
 	'zh-cn': {
 		mode: { off: '关闭', full: '全面', perimeter: '周界', night: '夜间' },
@@ -414,8 +494,19 @@ const TXT = {
 		sensors: '监控的传感器',
 		circuit: { perimeter: '周界', interior: '室内', '24h': '24 小时' },
 		locked: 'PIN 输入暂时锁定',
+		offline: '无法连接 Home Guard',
+		errAlarm: '报警进行中无法操作 – 请确认或关闭',
+		errEntry: '进入延时期间无法操作 – 请用 PIN 关闭',
+		errDisabled: '报警系统已在设置中关闭',
+		errStarting: 'Home Guard 正在启动 – 请稍后再试',
+		errGeneric: '无法执行命令',
+		close: '关闭',
+		delete: '删除',
 	},
 };
+
+/** phases of the adapter (anything else is shown as "disarmed") */
+const PHASES = ['disarmed', 'arming', 'armed', 'entry', 'alarm'];
 
 const ICON = {
 	shield: '<svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3z"/></svg>',
@@ -458,6 +549,7 @@ const STYLE = `
 .armed { background: var(--iob-primary, #1976d2); }
 .alarm { background: var(--iob-error, #d32f2f); animation: pulse 1s infinite; }
 .entry { animation: pulse 1.4s infinite; }
+.head.off { background: var(--iob-secondary, #757575); }
 @keyframes pulse { 50% { filter: brightness(1.35); } }
 .btns { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: calc(2 * var(--u)); }
 button { font: inherit; color: inherit; cursor: pointer; border: 2px solid var(--hg-btn-line, rgba(127,127,127,.6)); background: var(--hg-fill, rgba(127,127,127,.15)); border-radius: var(--iob-border-radius, 4px); padding: calc(2.5 * var(--u)) calc(1 * var(--u)); display: flex; flex-direction: column; align-items: center; gap: calc(1 * var(--u)); }
@@ -520,7 +612,89 @@ class HomeGuardPanel extends IobWebComponent {
 		this.info = null; // answer of "status" (pin required, ...)
 		this.msg = '';
 		this.infoFor = '';
+		this.busy = false;
+		this._lastHtml = '';
 		this.shadowRoot.addEventListener('click', e => this.onClick(e));
+		// PIN with a keyboard too: digits, Backspace, Enter, Escape
+		this.shadowRoot.addEventListener('keydown', e => this.onKey(e));
+	}
+
+	/**
+	 * Leaving the page: a half typed PIN must not stay for the next person
+	 */
+	disconnectedCallback() {
+		this.closePad();
+		clearTimeout(this._msgTimer);
+		if (super.disconnectedCallback) {
+			super.disconnectedCallback();
+		}
+	}
+
+	/**
+	 * Opens the keypad for a mode (forgotten after 30 s without a key)
+	 *
+	 * @param {string} mode off, full, perimeter, night or ack
+	 * @param {string} [msg] text shown above the keys
+	 */
+	openPad(mode, msg) {
+		this.pad = { mode, pin: '', msg: msg || '', phase: this.val('status.phase') };
+		this.touchPad();
+	}
+
+	/** restarts the 30 s idle time of the keypad */
+	touchPad() {
+		clearTimeout(this._padTimer);
+		this._padTimer = setTimeout(() => {
+			this.closePad();
+			this.render();
+		}, 30000);
+	}
+
+	/** closes the keypad and forgets the entered digits */
+	closePad() {
+		clearTimeout(this._padTimer);
+		this.pad = null;
+	}
+
+	/**
+	 * Keys of a keyboard while the keypad is open
+	 *
+	 * @param {KeyboardEvent} e the key
+	 */
+	onKey(e) {
+		if (!this.pad || this.editMode) {
+			return;
+		}
+		const k = e.key;
+		const btn = /^[0-9]$/.test(k)
+			? this.shadowRoot.querySelector(`[data-a="key"][data-k="${k}"]`)
+			: k === 'Backspace'
+				? this.shadowRoot.querySelector('[data-a="del"]')
+				: k === 'Enter'
+					? this.shadowRoot.querySelector('[data-a="ok"]')
+					: k === 'Escape'
+						? this.shadowRoot.querySelector('[data-a="close"]')
+						: null;
+		if (btn) {
+			e.preventDefault();
+			btn.click();
+		}
+	}
+
+	/**
+	 * A message below the buttons, gone again after a while
+	 *
+	 * @param {string} text the message
+	 */
+	setMsg(text) {
+		this.msg = text;
+		clearTimeout(this._msgTimer);
+		if (text) {
+			this._msgTimer = setTimeout(() => {
+				this.msg = '';
+				this.render();
+			}, 10000);
+		}
 	}
 
 	/**
@@ -582,6 +756,8 @@ class HomeGuardPanel extends IobWebComponent {
 			`${i}.control.eveningOff`,
 			`${i}.control.morningOn`,
 			`${i}.control.morningOff`,
+			// is the adapter running? otherwise the panel would show an old state
+			`system.adapter.${i}.alive`,
 		];
 	}
 
@@ -629,8 +805,8 @@ class HomeGuardPanel extends IobWebComponent {
 		}
 		try {
 			return await this.socket.sendTo(this.inst, command, { ...data, source: 'widget' });
-		} catch (e) {
-			this.msg = String(e && e.message ? e.message : e);
+		} catch {
+			this.setMsg(this.t.errGeneric);
 			this.render();
 			return null;
 		}
@@ -650,35 +826,48 @@ class HomeGuardPanel extends IobWebComponent {
 			return;
 		}
 		const a = b.dataset.a;
+		// one command at a time: a double tap must not send it twice (keys of the keypad are always fine)
+		const command = a === 'mode' || a === 'cancel' || a === 'ack' || a === 'ok';
+		if (command && this.busy) {
+			return;
+		}
+		if (this.pad) {
+			this.touchPad();
+		}
 		if (!this.info) {
 			await this.loadInfo();
 		}
 		const info = this.info || {};
-		this.msg = '';
+		this.setMsg('');
 		if (a === 'mode') {
 			const mode = b.dataset.m;
 			const needPin = mode === 'off' ? info.pinRequired : info.pinForArm;
 			if (needPin) {
-				this.pad = { mode, pin: '' };
+				this.openPad(mode);
 				this.render();
 				return;
 			}
-			await this.doMode(mode, '');
+			const r = await this.doMode(mode, '');
+			if (r && r.error === 'pin required') {
+				// a weaker mode while armed, or a setting changed after the panel loaded: ask for the PIN
+				this.setMsg('');
+				this.openPad(mode);
+			}
 		} else if (a === 'cancel') {
 			await this.send('cancel', {});
 		} else if (a === 'ack') {
 			// acknowledging can need the PIN as well (setting of the adapter)
 			if (info.pinForAck) {
-				this.pad = { mode: 'ack', pin: '' };
+				this.openPad('ack');
 				this.render();
 				return;
 			}
 			const r = await this.doMode('ack', '');
 			if (r && r.error === 'pin required') {
 				// the setting was switched on after the panel loaded
-				this.msg = '';
+				this.setMsg('');
 				this.info = { ...info, pinForAck: true };
-				this.pad = { mode: 'ack', pin: '' };
+				this.openPad('ack');
 			}
 		} else if (a === 'light') {
 			const k = b.dataset.k;
@@ -705,7 +894,7 @@ class HomeGuardPanel extends IobWebComponent {
 		} else if (a === 'log') {
 			this.logOpen = !(this.logOpen ?? this.settings.logOpen === true);
 		} else if (a === 'close') {
-			this.pad = null;
+			this.closePad();
 		} else if (a === 'ok' && this.pad) {
 			await this.submitPad();
 			return;
@@ -715,15 +904,19 @@ class HomeGuardPanel extends IobWebComponent {
 
 	/** Sends the entered PIN; a wrong one leaves the keypad open and empty with the reason */
 	async submitPad() {
+		if (this.busy || !this.pad.pin) {
+			return;
+		}
 		const { mode, pin } = this.pad;
 		this.pad.pin = '';
 		this.render();
 		const r = await this.doMode(mode, pin);
 		if (this.pad && r && r.ok === false && (r.error === 'wrong pin' || r.error === 'pin locked')) {
 			this.pad.msg = this.msg;
-			this.msg = '';
+			this.setMsg('');
+			this.touchPad();
 		} else {
-			this.pad = null;
+			this.closePad();
 		}
 		this.render();
 	}
@@ -736,21 +929,41 @@ class HomeGuardPanel extends IobWebComponent {
 	 * @returns {Promise<object|null>} the answer of the adapter
 	 */
 	async doMode(mode, pin) {
-		const r =
-			mode === 'ack'
-				? await this.send('ack', { pin })
-				: mode === 'off'
-					? await this.send('disarm', { pin })
-					: await this.send('arm', { mode, pin });
+		this.busy = true;
+		let r;
+		try {
+			r =
+				mode === 'ack'
+					? await this.send('ack', { pin })
+					: mode === 'off'
+						? await this.send('disarm', { pin })
+						: await this.send('arm', { mode, pin });
+		} finally {
+			this.busy = false;
+		}
 		if (r && r.ok === false) {
-			this.msg =
-				r.error === 'wrong pin'
-					? this.t.wrong
-					: r.error === 'pin locked'
-						? this.t.locked
-						: r.open && r.open.length
-							? `${this.t.refused} ${r.open.join(', ')}`
-							: String(r.error || '');
+			const t = this.t;
+			const err = String(r.error || '');
+			// codes of the adapter in the language of the panel - never raw English text
+			this.setMsg(
+				err === 'wrong pin'
+					? t.wrong
+					: err === 'pin locked'
+						? t.locked
+						: err === 'alarm running'
+							? t.errAlarm
+							: err === 'entry delay running'
+								? t.errEntry
+								: err === 'alarm system disabled'
+									? t.errDisabled
+									: err === 'pin required'
+										? ''
+										: /starting/i.test(err)
+											? t.errStarting
+											: r.open && r.open.length
+												? `${t.refused} ${r.open.join(', ')}`
+												: t.errGeneric,
+			);
 		}
 		this.render();
 		return r;
@@ -782,11 +995,20 @@ class HomeGuardPanel extends IobWebComponent {
 			clearTimeout(this._readyTimer);
 		}
 		if (!this.settings.instance && !this.socket) {
-			this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="wrap center">${esc(t.chooseInstance)}</div>`;
+			this.paint(`<style>${STYLE}</style><div class="wrap center">${esc(t.chooseInstance)}</div>`);
 			return;
 		}
+		// adapter stopped or restarted: ask for its settings again when it is back (PIN set or changed meanwhile)
+		const alive = this.states[`system.adapter.${this.inst}.alive`]?.val;
+		if (alive === false) {
+			this.infoFor = null;
+			this.info = null;
+		}
 		const mode = this.val('status.mode') || 'off';
-		const phase = this.val('status.phase') || 'disarmed';
+		// only known phases (the value is used in a class name)
+		const phaseVal = this.val('status.phase');
+		const phase = PHASES.includes(phaseVal) ? phaseVal : 'disarmed';
+		const offline = alive === false || phaseVal === undefined || phaseVal === null;
 		const cd = Number(this.val('status.countdown')) || 0;
 		const open = parse(this.val('status.openContacts'), []);
 		const log = parse(this.val('status.log'), []);
@@ -800,14 +1022,31 @@ class HomeGuardPanel extends IobWebComponent {
 					: esc(t.mode[mode] || mode);
 		// keypad for acknowledging: pointless once the alarm is over (disarmed elsewhere, alarm time ended)
 		if (this.pad && this.pad.mode === 'ack' && phase !== 'alarm') {
-			this.pad = null;
+			this.closePad();
+		}
+		// keypad for disarming or a mode: pointless once that happened elsewhere or the situation changed
+		if (
+			this.pad &&
+			this.pad.mode !== 'ack' &&
+			((this.pad.mode === 'off' && phase === 'disarmed') || (this.pad.mode !== 'off' && phase !== this.pad.phase))
+		) {
+			this.closePad();
 		}
 		const start = `<style>${STYLE}</style><div class="wrap">`;
 		let html = start;
-		html += `<div class="head ${phase}">${ICON[mode === 'off' ? (phase === 'alarm' ? 'shield' : 'disarmed') : mode] || ICON.shield}<div class="t"><div class="big">${esc(
+		if (offline) {
+			// adapter not running (or no status yet): no old state that looks current, no buttons
+			html += `<div class="head off" role="status">${ICON.shield}<div class="t"><div class="big">${esc(t.offline)}</div></div></div></div>`;
+			this.paint(html);
+			return;
+		}
+		html += `<div class="head ${phase}" role="status" aria-live="polite">${ICON[mode === 'off' ? (phase === 'alarm' ? 'shield' : 'disarmed') : mode] || ICON.shield}<div class="t"><div class="big">${esc(
 			t.phase[phase] || phase,
 		)}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>${cd > 0 && (phase === 'arming' || phase === 'entry') ? `<div class="cd">${cd}</div>` : ''}</div>`;
-		if (phase === 'arming') {
+		if (phase === 'entry') {
+			// entry delay: only switching off with the PIN - a mode button would stop the countdown
+			html += `<button class="wide err" data-a="mode" data-m="off">${ICON.off}${esc(t.btn.off)}</button>`;
+		} else if (phase === 'arming') {
 			html += `<button class="wide warn" data-a="cancel">${esc(t.cancel)}</button>`;
 		} else if (phase === 'alarm') {
 			html += `<div class="btns" style="--n:2"><button class="wide err" data-a="ack">${esc(t.ack)}</button><button class="wide" data-a="mode" data-m="off">${ICON.off}${esc(t.btn.off)}</button></div>`;
@@ -815,12 +1054,12 @@ class HomeGuardPanel extends IobWebComponent {
 			html += `<div class="btns" style="--n:${modes.length}">${modes
 				.map(m => {
 					const on = (m === 'off' && mode === 'off') || (m === mode && mode !== 'off');
-					return `<button class="${on ? 'on' : ''}" data-a="mode" data-m="${m}">${ICON[m]}<span>${esc(t.btn[m])}</span></button>`;
+					return `<button class="${on ? 'on' : ''}" data-a="mode" data-m="${m}" aria-pressed="${on}">${ICON[m]}<span>${esc(t.btn[m])}</span></button>`;
 				})
 				.join('')}</div>`;
 		}
 		if (this.msg) {
-			html += `<div class="msg">${esc(this.msg)}</div>`;
+			html += `<div class="msg" role="alert">${esc(this.msg)}</div>`;
 		}
 		if (s.open !== false) {
 			html += `<div class="box"><div class="lbl">${esc(t.open)}</div>${
@@ -851,9 +1090,10 @@ class HomeGuardPanel extends IobWebComponent {
 				}</div>`;
 			}
 			if (showAuto) {
+				const autoOn = this.val('control.autoArm') !== false;
 				html += `<div class="row${showPersons ? ' sep' : ''}"><div class="grow">${esc(t.auto)}</div><button class="sw ${
-					this.val('control.autoArm') !== false ? 'on' : ''
-				}" data-a="auto" aria-label="${esc(t.auto)}"></button></div>`;
+					autoOn ? 'on' : ''
+				}" data-a="auto" role="switch" aria-checked="${autoOn}" aria-label="${esc(t.auto)}"></button></div>`;
 			}
 			html += '</div>';
 		}
@@ -863,7 +1103,7 @@ class HomeGuardPanel extends IobWebComponent {
 			const sw = k =>
 				`<span class="lbl2">${esc(t[k.endsWith('On') ? 'auton' : 'autoff'])}</span><button class="sw ${
 					this.val(`control.${k}`) !== false ? 'on' : ''
-				}" data-a="light" data-k="${k}" aria-label="${esc(t[k])}"></button>`;
+				}" data-a="light" data-k="${k}" role="switch" aria-checked="${this.val(`control.${k}`) !== false}" aria-label="${esc(t[k])}"></button>`;
 			const rows = [
 				this.info.eveningAvailable && has('eveningOn') ? ['evening', 'eveningOn', 'eveningOff'] : null,
 				this.info.morningAvailable && has('morningOn') ? ['morning', 'morningOn', 'morningOff'] : null,
@@ -899,7 +1139,8 @@ class HomeGuardPanel extends IobWebComponent {
 		}
 		const n = Number(s.log ?? 4);
 		if (n > 0 && log.length) {
-			const loc = this.systemLang === 'de' ? 'de-DE' : 'en-GB';
+			// date and time in the language of the system
+			const loc = this.systemLang === 'zh-cn' ? 'zh-CN' : this.systemLang || 'en';
 			const open = this.logOpen ?? s.logOpen === true;
 			html += `<div class="box log${open ? '' : ' shut'}"><button class="loghead" data-a="log" aria-expanded="${open}"><span>${esc(
 				t.logbook,
@@ -921,15 +1162,30 @@ class HomeGuardPanel extends IobWebComponent {
 			// the keypad replaces the content (no overlay with an own background): colours of the panel in every theme
 			html = `${
 				start
-			}<div class="pad"><div class="lbl center">${esc(t.pin)}</div><div class="dots">${'•'.repeat(this.pad.pin.length)}</div>${
-				this.pad.msg ? `<div class="msg center">${esc(this.pad.msg)}</div>` : ''
+			}<div class="pad" tabindex="-1" role="group" aria-label="${esc(t.pin)}"><div class="lbl center">${esc(t.pin)}</div><div class="dots" aria-live="polite">${'•'.repeat(this.pad.pin.length)}</div>${
+				this.pad.msg ? `<div class="msg center" role="alert">${esc(this.pad.msg)}</div>` : ''
 			}<div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9]
 				.map(k => `<button data-a="key" data-k="${k}">${k}</button>`)
 				.join(
 					'',
-				)}<button data-a="close">✕</button><button data-a="key" data-k="0">0</button><button data-a="del">⌫</button></div><button class="wide on" data-a="ok">OK</button></div>`;
+				)}<button data-a="close" aria-label="${esc(t.close)}">✕</button><button data-a="key" data-k="0">0</button><button data-a="del" aria-label="${esc(t.delete)}">⌫</button></div><button class="wide on" data-a="ok">OK</button></div>`;
 		}
 		html += '</div>';
+		this.paint(html);
+	}
+
+	/**
+	 * Puts the HTML into the shadow DOM - only when something visible changed: the countdown ticks every second,
+	 * and rebuilding the open keypad each time would swallow taps (exactly while the entry delay runs)
+	 *
+	 * @param {string} html the new content
+	 */
+	paint(html) {
+		if (html === this._lastHtml && this.shadowRoot.querySelector('.wrap')) {
+			return;
+		}
+		const padBefore = !!this.shadowRoot.querySelector('.pad');
+		this._lastHtml = html;
 		// keep the scroll position when redrawing; the PIN keypad is always shown from the top
 		const before = this.shadowRoot.querySelector('.wrap');
 		const top = before ? before.scrollTop : 0;
@@ -937,6 +1193,11 @@ class HomeGuardPanel extends IobWebComponent {
 		const wrap = this.shadowRoot.querySelector('.wrap');
 		if (wrap) {
 			wrap.scrollTop = this.pad ? 0 : top;
+		}
+		// a newly opened keypad takes the keyboard focus (digits, Enter, Escape)
+		const pad = this.shadowRoot.querySelector('.pad');
+		if (pad && !padBefore) {
+			pad.focus();
 		}
 	}
 }

@@ -1,7 +1,7 @@
-![Logo](admin/home-guard.png)
+![Logo](../../admin/home-guard.png)
 # ioBroker.home-guard – Alarmanlage & Anwesenheitssimulation
 
-**English: [README.md](README.md)**
+**English: [README.md](../../README.md)**
 
 Home Guard vereint eine Alarmanlage und eine Anwesenheitssimulation in einem Adapter. Beide Teile lassen sich einzeln oder zusammen nutzen.
 
@@ -42,6 +42,7 @@ Home Guard vereint eine Alarmanlage und eine Anwesenheitssimulation in einem Ada
 
 - Node.js 22 oder neuer, js-controller 6.0.11 oder neuer, Admin 7.6.20 oder neuer
 - Widget: AURA ab 0.106.0, vis-2 ab 2.20.7 oder eine andere Visualisierung, die Web-Komponenten unterstützt
+- Sprachen: Einstellungen und Widget in allen 11 ioBroker-Sprachen; Nachrichten, Ansagen und Logbuch auf Deutsch (Systemsprache Deutsch) oder Englisch (jede andere Sprache)
 
 ## Einstellungen
 
@@ -93,6 +94,7 @@ Eine Lampe in der Tabelle kann mehrere Rollen zugleich haben (z. B. die Küche a
 | `status.readyFull`, `status.readyPerimeter` | Scharfschalten ohne offene Kontakte möglich |
 | `status.lastTrigger`, `status.lastTriggerTime` | letzter auslösender Sensor |
 | `status.wrongPin` | falsche PIN-Eingaben in Folge |
+| `status.pinLockedUntil` | Zeitpunkt, bis zu dem die PIN-Eingabe nach Fehleingaben gesperrt ist (übersteht einen Neustart) |
 | `status.sabotage` | Sensoren ohne Meldung (JSON) |
 | `status.sensors` | überwachte Sensoren (JSON) |
 | `status.presentCount`, `status.someoneHome` | Personen zu Hause, jemand zu Hause |
@@ -110,6 +112,7 @@ Eine Lampe in der Tabelle kann mehrere Rollen zugleich haben (z. B. die Küche a
 | `control.walkTest` | Gehtest starten (true) oder beenden (false) |
 | `simulation.active` | Simulation läuft |
 | `simulation.next`, `simulation.plan` | nächster Schritt und Plan des Abends |
+| `simulation.ours` | Lampen, die die Simulation eingeschaltet hat (damit sie auch nach einem Neustart wieder ausgeschaltet werden) |
 | `simulation.learned`, `simulation.learnedDays` | gelernte Tage |
 
 Ist *Unscharf schalten per Datenpunkt nur mit PIN* gesetzt, schalten `control.mode` und `control.off` nicht unscharf – nur `control.pin`, das Panel oder das Türschloss.

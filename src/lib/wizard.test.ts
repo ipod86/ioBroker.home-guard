@@ -69,6 +69,20 @@ describe('setup assistant', () => {
 	});
 });
 
+describe('names alone are not enough where roles exist', () => {
+	it('water meters, interior lamps and smoke detectors are not taken by their name', () => {
+		const enums: EnumInfo[] = [
+			{ id: 'enum.functions.wasser', name: 'Wasser', roles: ['value', 'value.water'] },
+			{ id: 'enum.functions.innenbel', name: 'Innenbeleuchtung', roles: ['switch.light', 'switch.light'] },
+			{ id: 'enum.functions.rauchmelder', name: 'Rauchmelder', roles: ['sensor.alarm.fire'] },
+		];
+		expect(bestEnum('fire', enums)?.id).to.equal('enum.functions.rauchmelder');
+		expect(bestEnum('fire', enums.slice(0, 2))).to.equal(null);
+		expect(bestEnum('full', enums)).to.equal(null);
+		expect(bestEnum('report', enums)).to.equal(null);
+	});
+});
+
 describe('role patterns', () => {
 	it('a contact is no danger detector', () => {
 		expect(bestEnum('fire', [{ id: 'enum.functions.f', name: 'Fenster', roles: ['sensor.contact'] }])).to.equal(

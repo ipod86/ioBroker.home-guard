@@ -2,6 +2,7 @@ import { expect } from 'chai';
 import {
 	Learner,
 	SimRunner,
+	atMinutes,
 	eveningKey,
 	eveningNoon,
 	placeRuns,
@@ -566,5 +567,23 @@ describe('devices: time window per device', () => {
 		expect(l.record('echo', false, t + 2 * MIN, 5)).to.equal(false);
 		l.record('echo', true, t + 10 * MIN);
 		expect(l.record('echo', false, t + 70 * MIN, 5)).to.equal(true);
+	});
+});
+
+describe('days the clocks change (by the local clock)', () => {
+	it('the evening day changes at 12:00 by the clock, also on the days the clocks change', () => {
+		expect(eveningKey(new Date(2026, 2, 29, 12, 30).getTime())).to.equal('2026-03-29');
+		expect(eveningKey(new Date(2026, 2, 29, 11, 30).getTime())).to.equal('2026-03-28');
+		expect(eveningKey(new Date(2026, 9, 25, 11, 30).getTime())).to.equal('2026-10-24');
+		expect(eveningKey(new Date(2026, 9, 25, 12, 30).getTime())).to.equal('2026-10-25');
+	});
+
+	it('times after noon keep their clock time across the change', () => {
+		for (const day of [new Date(2026, 2, 28), new Date(2026, 9, 24)]) {
+			const noon = eveningNoon(new Date(day.getFullYear(), day.getMonth(), day.getDate(), 15).getTime());
+			const morning = new Date(atMinutes(noon, 19 * 60)); // 07:00 the next morning
+			expect(morning.getHours()).to.equal(7);
+			expect(morning.getMinutes()).to.equal(0);
+		}
 	});
 });

@@ -447,7 +447,7 @@
 	"Value on": "Valor encendido",
 	"Value on (optional)": "Valor encendido (opcional)",
 	"Values meaning \"unlocked/opened\"": "Valores que significan «desbloqueado/abierto»",
-	"Values that mean \"unlocked\". Nuki: 3, 5, 6 (the search fills them in) – a simple switch: true": "Valores que significan \"desbloqueado\". Nuki: 3, 5, 6 (la búsqueda los completa) – un simple cambio: verdadero",
+	"Values that mean \"unlocked\" (the search fills them in): a lock switch (true = unlocked, e.g. the nuki adapter): true – a number lock state: 3, 5, 6": "Valores que significan \"desbloqueado\" (la búsqueda los rellena): un interruptor de cerradura (true = abierto, p. ej. el adaptador nuki): true – un estado numérico de la cerradura: 3, 5, 6",
 	"Visit duration from (min)": "Duración de la visita desde (min)",
 	"Visit duration to (min)": "Duración de la visita hasta (min)",
 	"Volume alarm": "Volumen alarma",
@@ -545,7 +545,7 @@
 	"switch off": "apagar",
 	"the whole day (wake-up to lights out)": "todo el día (de levantarse a apagar las luces)",
 	"tilted is OK": "abatida está bien",
-	"true for locks that only know open/closed – Nuki lockState: 3,5,6 (3 = unlocked, 5 = unlatched, 6 = unlocked lock ’n’ go)": "true para cerraduras que solo conocen abierto/cerrado – Nuki lockState: 3,5,6 (3 = desbloqueado, 5 = pestillo abierto, 6 = desbloqueado lock ’n’ go)",
+	"true for a lock switch (true = unlocked, e.g. the nuki adapter) – a number lock state: 3,5,6 (3 = unlocked, 5 = unlatched, 6 = unlocked lock ’n’ go)": "true para un interruptor de cerradura (true = abierto, p. ej. el adaptador nuki) – un estado numérico: 3,5,6 (3 = desbloqueado, 5 = pestillo abierto, 6 = desbloqueado lock ’n’ go)",
 	"when it is dark (from before sunset to sunrise)": "cuando está oscuro (de antes del atardecer al amanecer)",
 	"… within (s)": "… en (s)",
 	"◀ Back": "◀ Volver",
@@ -587,5 +587,9 @@
 	"Sound again on further movement or another sensor": "Volver a sonar si hay más movimiento u otro sensor",
 	"Only when the alarm duration has run out and nobody has acknowledged yet: a further sensor (e.g. a motion detector inside) starts sirens, Echos and lamps again for one more alarm duration – also when the same motion detector sees movement again. Off: further sensors are only reported (message and logbook). Note: an outdoor siren can then sound longer than 3 minutes in total – check what is allowed where you live.": "Solo cuando la duración de la alarma ha terminado y nadie la ha confirmado todavía: otro sensor (p. ej. un detector de movimiento interior) vuelve a activar sirenas, Echos y lámparas durante otra duración de alarma, también si el mismo detector de movimiento vuelve a detectar movimiento. Desactivado: los demás sensores solo se notifican (mensaje y registro). Nota: una sirena exterior puede sonar entonces más de 3 minutos en total; comprueba qué está permitido donde vives.",
 	"A test alarm is just starting": "Se está iniciando una alarma de prueba",
-	"The test alarm was ended": "La alarma de prueba ha terminado"
+	"The test alarm was ended": "La alarma de prueba ha terminado",
+	"Time as HH:MM, e.g. 23:00": "Hora en formato HH:MM, p. ej. 23:00",
+	"4 to 12 digits (the keypad of the panel only has digits)": "De 4 a 12 dígitos (el teclado del panel solo tiene dígitos)",
+	"Digits, as long as the PIN and different from it": "Dígitos, de la misma longitud que el PIN y distintos de él",
+	"Must not be smaller than the minimum": "No puede ser menor que el mínimo"
 }

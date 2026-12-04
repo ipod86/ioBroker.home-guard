@@ -59,6 +59,8 @@ interface KindRule {
 	name: RegExp;
 	/** a function is only taken when its name fits (e.g. evening lamps: not every lamp) */
 	nameRequired?: boolean;
+	/** names so clear that no fitting role is needed (a panic button is a plain button) */
+	nameEnough?: RegExp;
 }
 
 const RULES: Record<ScanKind, KindRule> = {
@@ -75,9 +77,11 @@ const RULES: Record<ScanKind, KindRule> = {
 	fire: {
 		role: /^(sensor\.alarm\.(fire|flood|smoke|gas|water|heat|co)|sensor\.(smoke|water|leak|gas|heat|co)|indicator\.alarm\.(fire|flood))(\.|$)/,
 		name: /rauch|smoke|wasser|water|leck|leak|gas|brand|fire|hitze|heat(?!ing)|kohlenmonoxid|\bco\b|gefahr|hazard|panik|panic|notruf|sos/i,
+		nameEnough: /panik|panic|notruf|\bsos\b/i,
 	},
 	report: {
-		name: /melde|briefkast|mailbox|letter|gartentor|garden.?gate|schuppen|shed|klingel|doorbell|nur.?melden|report/i,
+		// not "melde" alone: it is part of "Rauchmelder", "Bewegungsmelder"
+		name: /briefkast|mailbox|letter|gartentor|garden.?gate|schuppen|shed|klingel|doorbell|nur.?melden|meldekontakt|report/i,
 		nameRequired: true,
 	},
 	lamps: {
@@ -114,7 +118,13 @@ export function bestEnum(kind: ScanKind, enums: EnumInfo[]): { id: string; name:
 			continue;
 		}
 		const count = rule.role ? e.roles.filter(r => rule.role!.test(r)).length : e.roles.length;
-		if (!nameFit && count === 0) {
+		// where the kind has roles, at least one state must have a fitting role - a name alone ("Wasser" with the
+		// water meters, "Innenbeleuchtung") would turn meters or lamps into alarm sensors
+		const clearName = !!rule.nameEnough && (rule.nameEnough.test(e.name) || rule.nameEnough.test(e.id));
+		if (count === 0 && !(rule.role && clearName) && rule.role) {
+			continue;
+		}
+		if (count === 0 && !rule.role && !nameFit) {
 			continue;
 		}
 		// share of fitting states counts, so "all lamps" wins over "everything in the hall"

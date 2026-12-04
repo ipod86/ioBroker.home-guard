@@ -54,6 +54,7 @@ Home Guard is an alarm system and a presence simulation in one adapter. Both par
 
 - Node.js 22 or newer, js-controller 6.0.11 or newer, admin 7.6.20 or newer
 - Widget: AURA 0.106.0 or newer, vis-2 2.20.7 or newer, or another visualisation that supports web components
+- Languages: settings and widget in all 11 ioBroker languages; notifications, announcements and the logbook in German (system language German) or English (any other language)
 
 ### Configuration
 
@@ -105,6 +106,7 @@ A lamp in the table can have several roles at once (e.g. the kitchen as evening 
 | `status.readyFull`, `status.readyPerimeter` | arming possible without open contacts |
 | `status.lastTrigger`, `status.lastTriggerTime` | last sensor that triggered |
 | `status.wrongPin` | wrong PIN entries in a row |
+| `status.pinLockedUntil` | time until which PIN entry is locked after wrong entries (survives a restart) |
 | `status.sabotage` | sensors without reports (JSON) |
 | `status.sensors` | monitored sensors (JSON) |
 | `status.presentCount`, `status.someoneHome` | persons at home, someone at home |
@@ -122,6 +124,7 @@ A lamp in the table can have several roles at once (e.g. the kitchen as evening 
 | `control.walkTest` | start (true) or stop (false) the walk test |
 | `simulation.active` | simulation is running |
 | `simulation.next`, `simulation.plan` | next step and plan of the evening |
+| `simulation.ours` | lamps switched on by the simulation (so they are switched off again after a restart too) |
 | `simulation.learned`, `simulation.learnedDays` | learned days |
 
 If *Disarm by state only with the PIN* is set, `control.mode` and `control.off` cannot disarm – only `control.pin`, the panel or the door lock.
@@ -196,6 +199,19 @@ Home Guard is a home automation helper, not a certified alarm system. It depends
 * (ipod86) fix: night protection is still armed or disarmed when the start or end minute was missed (busy host, restart at that time)
 * (ipod86) fix: a deleted sensor state is reported at once as sabotage; a warning in the log when an alarm message goes to a messenger that is not running
 * (ipod86) fix: stopping the adapter during an alarm or test switches sirens, Echos and lamps off; latitude/longitude 0 are valid, a missing location is logged; control.full/perimeter/night/off only react to true
+
+* (ipod86) fix: no way around the PIN any more: arming during the entry delay is refused (it stopped the countdown), a weaker mode while armed needs the PIN (full protection still without), cancelling a change of mode goes back to the mode armed before instead of disarming
+* (ipod86) fix: the end of night protection no longer ends a running alarm or entry delay; a restart during the entry or exit delay starts it again (before: armed at once, or the entry was lost)
+* (ipod86) fix: the door lock only disarms on a change to "unlocked" (a lock adapter writing the same value again disarmed a system armed later); the setup search suggests the right "unlocked" value (true for lock switches, 3,5,6 only for a number lock state) and skips the Nuki Opener
+* (ipod86) fix: a second trigger during an alarm no longer ends the outputs early; acknowledging an alarm from the exit delay starts the exit delay again; a watched sensor losing its value while armed is reported as sabotage; the early-arming contact need not be a monitored sensor
+* (ipod86) fix: the duress PIN works during the PIN lock and is no longer named in the normal log; an empty PIN is asked for instead of counted as wrong; the source of a message is no free text any more
+* (ipod86) fix: simulation: lamps switched on before a restart are switched off again by the plan (new state simulation.ours); a re-plan (lux, switches, noon) no longer skips an "on" or "off" that fell between; pending "off" steps are kept; the evening light can be switched "off only" without taking the lamps from the simulation
+* (ipod86) fix: learning: the adapter's own switching (evening/morning light) is not learned as yours; switching from the dashboard is learned (as the sender of the command); learned data is checked and limited
+* (ipod86) fix: days the clocks change, polar day and polar night are planned correctly; learned switching of the last seconds is saved on stop; changed lamps take part in the simulation at once
+* (ipod86) fix: settings: PIN 4–12 digits, duress PIN as long as the PIN and different, times as HH:MM, maximum not below minimum are checked; "motion detector" column in the assistant's sensor table; the search keeps unsaved table rows; functions are only found by name where a fitting role exists (no water meters as danger detectors)
+* (ipod86) fix: iot (Visu app): messages only to the devices of the row; dependabot configuration valid
+* (ipod86) fix: widget: during the entry delay only "Off" (with PIN); the keypad no longer loses taps while the countdown runs and opens by itself when the adapter asks for the PIN; refusals in the panel's language; "not reachable" when the adapter is stopped; no double commands; a half typed PIN is forgotten after 30 s; keyboard input and screen reader labels
+* (ipod86) change: "Acknowledge only with the PIN" is on by default for new installations; default night protection 23:00–06:00
 
 ### 0.6.0 (2026-12-02)
 * (ipod86) widget: the panel can grow with its content ("Fit height to content" in AURA)

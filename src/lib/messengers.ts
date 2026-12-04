@@ -190,7 +190,8 @@ export const MESSENGERS: Record<string, MessengerDef> = {
 				.map(d => d.trim())
 				.filter(Boolean);
 			if (devices.length) {
-				p.devices = JSON.stringify(devices);
+				// inside "payload" (iot README) - at the top level the app ignores it and every phone gets the message
+				p.payload = { devices: JSON.stringify(devices) };
 			}
 			await host.setForeignStateAsync(`${inst}.app.message`, JSON.stringify(p), false);
 		},

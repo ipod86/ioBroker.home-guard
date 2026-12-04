@@ -20,6 +20,7 @@ var simulation_exports = {};
 __export(simulation_exports, {
   Learner: () => Learner,
   SimRunner: () => SimRunner,
+  atMinutes: () => atMinutes,
   eveningKey: () => eveningKey,
   eveningNoon: () => eveningNoon,
   isWeekendEvening: () => isWeekendEvening,
@@ -30,12 +31,31 @@ __export(simulation_exports, {
 module.exports = __toCommonJS(simulation_exports);
 const MIN_SAME_WEEKDAY = 3;
 const MIN = 6e4;
+const MAX_SESSIONS = 300;
 function eveningKey(ts) {
-  const d = new Date(ts - 12 * 36e5);
+  const d = eveningDate(ts);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
+function eveningDate(ts) {
+  const d = new Date(ts);
+  const day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  if (d.getHours() < 12) {
+    day.setDate(day.getDate() - 1);
+  }
+  return day;
+}
+function atMinutes(noon, minutes) {
+  const d = new Date(noon);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12, Math.round(minutes)).getTime();
+}
+function minutesAfterNoon(ts) {
+  const d = new Date(ts);
+  const e = eveningDate(ts);
+  const days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - e.getTime()) / 864e5);
+  return days * 1440 + d.getHours() * 60 + d.getMinutes() - 12 * 60;
+}
 function eveningNoon(ts) {
-  const d = new Date(ts - 12 * 36e5);
+  const d = eveningDate(ts);
   return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0, 0).getTime();
 }
 function isWeekendEvening(ts) {
@@ -47,15 +67,39 @@ function parseHm(hm, fallback) {
   return m ? Number(m[1]) * 60 + Number(m[2]) : fallback;
 }
 class Learner {
+  onSince = /* @__PURE__ */ new Map();
   /**
    * Creates the learner
    *
    * @param data learned days of the last run
    */
   constructor(data = { days: {} }) {
-    this.data = data;
+    this.data = Learner.clean(data);
   }
-  onSince = /* @__PURE__ */ new Map();
+  data;
+  /**
+   * Only valid days and sessions of stored data (a broken or edited state must not stop the simulation)
+   *
+   * @param data stored data
+   */
+  static clean(data) {
+    const out = { days: {} };
+    const days = data == null ? void 0 : data.days;
+    if (!days || typeof days !== "object" || Array.isArray(days)) {
+      return out;
+    }
+    for (const [key, d] of Object.entries(days)) {
+      const day = d;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || !day || !Array.isArray(day.sessions)) {
+        continue;
+      }
+      const sessions = day.sessions.filter(
+        (x) => !!x && typeof x.id === "string" && Number.isFinite(x.start) && Number.isFinite(x.dur)
+      ).slice(0, MAX_SESSIONS);
+      out.days[key] = { weekend: day.weekend === true, sessions };
+    }
+    return out;
+  }
   /**
    * a lamp was switched by somebody else than the adapter
    *
@@ -82,7 +126,10 @@ class Learner {
     }
     const key = eveningKey(since);
     const day = this.data.days[key] = this.data.days[key] || { weekend: isWeekendEvening(since), sessions: [] };
-    day.sessions.push({ id, start: Math.round((since - eveningNoon(since)) / MIN), dur });
+    if (day.sessions.length >= MAX_SESSIONS) {
+      return false;
+    }
+    day.sessions.push({ id, start: minutesAfterNoon(since), dur });
     return true;
   }
   /**
@@ -135,14 +182,13 @@ class Learner {
 }
 function windowParts(noon, fromMin, toMin) {
   const out = [];
-  const len = (toMin > fromMin ? toMin - fromMin : toMin + 24 * 60 - fromMin) * MIN;
+  const lenMin = toMin > fromMin ? toMin - fromMin : toMin + 24 * 60 - fromMin;
   const lo = noon;
-  const hi = noon + 24 * 36e5;
+  const hi = atMinutes(noon, 24 * 60);
+  const n = new Date(noon);
   for (const k of [-1, 0, 1]) {
-    const midnight = new Date(noon + k * 24 * 36e5);
-    midnight.setHours(0, 0, 0, 0);
-    const a = Math.max(lo, midnight.getTime() + fromMin * MIN);
-    const b = Math.min(hi, midnight.getTime() + fromMin * MIN + len);
+    const a = Math.max(lo, new Date(n.getFullYear(), n.getMonth(), n.getDate() + k, 0, fromMin).getTime());
+    const b = Math.min(hi, new Date(n.getFullYear(), n.getMonth(), n.getDate() + k, 0, fromMin + lenMin).getTime());
     if (b - a >= 10 * MIN) {
       out.push([a, b]);
     }
@@ -196,11 +242,11 @@ function planEvening(noon, sunset, lamps, o, learner, rand = Math.random) {
         if (!ids.has(s.id)) {
           continue;
         }
-        if (o.learnFilter && !o.learnFilter(noon + s.start * MIN, s.id)) {
+        if (o.learnFilter && !o.learnFilter(atMinutes(noon, s.start), s.id)) {
           continue;
         }
         learnedIds.add(s.id);
-        const at = noon + (s.start + r(-o.jitter, o.jitter)) * MIN;
+        const at = atMinutes(noon, s.start + r(-o.jitter, o.jitter));
         const dur = Math.max(1, s.dur * r(0.8, 1.2));
         steps.push({ at, id: s.id, on: true, why: "learned" });
         steps.push({ at: at + dur * MIN, id: s.id, on: false, why: "learned" });
@@ -214,7 +260,7 @@ function planEvening(noon, sunset, lamps, o, learner, rand = Math.random) {
     if (endMin < 12 * 60) {
       endMin += 24 * 60;
     }
-    const end = Math.max(start + 30 * MIN, noon + (endMin - 12 * 60) * MIN);
+    const end = Math.max(start + 30 * MIN, atMinutes(noon, endMin - 12 * 60));
     for (const l of byType("evening")) {
       steps.push({ at: start + r(0, 15) * MIN, id: l.id, on: true, why: "dusk" });
       steps.push({ at: end + r(0, 20) * MIN, id: l.id, on: false, why: "dusk" });
@@ -244,7 +290,7 @@ function planEvening(noon, sunset, lamps, o, learner, rand = Math.random) {
     if (endMin < 12 * 60) {
       endMin += 24 * 60;
     }
-    const end = Math.max(start + 30 * MIN, noon + (endMin - 12 * 60) * MIN);
+    const end = Math.max(start + 30 * MIN, atMinutes(noon, endMin - 12 * 60));
     for (const d of devices) {
       const dMin = Math.max(5, (_b = (_a = d.durMin) != null ? _a : o.deviceMin) != null ? _b : 60);
       const dMax = Math.max(dMin, (_d = (_c = d.durMax) != null ? _c : o.deviceMax) != null ? _d : 180);
@@ -266,10 +312,10 @@ function planEvening(noon, sunset, lamps, o, learner, rand = Math.random) {
   }
   const mornings = byType("morning").filter((m) => !learnedIds.has(m.id));
   if (mornings.length && o.sunriseNext) {
-    const nextDay = new Date(noon + 24 * 36e5).getDay();
+    const nextDay = new Date(atMinutes(noon, 24 * 60)).getDay();
     const later = nextDay === 0 || nextDay === 6 ? (_g = o.wakeWeekendLater) != null ? _g : 60 : 0;
     const wakeMin = parseHm(o.wake || "", 6 * 60 + 30) + later;
-    const wake = noon + (wakeMin + 12 * 60) * MIN + r(0, (_h = o.wakeRandom) != null ? _h : 20) * MIN;
+    const wake = atMinutes(noon, wakeMin + 12 * 60) + r(0, (_h = o.wakeRandom) != null ? _h : 20) * MIN;
     for (const m of mornings) {
       const on = wake + r(0, 10) * MIN;
       const rnd = () => {
@@ -279,7 +325,7 @@ function planEvening(noon, sunset, lamps, o, learner, rand = Math.random) {
       let off = o.sunriseNext + ((_i = o.morningOffOffset) != null ? _i : 5) * MIN + rnd();
       const offTime = o.morningOffTime ? parseHm(o.morningOffTime, -1) : -1;
       if (offTime >= 0) {
-        off = Math.min(off, noon + (offTime + later + 12 * 60) * MIN + rnd());
+        off = Math.min(off, atMinutes(noon, offTime + later + 12 * 60) + rnd());
       }
       if (o.morningBright && o.morningBright > noon) {
         off = Math.min(off, o.morningBright);
@@ -293,7 +339,6 @@ function planEvening(noon, sunset, lamps, o, learner, rand = Math.random) {
   return steps.sort((a, b) => a.at - b.at);
 }
 class SimRunner {
-  // lamps the simulation switched on
   /**
    * Creates the runner
    *
@@ -310,6 +355,9 @@ class SimRunner {
   timer = null;
   plan = [];
   ours = /* @__PURE__ */ new Set();
+  // lamps the simulation switched on
+  /** time up to which the plan has been carried out - a new plan still does the steps after it */
+  doneUntil = 0;
   /**
    * Starts the simulation
    *
@@ -326,6 +374,7 @@ class SimRunner {
    * Stops the simulation and switches off the lamps it switched on
    */
   stop() {
+    var _a, _b;
     if (!this.active) {
       return;
     }
@@ -342,7 +391,9 @@ class SimRunner {
       }
     }
     this.ours.clear();
+    (_b = (_a = this.host).oursChanged) == null ? void 0 : _b.call(_a, []);
     this.plan = [];
+    this.doneUntil = 0;
     this.host.publish(false, [], null);
   }
   /**
@@ -356,19 +407,64 @@ class SimRunner {
     }
     const now = this.host.now();
     const plan = this.makePlan(now);
-    if (catchUp != null ? catchUp : this.opts.catchUp !== false) {
-      const due = /* @__PURE__ */ new Map();
-      for (const s of plan) {
-        if (s.at <= now) {
-          due.set(s.id, s.on);
-        }
-      }
-      for (const [id, on] of due) {
-        this.apply(id, on);
+    const catching = catchUp != null ? catchUp : this.opts.catchUp !== false;
+    const from = catching ? -Infinity : this.doneUntil || now;
+    const due = /* @__PURE__ */ new Map();
+    for (const s of plan) {
+      if (s.at <= now && s.at > from) {
+        due.set(s.id, s.on);
       }
     }
-    this.plan = plan.filter((s) => s.at > now);
+    for (const [id, on] of due) {
+      this.apply(id, on);
+    }
+    const next = plan.filter((s) => s.at > now);
+    if (!this.opts.force) {
+      for (const id of this.ours) {
+        if (!next.some((s) => s.id === id)) {
+          const off = this.plan.find((s) => s.id === id && !s.on && s.at > now);
+          if (off) {
+            next.push(off);
+          }
+        }
+      }
+      next.sort((a, b) => a.at - b.at);
+    }
+    this.plan = next;
+    this.doneUntil = now;
     this.schedule();
+  }
+  /**
+   * After a restart: the lamps the simulation had switched on before (saved by the host) are its own again, so
+   * the plan or the end of the simulation switches them off - not only lamps switched on after the restart
+   *
+   * @param ids saved lamp IDs
+   */
+  adopt(ids) {
+    var _a, _b;
+    for (const id of ids) {
+      if (this.host.isOn(id)) {
+        this.ours.add(id);
+      }
+    }
+    (_b = (_a = this.host).oursChanged) == null ? void 0 : _b.call(_a, [...this.ours]);
+  }
+  /**
+   * After a restart the simulation did not start again (somebody came home meanwhile): the adopted lamps are
+   * switched off as at a normal end of the simulation
+   */
+  releaseAdopted() {
+    var _a, _b;
+    if (this.active || !this.ours.size) {
+      return;
+    }
+    for (const id of this.ours) {
+      if (!this.host.offOnStop || this.host.offOnStop(id)) {
+        this.host.switchLamp(id, false);
+      }
+    }
+    this.ours.clear();
+    (_b = (_a = this.host).oursChanged) == null ? void 0 : _b.call(_a, []);
   }
   /**
    * Was the lamp switched on by the simulation?
@@ -385,6 +481,7 @@ class SimRunner {
    * @param on on or off
    */
   apply(id, on) {
+    var _a, _b, _c, _d;
     if (this.opts.force) {
       if (this.host.isOn(id) !== on) {
         this.host.switchLamp(id, on);
@@ -395,10 +492,12 @@ class SimRunner {
       if (!this.host.isOn(id)) {
         this.ours.add(id);
         this.host.switchLamp(id, true);
+        (_b = (_a = this.host).oursChanged) == null ? void 0 : _b.call(_a, [...this.ours]);
       }
     } else if (this.ours.has(id)) {
       this.ours.delete(id);
       this.host.switchLamp(id, false);
+      (_d = (_c = this.host).oursChanged) == null ? void 0 : _d.call(_c, [...this.ours]);
     }
   }
   /**
@@ -422,6 +521,7 @@ class SimRunner {
         const s = this.plan.shift();
         this.apply(s.id, s.on);
       }
+      this.doneUntil = now;
       this.schedule();
     }, delayMs);
   }
@@ -430,6 +530,7 @@ class SimRunner {
 0 && (module.exports = {
   Learner,
   SimRunner,
+  atMinutes,
   eveningKey,
   eveningNoon,
   isWeekendEvening,

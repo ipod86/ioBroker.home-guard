@@ -164,7 +164,7 @@ ${m.text}` };
       };
       const devices = s(row.device).split(",").map((d) => d.trim()).filter(Boolean);
       if (devices.length) {
-        p.devices = JSON.stringify(devices);
+        p.payload = { devices: JSON.stringify(devices) };
       }
       await host.setForeignStateAsync(`${inst}.app.message`, JSON.stringify(p), false);
     }

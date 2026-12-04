@@ -447,7 +447,7 @@
 	"Value on": "Waarde aan",
 	"Value on (optional)": "Waarde aan (optioneel)",
 	"Values meaning \"unlocked/opened\"": "Waarden die \"ontgrendeld/geopend\" betekenen",
-	"Values that mean \"unlocked\". Nuki: 3, 5, 6 (the search fills them in) – a simple switch: true": "Waarden die 'ontgrendeld' betekenen. Nuki: 3, 5, 6 (de zoekopdracht vult ze in) – een simpele schakelaar: waar",
+	"Values that mean \"unlocked\" (the search fills them in): a lock switch (true = unlocked, e.g. the nuki adapter): true – a number lock state: 3, 5, 6": "Waarden die \"ontgrendeld\" betekenen (de zoekfunctie vult ze in): een slotschakelaar (true = open, bijv. de nuki-adapter): true – een numerieke slotstatus: 3, 5, 6",
 	"Visit duration from (min)": "Bezoekduur vanaf (min)",
 	"Visit duration to (min)": "Bezoekduur tot (min)",
 	"Volume alarm": "Volume alarm",
@@ -545,7 +545,7 @@
 	"switch off": "uitschakelen",
 	"the whole day (wake-up to lights out)": "de hele dag (opstaan tot licht uit)",
 	"tilted is OK": "kiepstand is ok",
-	"true for locks that only know open/closed – Nuki lockState: 3,5,6 (3 = unlocked, 5 = unlatched, 6 = unlocked lock ’n’ go)": "true voor sloten die alleen open/dicht kennen – Nuki lockState: 3,5,6 (3 = ontgrendeld, 5 = dagschoot open, 6 = ontgrendeld lock ’n’ go)",
+	"true for a lock switch (true = unlocked, e.g. the nuki adapter) – a number lock state: 3,5,6 (3 = unlocked, 5 = unlatched, 6 = unlocked lock ’n’ go)": "true voor een slotschakelaar (true = open, bijv. de nuki-adapter) – een numerieke slotstatus: 3,5,6 (3 = ontgrendeld, 5 = schoot open, 6 = ontgrendeld lock ’n’ go)",
 	"when it is dark (from before sunset to sunrise)": "als het donker is (van voor zonsondergang tot zonsopgang)",
 	"… within (s)": "… binnen (s)",
 	"◀ Back": "◀ Terug",
@@ -587,5 +587,9 @@
 	"Sound again on further movement or another sensor": "Opnieuw alarm bij verdere beweging of een andere sensor",
 	"Only when the alarm duration has run out and nobody has acknowledged yet: a further sensor (e.g. a motion detector inside) starts sirens, Echos and lamps again for one more alarm duration – also when the same motion detector sees movement again. Off: further sensors are only reported (message and logbook). Note: an outdoor siren can then sound longer than 3 minutes in total – check what is allowed where you live.": "Alleen als de alarmduur voorbij is en nog niemand heeft bevestigd: een volgende sensor (bijv. een bewegingsmelder binnen) start sirenes, Echo’s en lampen opnieuw voor nog een alarmduur – ook als dezelfde bewegingsmelder opnieuw beweging ziet. Uit: volgende sensoren worden alleen gemeld (bericht en logboek). Let op: een buitensirene kan dan in totaal langer dan 3 minuten klinken – controleer wat bij jou is toegestaan.",
 	"A test alarm is just starting": "Er wordt net een testalarm gestart",
-	"The test alarm was ended": "Het testalarm is beëindigd"
+	"The test alarm was ended": "Het testalarm is beëindigd",
+	"Time as HH:MM, e.g. 23:00": "Tijd als UU:MM, bijv. 23:00",
+	"4 to 12 digits (the keypad of the panel only has digits)": "4 tot 12 cijfers (het toetsenbord van het paneel heeft alleen cijfers)",
+	"Digits, as long as the PIN and different from it": "Cijfers, even lang als de pincode en anders dan die",
+	"Must not be smaller than the minimum": "Mag niet kleiner zijn dan het minimum"
 }

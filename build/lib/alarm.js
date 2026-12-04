@@ -106,6 +106,10 @@ class AlarmEngine {
   outputTimer = null;
   motionHits = [];
   armingMode = "off";
+  /** mode before the running exit delay: 'off', or the armed mode that is being changed to a stronger one */
+  armingFrom = "off";
+  /** phase before the running alarm (an alarm during the exit delay returns to the exit delay when acknowledged) */
+  phaseBeforeAlarm = "disarmed";
   lastTrigger = "";
   lastTriggerTime = 0;
   alarmActive = false;
@@ -187,8 +191,12 @@ class AlarmEngine {
   sensorChanged(id, val) {
     const s = this.sensors.get(id);
     if (!s) {
+      if (id === this.opts.armEarlyId && this.phase === "arming" && !isOpenValue(val) && !isUnknownValue(val)) {
+        this.finishArming("delay", true);
+      }
       return;
     }
+    const wasUnknown = this.unknown.has(id);
     const was = this.isOpen(s, this.mode);
     this.open.set(id, isOpenValue(val, s.invert));
     this.tilted.set(id, isTiltedValue(val));
@@ -202,8 +210,11 @@ class AlarmEngine {
       this.publish();
     }
     if (this.phase === "arming" && id === this.opts.armEarlyId && was && !now) {
-      this.finishArming();
+      this.finishArming("delay", true);
       return;
+    }
+    if (!wasUnknown && this.unknown.has(id) && this.mode !== "off" && (this.phase === "armed" || this.phase === "entry") && s.circuit !== "report" && (s.circuit === "24h" || circuitActive(s.circuit, this.mode))) {
+      this.host.event("sabotage", { mode: this.mode, sensors: [s] });
     }
     if (!was && now) {
       this.triggered(s);
@@ -241,10 +252,12 @@ class AlarmEngine {
       }
       return;
     }
-    if (this.phase !== "armed" && this.phase !== "entry") {
+    const upgrading = this.phase === "arming" && this.armingFrom !== "off";
+    if (this.phase !== "armed" && this.phase !== "entry" && !upgrading) {
       return;
     }
-    if (!circuitActive(s.circuit, this.mode)) {
+    const watchMode = upgrading ? this.armingFrom : this.mode;
+    if (!circuitActive(s.circuit, watchMode)) {
       return;
     }
     if (this.bypassed.has(s.id)) {
@@ -264,7 +277,7 @@ class AlarmEngine {
       this.motionHits = [];
     }
     if (s.delayed && this.opts.entryDelay > 0 && !this.afterAck) {
-      if (this.phase === "armed") {
+      if (this.phase === "armed" || upgrading) {
         this.startEntry(s);
       }
       return;
@@ -273,20 +286,38 @@ class AlarmEngine {
   }
   // ---------- arming ----------
   /**
-   * Arm in a mode. Returns null when done/started, otherwise the reason it was refused.
+   * Arm in a mode
    *
    * @param mode full, perimeter or night
    * @param source who armed (pin, state, presence, widget, schedule)
+   * @param opts options
+   * @param opts.pinOk the PIN was checked - a weaker mode may be chosen while armed
+   * @returns ok, the open contacts and, when refused, the reason
    */
-  arm(mode, source) {
+  arm(mode, source, opts = {}) {
     if (mode === "off") {
       this.disarm(source);
       return { ok: true, open: [] };
     }
     if (this.alarmActive || this.phase === "alarm") {
       this.publish();
-      return { ok: false, open: [], alarm: true };
+      return { ok: false, open: [], reason: "alarm" };
     }
+    if (this.phase === "entry") {
+      this.publish();
+      return { ok: false, open: [], reason: "entry" };
+    }
+    if (this.phase === "armed" || this.phase === "arming") {
+      const current = this.phase === "arming" ? this.armingMode : this.mode;
+      if (mode === current) {
+        return { ok: true, open: [] };
+      }
+      if (mode !== "full" && !opts.pinOk) {
+        this.publish();
+        return { ok: false, open: [], reason: "pin" };
+      }
+    }
+    const from = this.phase === "armed" ? this.mode : this.phase === "arming" ? this.armingFrom : "off";
     const open = this.openFor(mode);
     if (open.length && this.opts.openCheck === "refuse") {
       this.host.event("armingFailed", { mode, sensors: open, source });
@@ -298,13 +329,14 @@ class AlarmEngine {
     this.afterAck = false;
     this.bypassed.clear();
     this.armOpenIds = new Set(open.map((s) => s.id));
+    this.armingFrom = from;
     if (open.length && this.opts.openCheck === "bypass") {
       open.forEach((s) => this.bypassed.add(s.id));
       this.host.event("openWarning", { mode, sensors: open, source, bypass: true });
     } else if (open.length && this.opts.openCheck === "warn") {
       this.host.event("openWarning", { mode, sensors: open, source });
     }
-    const delay = mode === "full" ? this.opts.exitDelayFull : mode === "perimeter" ? this.opts.exitDelayPerimeter : 0;
+    const delay = this.exitDelay(mode);
     this.armingMode = mode;
     if (delay > 0) {
       this.mode = mode;
@@ -318,14 +350,33 @@ class AlarmEngine {
     return { ok: true, open };
   }
   /**
+   * exit delay of a mode (s)
+   *
+   * @param mode the mode
+   */
+  exitDelay(mode) {
+    return mode === "full" ? this.opts.exitDelayFull : mode === "perimeter" ? this.opts.exitDelayPerimeter : 0;
+  }
+  /**
    * cancel a running exit delay
    *
    * @param source who cancelled
    */
   cancelArming(source) {
-    if (this.phase === "arming") {
-      this.disarm(source);
+    if (this.phase !== "arming") {
+      return;
     }
+    if (this.armingFrom === "off") {
+      this.disarm(source);
+      return;
+    }
+    this.clearTimers();
+    this.mode = this.armingFrom;
+    this.armingMode = this.armingFrom;
+    this.armingFrom = "off";
+    this.phase = "armed";
+    this.armOpenIds.clear();
+    this.publish();
   }
   /**
    * The exit delay is over (or skipped): armed
@@ -348,6 +399,7 @@ class AlarmEngine {
       }
     }
     this.armOpenIds.clear();
+    this.armingFrom = "off";
     this.publish();
   }
   /**
@@ -382,6 +434,43 @@ class AlarmEngine {
     this.mode = mode;
     this.armingMode = mode;
     this.phase = "armed";
+    this.publish();
+  }
+  /**
+   * restore after a restart during the exit delay: the exit delay starts again (nobody is armed in while inside)
+   *
+   * @param mode mode that was being armed
+   */
+  restoreArming(mode) {
+    if (mode === "off") {
+      return;
+    }
+    this.mode = mode;
+    this.armingMode = mode;
+    this.armingFrom = "off";
+    this.phase = "arming";
+    this.startCountdown(this.exitDelay(mode), () => this.finishArming("delay", true));
+  }
+  /**
+   * restore after a restart during the entry delay: the entry delay starts again - without the PIN it ends in the
+   * alarm, as it would have without the restart
+   *
+   * @param mode armed mode
+   * @param trigger name of the sensor that started the entry delay
+   */
+  restoreEntry(mode, trigger) {
+    this.mode = mode;
+    this.armingMode = mode;
+    this.phase = "armed";
+    const s = {
+      id: "#entry",
+      name: trigger || "Entry",
+      circuit: "perimeter",
+      delayed: true,
+      invert: false,
+      motion: false
+    };
+    this.startEntry(s);
     this.publish();
   }
   /**
@@ -422,6 +511,7 @@ class AlarmEngine {
     if (this.phase !== "alarm") {
       this.alarmIds.clear();
       this.alarmNames = [];
+      this.phaseBeforeAlarm = this.phase;
     }
     if (!this.alarmIds.has(s.id)) {
       this.alarmIds.add(s.id);
@@ -439,6 +529,10 @@ class AlarmEngine {
   /** alarm outputs on, for the alarm duration (0 = until acknowledged or disarmed) */
   startOutputs() {
     this.host.outputs(true);
+    if (this.outputTimer) {
+      this.host.clearTimer(this.outputTimer);
+      this.outputTimer = null;
+    }
     if (this.opts.alarmDuration > 0) {
       this.outputTimer = this.host.setTimer(() => {
         this.outputTimer = null;
@@ -478,6 +572,14 @@ class AlarmEngine {
     }
     this.stopOutputs();
     this.alarmActive = false;
+    if (this.mode !== "off" && this.phaseBeforeAlarm === "arming") {
+      this.phase = "arming";
+      this.afterAck = false;
+      this.host.event("alarmEnd", { mode: this.mode, source, acked: true });
+      this.startCountdown(this.exitDelay(this.armingMode), () => this.finishArming("delay", true));
+      this.publish();
+      return;
+    }
     this.phase = this.mode === "off" ? "disarmed" : "armed";
     this.afterAck = this.mode !== "off";
     this.host.event("alarmEnd", { mode: this.mode, source, acked: true });

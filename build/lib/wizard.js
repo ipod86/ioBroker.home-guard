@@ -72,10 +72,12 @@ const RULES = {
   // always active: danger and emergency
   fire: {
     role: /^(sensor\.alarm\.(fire|flood|smoke|gas|water|heat|co)|sensor\.(smoke|water|leak|gas|heat|co)|indicator\.alarm\.(fire|flood))(\.|$)/,
-    name: /rauch|smoke|wasser|water|leck|leak|gas|brand|fire|hitze|heat(?!ing)|kohlenmonoxid|\bco\b|gefahr|hazard|panik|panic|notruf|sos/i
+    name: /rauch|smoke|wasser|water|leck|leak|gas|brand|fire|hitze|heat(?!ing)|kohlenmonoxid|\bco\b|gefahr|hazard|panik|panic|notruf|sos/i,
+    nameEnough: /panik|panic|notruf|\bsos\b/i
   },
   report: {
-    name: /melde|briefkast|mailbox|letter|gartentor|garden.?gate|schuppen|shed|klingel|doorbell|nur.?melden|report/i,
+    // not "melde" alone: it is part of "Rauchmelder", "Bewegungsmelder"
+    name: /briefkast|mailbox|letter|gartentor|garden.?gate|schuppen|shed|klingel|doorbell|nur.?melden|meldekontakt|report/i,
     nameRequired: true
   },
   lamps: {
@@ -98,7 +100,11 @@ function bestEnum(kind, enums) {
       continue;
     }
     const count = rule.role ? e.roles.filter((r) => rule.role.test(r)).length : e.roles.length;
-    if (!nameFit && count === 0) {
+    const clearName = !!rule.nameEnough && (rule.nameEnough.test(e.name) || rule.nameEnough.test(e.id));
+    if (count === 0 && !(rule.role && clearName) && rule.role) {
+      continue;
+    }
+    if (count === 0 && !rule.role && !nameFit) {
       continue;
     }
     const share = e.roles.length ? count / e.roles.length : 0;

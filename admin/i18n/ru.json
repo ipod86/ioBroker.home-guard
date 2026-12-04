@@ -447,7 +447,7 @@
 	"Value on": "Значение вкл.",
 	"Value on (optional)": "Значение вкл. (необязательно)",
 	"Values meaning \"unlocked/opened\"": "Значения, означающие «открыт/отперт»",
-	"Values that mean \"unlocked\". Nuki: 3, 5, 6 (the search fills them in) – a simple switch: true": "Значения, означающие «разблокировано». Нуки: 3, 5, 6 (поиск их заполняет) — простой переключатель: true",
+	"Values that mean \"unlocked\" (the search fills them in): a lock switch (true = unlocked, e.g. the nuki adapter): true – a number lock state: 3, 5, 6": "Значения, означающие «отперто» (поиск заполняет их): переключатель замка (true = открыт, напр. адаптер nuki): true – числовое состояние замка: 3, 5, 6",
 	"Visit duration from (min)": "Длительность посещения от (мин)",
 	"Visit duration to (min)": "Длительность посещения до (мин)",
 	"Volume alarm": "Громкость тревоги",
@@ -545,7 +545,7 @@
 	"switch off": "выключить",
 	"the whole day (wake-up to lights out)": "весь день (от подъёма до отбоя)",
 	"tilted is OK": "откидной режим – норма",
-	"true for locks that only know open/closed – Nuki lockState: 3,5,6 (3 = unlocked, 5 = unlatched, 6 = unlocked lock ’n’ go)": "true для замков, знающих только открыт/закрыт – Nuki lockState: 3,5,6 (3 = открыт, 5 = защёлка открыта, 6 = открыт lock ’n’ go)",
+	"true for a lock switch (true = unlocked, e.g. the nuki adapter) – a number lock state: 3,5,6 (3 = unlocked, 5 = unlatched, 6 = unlocked lock ’n’ go)": "true для переключателя замка (true = открыт, напр. адаптер nuki) – числовое состояние замка: 3,5,6 (3 = отперт, 5 = защёлка открыта, 6 = отперт lock ’n’ go)",
 	"when it is dark (from before sunset to sunrise)": "в темноте (от незадолго до заката до восхода)",
 	"… within (s)": "… в течение (с)",
 	"◀ Back": "◀ Назад",
@@ -587,5 +587,9 @@
 	"Sound again on further movement or another sensor": "Снова подавать тревогу при новом движении или другом датчике",
 	"Only when the alarm duration has run out and nobody has acknowledged yet: a further sensor (e.g. a motion detector inside) starts sirens, Echos and lamps again for one more alarm duration – also when the same motion detector sees movement again. Off: further sensors are only reported (message and logbook). Note: an outdoor siren can then sound longer than 3 minutes in total – check what is allowed where you live.": "Только когда длительность тревоги истекла, а квитирования ещё не было: следующий датчик (например, датчик движения в доме) снова включает сирены, Echo и лампы ещё на одну длительность тревоги – и тогда, когда тот же датчик движения снова фиксирует движение. Выкл.: следующие датчики только сообщаются (сообщение и журнал). Примечание: наружная сирена может тогда звучать в сумме дольше 3 минут – проверь, что разрешено у тебя.",
 	"A test alarm is just starting": "Тестовая тревога как раз запускается",
-	"The test alarm was ended": "Тестовая тревога завершена"
+	"The test alarm was ended": "Тестовая тревога завершена",
+	"Time as HH:MM, e.g. 23:00": "Время в формате ЧЧ:ММ, напр. 23:00",
+	"4 to 12 digits (the keypad of the panel only has digits)": "От 4 до 12 цифр (на клавиатуре панели только цифры)",
+	"Digits, as long as the PIN and different from it": "Цифры, той же длины, что и PIN, и отличающиеся от него",
+	"Must not be smaller than the minimum": "Не может быть меньше минимума"
 }

@@ -351,7 +351,7 @@
 							"type": "sendTo",
 							"label": "Search automatically",
 							"command": "wizardScan",
-							"jsonData": "{\"enumPerimeter\": \"${data.enumPerimeter}\", \"enumFull\": \"${data.enumFull}\", \"enumFire\": \"${data.enumFire}\", \"enumReport\": \"${data.enumReport}\", \"enumLamps\": \"${data.enumLamps}\", \"enumSimLamps\": \"${data.enumSimLamps}\", \"enumMorningLamps\": \"${data.enumMorningLamps}\", \"enumPresence\": \"${data.enumPresence}\", \"lockId\": \"${data.lockId}\"}",
+							"jsonData": "{\"enumPerimeter\": \"${data.enumPerimeter}\", \"enumFull\": \"${data.enumFull}\", \"enumFire\": \"${data.enumFire}\", \"enumReport\": \"${data.enumReport}\", \"enumLamps\": \"${data.enumLamps}\", \"enumSimLamps\": \"${data.enumSimLamps}\", \"enumMorningLamps\": \"${data.enumMorningLamps}\", \"enumPresence\": \"${data.enumPresence}\", \"lockId\": \"${data.lockId}\", \"sensors\": ${JSON.stringify(data.sensors || [])}, \"notify\": ${JSON.stringify(data.notify || [])}, \"echos\": ${JSON.stringify(data.echos || [])}, \"sirens\": ${JSON.stringify(data.sirens || [])}, \"hazardDefault\": ${JSON.stringify(data.hazardDefault || 'speech')}, \"autoPerimeter\": ${JSON.stringify(data.autoPerimeter)}, \"autoFull\": ${JSON.stringify(data.autoFull)}, \"autoFire\": ${JSON.stringify(data.autoFire)}}",
 							"useNative": true,
 							"variant": "contained",
 							"showProcess": true,
@@ -1582,6 +1582,13 @@
 								},
 								{
 									"type": "checkbox",
+									"attr": "motion",
+									"title": "motion detector",
+									"width": "7%",
+									"hidden": "data.enabled === false"
+								},
+								{
+									"type": "checkbox",
 									"attr": "invert",
 									"title": "inverted",
 									"width": "7%",
@@ -1893,6 +1900,9 @@
 						},
 						"nightStart": {
 							"type": "text",
+							"validator": "!data.nightStart || /^([01]?\\d|2[0-3]):[0-5]\\d$/.test(data.nightStart)",
+							"validatorErrorText": "Time as HH:MM, e.g. 23:00",
+							"validatorNoSaveOnError": true,
 							"label": "Night protection from (HH:MM)",
 							"xs": 12,
 							"sm": 12,
@@ -1904,6 +1914,9 @@
 						},
 						"nightEnd": {
 							"type": "text",
+							"validator": "!data.nightEnd || /^([01]?\\d|2[0-3]):[0-5]\\d$/.test(data.nightEnd)",
+							"validatorErrorText": "Time as HH:MM, e.g. 23:00",
+							"validatorNoSaveOnError": true,
 							"label": "Night protection until (HH:MM)",
 							"xs": 12,
 							"sm": 12,
@@ -2020,7 +2033,7 @@
 							"md": 6,
 							"lg": 4,
 							"xl": 4,
-							"help": "Values that mean \"unlocked\". Nuki: 3, 5, 6 (the search fills them in) – a simple switch: true",
+							"help": "Values that mean \"unlocked\" (the search fills them in): a lock switch (true = unlocked, e.g. the nuki adapter): true – a number lock state: 3, 5, 6",
 							"hidden": "!(data.alarmEnabled) || (!data.lockEnabled)"
 						},
 						"w12p": {
@@ -2145,6 +2158,9 @@
 						},
 						"pin": {
 							"type": "password",
+							"validator": "!data.pin || /^\\d{4,12}$/.test(data.pin)",
+							"validatorErrorText": "4 to 12 digits (the keypad of the panel only has digits)",
+							"validatorNoSaveOnError": true,
 							"label": "PIN (empty = no PIN)",
 							"xs": 12,
 							"sm": 12,
@@ -2222,6 +2238,9 @@
 						},
 						"pinDuress": {
 							"type": "password",
+							"validator": "!data.pinDuress || (/^\\d{4,12}$/.test(data.pinDuress) && data.pinDuress !== data.pin && String(data.pinDuress).length === String(data.pin || '').length)",
+							"validatorErrorText": "Digits, as long as the PIN and different from it",
+							"validatorNoSaveOnError": true,
 							"label": "Duress PIN (optional)",
 							"help": "Works like the PIN (disarm, acknowledge, arm), but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.",
 							"xs": 12,
@@ -3200,6 +3219,9 @@
 						},
 						"simEnd": {
 							"type": "text",
+							"validator": "!data.simEnd || /^([01]?\\d|2[0-3]):[0-5]\\d$/.test(data.simEnd)",
+							"validatorErrorText": "Time as HH:MM, e.g. 23:00",
+							"validatorNoSaveOnError": true,
 							"label": "Lights out from (HH:MM)",
 							"xs": 12,
 							"sm": 12,
@@ -3376,6 +3398,9 @@
 						},
 						"simWake": {
 							"type": "text",
+							"validator": "!data.simWake || /^([01]?\\d|2[0-3]):[0-5]\\d$/.test(data.simWake)",
+							"validatorErrorText": "Time as HH:MM, e.g. 23:00",
+							"validatorNoSaveOnError": true,
 							"label": "Wake-up time (HH:MM)",
 							"default": "06:30",
 							"xs": 12,
@@ -3431,6 +3456,9 @@
 						},
 						"simMorningOffTime": {
 							"type": "text",
+							"validator": "!data.simMorningOffTime || /^([01]?\\d|2[0-3]):[0-5]\\d$/.test(data.simMorningOffTime)",
+							"validatorErrorText": "Time as HH:MM, e.g. 23:00",
+							"validatorNoSaveOnError": true,
 							"label": "Off at the latest at (HH:MM, empty = no fixed time)",
 							"help": "Optional: e.g. when you leave the house – then the lamps go off at the latest at this time (at the weekend later, like the wake-up time).",
 							"default": "",
@@ -5001,6 +5029,9 @@
 				},
 				"nightStart": {
 					"type": "text",
+					"validator": "!data.nightStart || /^([01]?\\d|2[0-3]):[0-5]\\d$/.test(data.nightStart)",
+					"validatorErrorText": "Time as HH:MM, e.g. 23:00",
+					"validatorNoSaveOnError": true,
 					"label": "Night protection from (HH:MM)",
 					"xs": 12,
 					"sm": 12,
@@ -5011,6 +5042,9 @@
 				},
 				"nightEnd": {
 					"type": "text",
+					"validator": "!data.nightEnd || /^([01]?\\d|2[0-3]):[0-5]\\d$/.test(data.nightEnd)",
+					"validatorErrorText": "Time as HH:MM, e.g. 23:00",
+					"validatorNoSaveOnError": true,
 					"label": "Night protection until (HH:MM)",
 					"xs": 12,
 					"sm": 12,
@@ -5591,6 +5625,9 @@
 				},
 				"pin": {
 					"type": "password",
+					"validator": "!data.pin || /^\\d{4,12}$/.test(data.pin)",
+					"validatorErrorText": "4 to 12 digits (the keypad of the panel only has digits)",
+					"validatorNoSaveOnError": true,
 					"label": "PIN (empty = no PIN)",
 					"xs": 12,
 					"sm": 12,
@@ -5632,6 +5669,9 @@
 				},
 				"pinDuress": {
 					"type": "password",
+					"validator": "!data.pinDuress || (/^\\d{4,12}$/.test(data.pinDuress) && data.pinDuress !== data.pin && String(data.pinDuress).length === String(data.pin || '').length)",
+					"validatorErrorText": "Digits, as long as the PIN and different from it",
+					"validatorNoSaveOnError": true,
 					"label": "Duress PIN (optional)",
 					"help": "Works like the PIN (disarm, acknowledge, arm), but sends a silent alarm to the messengers – for when somebody forces you to switch off. Must differ from the PIN.",
 					"xs": 12,
@@ -5711,7 +5751,7 @@
 					"md": 6,
 					"lg": 4,
 					"xl": 4,
-					"help": "true for locks that only know open/closed – Nuki lockState: 3,5,6 (3 = unlocked, 5 = unlatched, 6 = unlocked lock ’n’ go)",
+					"help": "true for a lock switch (true = unlocked, e.g. the nuki adapter) – a number lock state: 3,5,6 (3 = unlocked, 5 = unlatched, 6 = unlocked lock ’n’ go)",
 					"hidden": "!data.lockEnabled"
 				},
 				"h2": {
@@ -7085,6 +7125,9 @@
 				},
 				"simDeviceMax": {
 					"type": "number",
+					"validator": "!(data.simDeviceMax < data.simDeviceMin)",
+					"validatorErrorText": "Must not be smaller than the minimum",
+					"validatorNoSaveOnError": true,
 					"label": "Devices run at most (min)",
 					"min": 5,
 					"max": 600,
@@ -7137,6 +7180,9 @@
 				},
 				"simVisitMax": {
 					"type": "number",
+					"validator": "!(data.simVisitMax < data.simVisitMin)",
+					"validatorErrorText": "Must not be smaller than the minimum",
+					"validatorNoSaveOnError": true,
 					"label": "Visit duration to (min)",
 					"xs": 12,
 					"sm": 12,
@@ -7247,6 +7293,9 @@
 				},
 				"simLearnFrom": {
 					"type": "text",
+					"validator": "!data.simLearnFrom || /^([01]?\\d|2[0-3]):[0-5]\\d$/.test(data.simLearnFrom)",
+					"validatorErrorText": "Time as HH:MM, e.g. 23:00",
+					"validatorNoSaveOnError": true,
 					"label": "From (HH:MM)",
 					"default": "15:00",
 					"hidden": "data.simLearnWindow !== 'times'",
@@ -7258,6 +7307,9 @@
 				},
 				"simLearnTo": {
 					"type": "text",
+					"validator": "!data.simLearnTo || /^([01]?\\d|2[0-3]):[0-5]\\d$/.test(data.simLearnTo)",
+					"validatorErrorText": "Time as HH:MM, e.g. 23:00",
+					"validatorNoSaveOnError": true,
 					"label": "To (HH:MM)",
 					"default": "02:00",
 					"hidden": "data.simLearnWindow !== 'times'",
@@ -7340,6 +7392,9 @@
 				},
 				"simEnd": {
 					"type": "text",
+					"validator": "!data.simEnd || /^([01]?\\d|2[0-3]):[0-5]\\d$/.test(data.simEnd)",
+					"validatorErrorText": "Time as HH:MM, e.g. 23:00",
+					"validatorNoSaveOnError": true,
 					"label": "Lights out from (HH:MM)",
 					"xs": 12,
 					"sm": 12,
@@ -7398,6 +7453,9 @@
 				},
 				"simWake": {
 					"type": "text",
+					"validator": "!data.simWake || /^([01]?\\d|2[0-3]):[0-5]\\d$/.test(data.simWake)",
+					"validatorErrorText": "Time as HH:MM, e.g. 23:00",
+					"validatorNoSaveOnError": true,
 					"label": "Wake-up time (HH:MM)",
 					"default": "06:30",
 					"xs": 12,
@@ -7463,6 +7521,9 @@
 				},
 				"simMorningOffTime": {
 					"type": "text",
+					"validator": "!data.simMorningOffTime || /^([01]?\\d|2[0-3]):[0-5]\\d$/.test(data.simMorningOffTime)",
+					"validatorErrorText": "Time as HH:MM, e.g. 23:00",
+					"validatorNoSaveOnError": true,
 					"label": "Off at the latest at (HH:MM, empty = no fixed time)",
 					"help": "e.g. when you leave the house; later on the weekend like the wake-up time",
 					"default": "",
