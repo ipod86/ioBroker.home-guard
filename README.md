@@ -185,34 +185,14 @@ Home Guard is a home automation helper, not a certified alarm system. It depends
 	### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
-* (ipod86) fix: the test alarm puts the devices of the "Switch devices on events" table back to their old value when it ends (before, they stayed on unless an "alarm ended" action existed); debug log lines for every step of the test (#1)
-* (ipod86) fix: a message sent while the adapter is still starting gets an answer instead of an error in the log
-* (ipod86) fix: on alarm the real sirens are switched first; the Echo alarm runs in the background, a slow or hanging alexa2 no longer delays the sirens
-* (ipod86) fix: an acknowledge or disarm right after the trigger can no longer be overtaken by the still running switch-on (sirens/lamps stayed on)
-* (ipod86) fix: arming during a running alarm is refused - the alarm can only be ended by acknowledging (with the PIN when set) or disarming
-* (ipod86) fix: a contact opened during the exit delay and left open is reported at the end of the delay and bypassed until it is closed
-* (ipod86) fix: after a restart, danger detectors that are already active are reported and contacts opened while armed are reported
-* (ipod86) fix: a sensor without a value (null, unknown text) no longer counts as closed - it is reported when arming, marked with (?)
-* (ipod86) fix: a real alarm during a test alarm ends the test first (the end of the test switched the real sirens off); a test cannot be started twice at once
-* (ipod86) fix: one failing lamp, siren, action or speech output no longer stops the others
-* (ipod86) fix: arming with a correct PIN reports when it was refused (open contacts, running alarm); the PIN lock time survives a restart (new state status.pinLockedUntil)
-* (ipod86) fix: night protection is still armed or disarmed when the start or end minute was missed (busy host, restart at that time)
-* (ipod86) fix: a deleted sensor state is reported at once as sabotage; a warning in the log when an alarm message goes to a messenger that is not running
-* (ipod86) fix: stopping the adapter during an alarm or test switches sirens, Echos and lamps off; latitude/longitude 0 are valid, a missing location is logged; control.full/perimeter/night/off only react to true
-
-* (ipod86) fix: no way around the PIN any more: arming during the entry delay is refused (it stopped the countdown), a weaker mode while armed needs the PIN (full protection still without – leaving through the delayed front door during its exit delay is fine), cancelling a change of mode goes back to the mode armed before instead of disarming, also after a restart (new state status.armingFrom)
-* (ipod86) fix: the end of night protection no longer ends a running alarm or entry delay – it follows once night mode is armed again; the minute check runs on the full minute; a restart during the entry or exit delay starts it again (before: armed at once, or the entry was lost)
-* (ipod86) fix: the door lock only disarms on a change to "unlocked" (a lock adapter writing the same value again disarmed a system armed later); the setup search suggests the right "unlocked" value (true for lock switches, 3,5,6 only for a number lock state) and skips the Nuki Opener
-* (ipod86) fix: a second trigger during an alarm no longer ends the outputs early; acknowledging an alarm from the exit delay starts the exit delay again; a watched sensor losing its value while armed is reported as sabotage; the early-arming contact need not be a monitored sensor
-* (ipod86) fix: the duress PIN works during the PIN lock (for as many tries as allowed before the lock, so it cannot be found by trying) and is no longer named in the normal log; an empty PIN is asked for instead of counted as wrong; the source of a message is no free text any more; the door lock does not disarm during the exit delay (whoever leaves unlocks the door); the early-arming contact arms only on a real closing
-* (ipod86) fix: simulation: lamps switched on before a restart are switched off again by the plan (new state simulation.ours); a re-plan (lux, switches, noon) no longer skips an "on" or "off" that fell between; pending "off" steps are kept; the evening light can be switched "off only" without taking the lamps from the simulation
-* (ipod86) fix: learning: the adapter's own switching (evening/morning light) is not learned as yours; switching from the dashboard is learned (as the sender of the command); learned data is checked and limited
-* (ipod86) fix: days the clocks change, polar day and polar night are planned correctly; learned switching of the last seconds is saved on stop; changed lamps take part in the simulation at once
-* (ipod86) fix: settings: PIN 4–12 digits, duress PIN as long as the PIN and different, times as HH:MM, maximum not below minimum are checked; "motion detector" column in the assistant's sensor table; the search keeps unsaved table rows; functions are only found by name where a fitting role exists (no water meters as danger detectors)
-* (ipod86) fix: iot (Visu app): messages only to the devices of the row; dependabot configuration valid
-* (ipod86) fix: widget: during the entry delay only "Off" (with PIN); the keypad no longer loses taps while the countdown runs and opens by itself when the adapter asks for the PIN; refusals in the panel's language; "not reachable" when the adapter is stopped; no double commands; a half typed PIN is forgotten after 30 s; keyboard input and screen reader labels
-* (ipod86) change: "Acknowledge only with the PIN" is on by default for new installations; default night protection 23:00–06:00
-* (ipod86) note: the settings can only be saved with a PIN of 4–12 digits (the panel's keypad only has digits) – a PIN with letters has to be changed once
+* (ipod86) improved: alarm logic – PIN, acknowledging, mode changes and the exit/entry delay work more consistently; switching to a weaker mode while armed now needs the PIN
+* (ipod86) improved: more robust after a restart and when single devices do not respond; sirens are switched before the Echo announcement
+* (ipod86) fix: the test alarm puts all switched devices back to their previous state (#1)
+* (ipod86) improved: presence simulation and evening/morning light – planning and learning optimised
+* (ipod86) improved: settings are checked when saving (PIN: 4–12 digits, times as HH:MM); the setup assistant finds devices more reliably
+* (ipod86) improved: widget – clearer messages, PIN keypad and display when the adapter is not reachable
+* (ipod86) fix: messages to the ioBroker Visu app only go to the chosen devices
+* (ipod86) change: "Acknowledge only with the PIN" is on by default for new installations
 
 ### 0.6.0 (2026-12-02)
 * (ipod86) widget: the panel can grow with its content ("Fit height to content" in AURA)
