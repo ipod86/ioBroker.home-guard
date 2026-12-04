@@ -596,6 +596,7 @@ button:disabled { opacity: .5; cursor: default; }
 .pad .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(2 * var(--u)); flex: 1; }
 .pad .keys button { font-size: 1.5em; justify-content: center; }
 .center { text-align: center; }
+.pad:focus { outline: none; }
 `;
 
 /**
