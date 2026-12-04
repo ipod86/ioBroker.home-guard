@@ -787,6 +787,31 @@
       "native": {}
     },
     {
+      "_id": "status.pinLockedUntil",
+      "type": "state",
+      "common": {
+        "name": {
+          "en": "PIN entry locked until",
+          "de": "PIN-Eingabe gesperrt bis",
+          "ru": "Ввод PIN заблокирован до",
+          "pt": "Introdução do PIN bloqueada até",
+          "nl": "Pincode-invoer geblokkeerd tot",
+          "fr": "Saisie du PIN bloquée jusqu'à",
+          "it": "Inserimento PIN bloccato fino a",
+          "es": "Introducción del PIN bloqueada hasta",
+          "pl": "Wprowadzanie PIN zablokowane do",
+          "uk": "Введення PIN заблоковано до",
+          "zh-cn": "PIN 输入锁定至"
+        },
+        "type": "number",
+        "role": "value.time",
+        "read": true,
+        "write": false,
+        "def": 0
+      },
+      "native": {}
+    },
+    {
       "_id": "status.sabotage",
       "type": "state",
       "common": {

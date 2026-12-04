@@ -184,6 +184,18 @@ Home Guard is a home automation helper, not a certified alarm system. It depends
 ### **WORK IN PROGRESS**
 * (ipod86) fix: the test alarm puts the devices of the "Switch devices on events" table back to their old value when it ends (before, they stayed on unless an "alarm ended" action existed); debug log lines for every step of the test (#1)
 * (ipod86) fix: a message sent while the adapter is still starting gets an answer instead of an error in the log
+* (ipod86) fix: on alarm the real sirens are switched first; the Echo alarm runs in the background, a slow or hanging alexa2 no longer delays the sirens
+* (ipod86) fix: an acknowledge or disarm right after the trigger can no longer be overtaken by the still running switch-on (sirens/lamps stayed on)
+* (ipod86) fix: arming during a running alarm is refused - the alarm can only be ended by acknowledging (with the PIN when set) or disarming
+* (ipod86) fix: a contact opened during the exit delay and left open is reported at the end of the delay and bypassed until it is closed
+* (ipod86) fix: after a restart, danger detectors that are already active are reported and contacts opened while armed are reported
+* (ipod86) fix: a sensor without a value (null, unknown text) no longer counts as closed - it is reported when arming, marked with (?)
+* (ipod86) fix: a real alarm during a test alarm ends the test first (the end of the test switched the real sirens off); a test cannot be started twice at once
+* (ipod86) fix: one failing lamp, siren, action or speech output no longer stops the others
+* (ipod86) fix: arming with a correct PIN reports when it was refused (open contacts, running alarm); the PIN lock time survives a restart (new state status.pinLockedUntil)
+* (ipod86) fix: night protection is still armed or disarmed when the start or end minute was missed (busy host, restart at that time)
+* (ipod86) fix: a deleted sensor state is reported at once as sabotage; a warning in the log when an alarm message goes to a messenger that is not running
+* (ipod86) fix: stopping the adapter during an alarm or test switches sirens, Echos and lamps off; latitude/longitude 0 are valid, a missing location is logged; control.full/perimeter/night/off only react to true
 
 ### 0.6.0 (2026-12-02)
 * (ipod86) widget: the panel can grow with its content ("Fit height to content" in AURA)

@@ -79,7 +79,8 @@ const T = {
       panic: "Panik-Taste",
       schedule: "Zeitplan",
       message: "Befehl",
-      rearm: "wieder scharf, niemand zu Hause"
+      rearm: "wieder scharf, niemand zu Hause",
+      restart: "nach Neustart"
     },
     via: (s) => s ? ` (${s})` : "",
     test: "\u{1F9EA} Testnachricht von Home Guard",
@@ -136,7 +137,8 @@ const T = {
       panic: "panic button",
       schedule: "schedule",
       message: "command",
-      rearm: "armed again, nobody at home"
+      rearm: "armed again, nobody at home",
+      restart: "after a restart"
     },
     via: (s) => s ? ` (${s})` : "",
     test: "\u{1F9EA} Test message from Home Guard",

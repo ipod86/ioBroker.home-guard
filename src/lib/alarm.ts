@@ -93,23 +93,48 @@ export interface AlarmStatus {
 	bypassed: SensorDef[];
 }
 
+const OPEN_WORDS = ['true', 'open', 'opened', 'on', '1', '2', 'tilted', 'offen', 'gekippt', 'auf'];
+const CLOSED_WORDS = ['false', 'closed', 'close', 'off', '0', 'zu', 'geschlossen'];
+
 /**
- * Does a value mean "open" / "triggered"? Numbers > 0 (WINDOW_STATE 1 = tilted, 2 = open), strings like open/true/1
+ * Is the value of a sensor unknown? No value (null - e.g. after re-pairing or while the device is not reachable),
+ * not a number, or a text that means neither open nor closed. Such a sensor is neither "open" nor "closed":
+ * it never triggers by itself, but it is reported when arming, like an open contact.
+ *
+ * @param val state value
+ */
+export function isUnknownValue(val: unknown): boolean {
+	if (typeof val === 'boolean') {
+		return false;
+	}
+	if (typeof val === 'number') {
+		return !Number.isFinite(val);
+	}
+	if (typeof val === 'string') {
+		const v = val.trim().toLowerCase();
+		return !OPEN_WORDS.includes(v) && !CLOSED_WORDS.includes(v);
+	}
+	return true;
+}
+
+/**
+ * Does a value mean "open" / "triggered"? Numbers > 0 (WINDOW_STATE 1 = tilted, 2 = open), strings like open/true/1.
+ * An unknown value (see isUnknownValue) is never "open" - also not for inverted sensors.
  *
  * @param val state value
  * @param invert the sensor reports open as false
  */
 export function isOpenValue(val: unknown, invert = false): boolean {
+	if (isUnknownValue(val)) {
+		return false;
+	}
 	let open: boolean;
 	if (typeof val === 'boolean') {
 		open = val;
 	} else if (typeof val === 'number') {
 		open = val > 0;
-	} else if (typeof val === 'string') {
-		const v = val.trim().toLowerCase();
-		open = ['true', 'open', 'opened', 'on', '1', '2', 'tilted', 'offen', 'gekippt', 'auf'].includes(v);
 	} else {
-		open = false;
+		open = OPEN_WORDS.includes(String(val).trim().toLowerCase());
 	}
 	return invert ? !open : open;
 }
@@ -160,6 +185,10 @@ export class AlarmEngine {
 	private sensors = new Map<string, SensorDef>();
 	private open = new Map<string, boolean>();
 	private tilted = new Map<string, boolean>();
+	/** sensors without a usable value (null, unknown text) - reported at arming like open contacts */
+	private unknown = new Set<string>();
+	/** contacts already reported (or bypassed) when arming started - not reported again at the end of the exit delay */
+	private armOpenIds = new Set<string>();
 	/** open contacts bypassed at arming (openCheck "bypass") until they are closed */
 	private bypassed = new Set<string>();
 	private countdownEnd = 0;
@@ -205,6 +234,7 @@ export class AlarmEngine {
 		this.sensors = new Map(list.map(s => [s.id, s]));
 		this.open = new Map(list.map(s => [s.id, isOpenValue(values[s.id], s.invert)]));
 		this.tilted = new Map(list.map(s => [s.id, isTiltedValue(values[s.id])]));
+		this.unknown = new Set(list.filter(s => isUnknownValue(values[s.id])).map(s => s.id));
 		for (const id of [...this.bypassed]) {
 			if (!this.sensors.has(id)) {
 				this.bypassed.delete(id);
@@ -227,8 +257,28 @@ export class AlarmEngine {
 	 */
 	openFor(mode: Mode): SensorDef[] {
 		return this.getSensors().filter(
-			s => this.isOpen(s, mode) && !s.motion && s.circuit !== '24h' && circuitActive(s.circuit, mode),
+			s =>
+				(this.isOpen(s, mode) || this.unknown.has(s.id)) &&
+				!s.motion &&
+				s.circuit !== '24h' &&
+				circuitActive(s.circuit, mode),
 		);
+	}
+
+	/**
+	 * sensors without a usable value (null or an unknown text)
+	 */
+	unknownSensors(): SensorDef[] {
+		return this.getSensors().filter(s => this.unknown.has(s.id));
+	}
+
+	/**
+	 * has a sensor no usable value?
+	 *
+	 * @param id state ID of the sensor
+	 */
+	isUnknown(id: string): boolean {
+		return this.unknown.has(id);
 	}
 
 	/**
@@ -259,9 +309,14 @@ export class AlarmEngine {
 		const was = this.isOpen(s, this.mode);
 		this.open.set(id, isOpenValue(val, s.invert));
 		this.tilted.set(id, isTiltedValue(val));
+		if (isUnknownValue(val)) {
+			this.unknown.add(id);
+		} else {
+			this.unknown.delete(id);
+		}
 		const now = this.isOpen(s, this.mode);
 		// a bypassed contact is watched again as soon as it is closed
-		if (!now && this.bypassed.delete(id)) {
+		if (!now && !this.unknown.has(id) && this.bypassed.delete(id)) {
 			this.publish();
 		}
 		// close the early-arming contact (e.g. front door) while the exit delay runs: armed at once
@@ -362,10 +417,18 @@ export class AlarmEngine {
 	): {
 		ok: boolean;
 		open: SensorDef[];
+		/** refused because an alarm is running */
+		alarm?: boolean;
 	} {
 		if (mode === 'off') {
 			this.disarm(source);
 			return { ok: true, open: [] };
+		}
+		// a running alarm is ended by acknowledging (with the PIN when set) or disarming - never by arming,
+		// otherwise a burglar at a wall panel could silence the sirens with the arm button
+		if (this.alarmActive || this.phase === 'alarm') {
+			this.publish();
+			return { ok: false, open: [], alarm: true };
 		}
 		const open = this.openFor(mode);
 		if (open.length && this.opts.openCheck === 'refuse') {
@@ -373,15 +436,11 @@ export class AlarmEngine {
 			this.publish();
 			return { ok: false, open };
 		}
-		const hadAlarm = this.alarmActive || this.phase === 'alarm';
 		this.clearTimers();
 		this.stopOutputs();
-		this.alarmActive = false;
 		this.afterAck = false;
-		if (hadAlarm) {
-			this.host.event('alarmEnd', { mode, source });
-		}
 		this.bypassed.clear();
+		this.armOpenIds = new Set(open.map(s => s.id));
 		if (open.length && this.opts.openCheck === 'bypass') {
 			open.forEach(s => this.bypassed.add(s.id));
 			this.host.event('openWarning', { mode, sensors: open, source, bypass: true });
@@ -395,7 +454,7 @@ export class AlarmEngine {
 			this.mode = mode;
 			this.phase = 'arming';
 			this.host.event('arming', { mode, source });
-			this.startCountdown(delay, () => this.finishArming());
+			this.startCountdown(delay, () => this.finishArming('delay', true));
 		} else {
 			this.mode = mode;
 			this.finishArming(source);
@@ -418,14 +477,47 @@ export class AlarmEngine {
 	 * The exit delay is over (or skipped): armed
 	 *
 	 * @param source who armed
+	 * @param recheck the exit delay ran: check the contacts again (opened during the delay and still open)
 	 */
-	private finishArming(source = 'delay'): void {
+	private finishArming(source = 'delay', recheck = false): void {
 		this.clearTimers();
 		this.mode = this.armingMode;
 		this.phase = 'armed';
 		this.motionHits = [];
 		const ev = this.mode === 'full' ? 'armedFull' : this.mode === 'perimeter' ? 'armedPerimeter' : 'armedNight';
 		this.host.event(ev, { mode: this.mode, source });
+		if (recheck && this.opts.openCheck !== 'ignore') {
+			// opened during the exit delay and still open: such a contact could never trigger (no further change),
+			// so it is reported and watched again as soon as it is closed
+			const opened = this.openFor(this.mode).filter(s => !this.armOpenIds.has(s.id) && !this.bypassed.has(s.id));
+			if (opened.length) {
+				opened.forEach(s => this.bypassed.add(s.id));
+				this.host.event('openWarning', { mode: this.mode, sensors: opened, source, bypass: true });
+			}
+		}
+		this.armOpenIds.clear();
+		this.publish();
+	}
+
+	/**
+	 * After a (re)start: danger detectors that are already active are reported (or alarm, when set so), and
+	 * contacts that are open while armed are reported and bypassed until closed - a change while the adapter was
+	 * not running would otherwise never be noticed.
+	 */
+	checkAfterStart(): void {
+		// contacts first: a danger alarm below changes the phase
+		if (this.phase === 'armed') {
+			const open = this.openFor(this.mode).filter(s => !this.bypassed.has(s.id));
+			if (open.length) {
+				open.forEach(s => this.bypassed.add(s.id));
+				this.host.event('openWarning', { mode: this.mode, sensors: open, source: 'restart', bypass: true });
+			}
+		}
+		for (const s of this.getSensors()) {
+			if (s.circuit === '24h' && this.open.get(s.id)) {
+				this.triggered(s);
+			}
+		}
 		this.publish();
 	}
 

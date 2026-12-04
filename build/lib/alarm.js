@@ -21,20 +21,36 @@ __export(alarm_exports, {
   AlarmEngine: () => AlarmEngine,
   circuitActive: () => circuitActive,
   isOpenValue: () => isOpenValue,
-  isTiltedValue: () => isTiltedValue
+  isTiltedValue: () => isTiltedValue,
+  isUnknownValue: () => isUnknownValue
 });
 module.exports = __toCommonJS(alarm_exports);
+const OPEN_WORDS = ["true", "open", "opened", "on", "1", "2", "tilted", "offen", "gekippt", "auf"];
+const CLOSED_WORDS = ["false", "closed", "close", "off", "0", "zu", "geschlossen"];
+function isUnknownValue(val) {
+  if (typeof val === "boolean") {
+    return false;
+  }
+  if (typeof val === "number") {
+    return !Number.isFinite(val);
+  }
+  if (typeof val === "string") {
+    const v = val.trim().toLowerCase();
+    return !OPEN_WORDS.includes(v) && !CLOSED_WORDS.includes(v);
+  }
+  return true;
+}
 function isOpenValue(val, invert = false) {
+  if (isUnknownValue(val)) {
+    return false;
+  }
   let open;
   if (typeof val === "boolean") {
     open = val;
   } else if (typeof val === "number") {
     open = val > 0;
-  } else if (typeof val === "string") {
-    const v = val.trim().toLowerCase();
-    open = ["true", "open", "opened", "on", "1", "2", "tilted", "offen", "gekippt", "auf"].includes(v);
   } else {
-    open = false;
+    open = OPEN_WORDS.includes(String(val).trim().toLowerCase());
   }
   return invert ? !open : open;
 }
@@ -78,6 +94,10 @@ class AlarmEngine {
   sensors = /* @__PURE__ */ new Map();
   open = /* @__PURE__ */ new Map();
   tilted = /* @__PURE__ */ new Map();
+  /** sensors without a usable value (null, unknown text) - reported at arming like open contacts */
+  unknown = /* @__PURE__ */ new Set();
+  /** contacts already reported (or bypassed) when arming started - not reported again at the end of the exit delay */
+  armOpenIds = /* @__PURE__ */ new Set();
   /** open contacts bypassed at arming (openCheck "bypass") until they are closed */
   bypassed = /* @__PURE__ */ new Set();
   countdownEnd = 0;
@@ -107,6 +127,7 @@ class AlarmEngine {
     this.sensors = new Map(list.map((s) => [s.id, s]));
     this.open = new Map(list.map((s) => [s.id, isOpenValue(values[s.id], s.invert)]));
     this.tilted = new Map(list.map((s) => [s.id, isTiltedValue(values[s.id])]));
+    this.unknown = new Set(list.filter((s) => isUnknownValue(values[s.id])).map((s) => s.id));
     for (const id of [...this.bypassed]) {
       if (!this.sensors.has(id)) {
         this.bypassed.delete(id);
@@ -127,8 +148,22 @@ class AlarmEngine {
    */
   openFor(mode) {
     return this.getSensors().filter(
-      (s) => this.isOpen(s, mode) && !s.motion && s.circuit !== "24h" && circuitActive(s.circuit, mode)
+      (s) => (this.isOpen(s, mode) || this.unknown.has(s.id)) && !s.motion && s.circuit !== "24h" && circuitActive(s.circuit, mode)
     );
+  }
+  /**
+   * sensors without a usable value (null or an unknown text)
+   */
+  unknownSensors() {
+    return this.getSensors().filter((s) => this.unknown.has(s.id));
+  }
+  /**
+   * has a sensor no usable value?
+   *
+   * @param id state ID of the sensor
+   */
+  isUnknown(id) {
+    return this.unknown.has(id);
   }
   /**
    * open as far as the alarm is concerned: a tilted window with "tilted is fine" counts as closed at home
@@ -157,8 +192,13 @@ class AlarmEngine {
     const was = this.isOpen(s, this.mode);
     this.open.set(id, isOpenValue(val, s.invert));
     this.tilted.set(id, isTiltedValue(val));
+    if (isUnknownValue(val)) {
+      this.unknown.add(id);
+    } else {
+      this.unknown.delete(id);
+    }
     const now = this.isOpen(s, this.mode);
-    if (!now && this.bypassed.delete(id)) {
+    if (!now && !this.unknown.has(id) && this.bypassed.delete(id)) {
       this.publish();
     }
     if (this.phase === "arming" && id === this.opts.armEarlyId && was && !now) {
@@ -243,21 +283,21 @@ class AlarmEngine {
       this.disarm(source);
       return { ok: true, open: [] };
     }
+    if (this.alarmActive || this.phase === "alarm") {
+      this.publish();
+      return { ok: false, open: [], alarm: true };
+    }
     const open = this.openFor(mode);
     if (open.length && this.opts.openCheck === "refuse") {
       this.host.event("armingFailed", { mode, sensors: open, source });
       this.publish();
       return { ok: false, open };
     }
-    const hadAlarm = this.alarmActive || this.phase === "alarm";
     this.clearTimers();
     this.stopOutputs();
-    this.alarmActive = false;
     this.afterAck = false;
-    if (hadAlarm) {
-      this.host.event("alarmEnd", { mode, source });
-    }
     this.bypassed.clear();
+    this.armOpenIds = new Set(open.map((s) => s.id));
     if (open.length && this.opts.openCheck === "bypass") {
       open.forEach((s) => this.bypassed.add(s.id));
       this.host.event("openWarning", { mode, sensors: open, source, bypass: true });
@@ -270,7 +310,7 @@ class AlarmEngine {
       this.mode = mode;
       this.phase = "arming";
       this.host.event("arming", { mode, source });
-      this.startCountdown(delay, () => this.finishArming());
+      this.startCountdown(delay, () => this.finishArming("delay", true));
     } else {
       this.mode = mode;
       this.finishArming(source);
@@ -291,14 +331,43 @@ class AlarmEngine {
    * The exit delay is over (or skipped): armed
    *
    * @param source who armed
+   * @param recheck the exit delay ran: check the contacts again (opened during the delay and still open)
    */
-  finishArming(source = "delay") {
+  finishArming(source = "delay", recheck = false) {
     this.clearTimers();
     this.mode = this.armingMode;
     this.phase = "armed";
     this.motionHits = [];
     const ev = this.mode === "full" ? "armedFull" : this.mode === "perimeter" ? "armedPerimeter" : "armedNight";
     this.host.event(ev, { mode: this.mode, source });
+    if (recheck && this.opts.openCheck !== "ignore") {
+      const opened = this.openFor(this.mode).filter((s) => !this.armOpenIds.has(s.id) && !this.bypassed.has(s.id));
+      if (opened.length) {
+        opened.forEach((s) => this.bypassed.add(s.id));
+        this.host.event("openWarning", { mode: this.mode, sensors: opened, source, bypass: true });
+      }
+    }
+    this.armOpenIds.clear();
+    this.publish();
+  }
+  /**
+   * After a (re)start: danger detectors that are already active are reported (or alarm, when set so), and
+   * contacts that are open while armed are reported and bypassed until closed - a change while the adapter was
+   * not running would otherwise never be noticed.
+   */
+  checkAfterStart() {
+    if (this.phase === "armed") {
+      const open = this.openFor(this.mode).filter((s) => !this.bypassed.has(s.id));
+      if (open.length) {
+        open.forEach((s) => this.bypassed.add(s.id));
+        this.host.event("openWarning", { mode: this.mode, sensors: open, source: "restart", bypass: true });
+      }
+    }
+    for (const s of this.getSensors()) {
+      if (s.circuit === "24h" && this.open.get(s.id)) {
+        this.triggered(s);
+      }
+    }
     this.publish();
   }
   /**
@@ -529,6 +598,7 @@ class AlarmEngine {
   AlarmEngine,
   circuitActive,
   isOpenValue,
-  isTiltedValue
+  isTiltedValue,
+  isUnknownValue
 });
 //# sourceMappingURL=alarm.js.map

@@ -2,6 +2,7 @@ import { expect } from 'chai';
 import {
 	AlarmEngine,
 	isOpenValue,
+	isUnknownValue,
 	type AlarmEvent,
 	type AlarmHost,
 	type AlarmStatus,
@@ -312,13 +313,19 @@ describe('AlarmEngine', () => {
 		expect(t.status().phase).to.equal('alarm');
 	});
 
-	it('arming again during an alarm ends the alarm first', () => {
+	it('arming during an alarm is refused - the alarm goes on (no way around an acknowledge PIN)', () => {
 		const t = setup({ exitDelayFull: 0 });
 		t.engine.arm('perimeter', 'state');
 		t.engine.sensorChanged('win', 2);
-		t.engine.arm('full', 'state');
-		expect(t.events.filter(e => e === 'alarmEnd').length).to.equal(1);
-		expect(t.outputs).to.deep.equal([true, false]);
+		const r = t.engine.arm('full', 'state');
+		expect(r.ok).to.equal(false);
+		expect(r.alarm).to.equal(true);
+		expect(t.status().phase).to.equal('alarm');
+		expect(t.events.filter(e => e === 'alarmEnd').length).to.equal(0);
+		expect(t.outputs).to.deep.equal([true]);
+		// acknowledging ends it, then arming works again
+		t.engine.ack('pin');
+		expect(t.engine.arm('full', 'state').ok).to.equal(true);
 	});
 
 	it('an alarm restored after a restart stays until acknowledged', () => {
@@ -368,7 +375,8 @@ describe('AlarmEngine', () => {
 			motion: false,
 			tiltOk: true,
 		};
-		t.engine.setSensors([...t.engine.getSensors(), bed], { bed: 0 });
+		const closed = Object.fromEntries(t.engine.getSensors().map(s => [s.id, false]));
+		t.engine.setSensors([...t.engine.getSensors(), bed], { ...closed, bed: 0 });
 		t.engine.arm('night', 'state');
 		t.engine.sensorChanged('bed', 1); // tilted: no alarm at night
 		expect(t.status().phase).to.equal('armed');
@@ -400,5 +408,58 @@ describe('AlarmEngine', () => {
 		expect(t.status().phase).to.equal('alarm');
 		t.engine.disarm('pin');
 		expect(t.status().bypassed).to.deep.equal([]);
+	});
+
+	it('a sensor without a value is neither open nor closed: no alarm, but reported when arming', () => {
+		expect(isUnknownValue(null)).to.equal(true);
+		expect(isUnknownValue('unavailable')).to.equal(true);
+		expect(isUnknownValue('closed')).to.equal(false);
+		expect(isOpenValue(null, true)).to.equal(false); // inverted: no value is not "open" either
+		const t = setup({ exitDelayFull: 0, openCheck: 'refuse' });
+		t.engine.sensorChanged('win', null);
+		expect(t.status().phase).to.equal('disarmed');
+		const r = t.engine.arm('perimeter', 'state');
+		expect(r.ok).to.equal(false);
+		expect(r.open.map(s => s.id)).to.deep.equal(['win']);
+		t.engine.sensorChanged('win', 0);
+		expect(t.engine.arm('perimeter', 'state').ok).to.equal(true);
+	});
+
+	it('a contact opened during the exit delay and left open is reported and bypassed at the end', () => {
+		const t = setup({ exitDelayFull: 60 });
+		t.engine.arm('full', 'state');
+		expect(t.status().phase).to.equal('arming');
+		t.engine.sensorChanged('win', 2); // opened while leaving
+		t.tick(61);
+		expect(t.status().phase).to.equal('armed');
+		const i = t.events.lastIndexOf('openWarning');
+		expect(i).to.be.greaterThan(-1);
+		expect(t.infos[i].bypass).to.equal(true);
+		expect(t.infos[i].sensors?.map(s => s.id)).to.deep.equal(['win']);
+		// closed again: watched again, opening it now alarms
+		t.engine.sensorChanged('win', 0);
+		t.engine.sensorChanged('win', 2);
+		expect(t.status().phase).to.equal('alarm');
+	});
+
+	it('a contact already open at the start of arming is not reported twice', () => {
+		const t = setup({ exitDelayFull: 60, openCheck: 'warn' });
+		t.engine.sensorChanged('win', 2);
+		t.engine.arm('full', 'state');
+		t.tick(61);
+		expect(t.events.filter(e => e === 'openWarning').length).to.equal(1);
+	});
+
+	it('after a restart: an active danger detector and a contact opened while armed are noticed', () => {
+		const t2 = setup();
+		const closed = Object.fromEntries(t2.engine.getSensors().map(s => [s.id, false]));
+		t2.engine.setSensors(t2.engine.getSensors(), { ...closed, smoke: true, win: 2 });
+		t2.engine.restore('perimeter');
+		t2.engine.checkAfterStart();
+		expect(t2.events).to.include('alarm'); // smoke detector set to "full alarm"
+		const i = t2.events.indexOf('openWarning');
+		expect(i).to.be.greaterThan(-1);
+		expect(t2.infos[i].sensors?.map(s => s.id)).to.deep.equal(['win']);
+		expect(t2.infos[i].source).to.equal('restart');
 	});
 });
