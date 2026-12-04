@@ -411,6 +411,37 @@
       "native": {}
     },
     {
+      "_id": "status.armingFrom",
+      "type": "state",
+      "common": {
+        "name": {
+          "en": "Mode armed before the exit delay",
+          "de": "Vor der Ausgangsverzögerung scharfer Modus",
+          "ru": "Режим охраны до задержки выхода",
+          "pt": "Modo armado antes do atraso de saída",
+          "nl": "Ingeschakelde modus vóór de uitgangsvertraging",
+          "fr": "Mode armé avant le délai de sortie",
+          "it": "Modalità inserita prima del ritardo di uscita",
+          "es": "Modo armado antes del retardo de salida",
+          "pl": "Tryb uzbrojony przed opóźnieniem wyjścia",
+          "uk": "Режим охорони до затримки виходу",
+          "zh-cn": "离开延时前的布防模式"
+        },
+        "type": "string",
+        "role": "text",
+        "read": true,
+        "write": false,
+        "def": "off",
+        "states": {
+          "off": "off",
+          "full": "full",
+          "perimeter": "perimeter",
+          "night": "night"
+        }
+      },
+      "native": {}
+    },
+    {
       "_id": "status.text",
       "type": "state",
       "common": {

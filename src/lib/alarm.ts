@@ -98,6 +98,8 @@ export interface AlarmStatus {
 	lastTriggerTime: number;
 	/** open contacts left out at arming, watched again as soon as they are closed */
 	bypassed: SensorDef[];
+	/** during an exit delay: the mode armed before ('off' when the system was not armed) */
+	armingFrom: Mode;
 }
 
 const OPEN_WORDS = ['true', 'open', 'opened', 'on', '1', '2', 'tilted', 'offen', 'gekippt', 'auf'];
@@ -207,6 +209,10 @@ export class AlarmEngine {
 		ts: number;
 	}[] = [];
 	private armingMode: Mode = 'off';
+	/** last value of the early-arming contact when it is not a monitored sensor (undefined: not seen yet) */
+	private earlyOpen: boolean | undefined;
+	/** ID of the sensor the last sabotage event was raised for (the host does not report it twice) */
+	lastSabotage = '';
 	/** mode before the running exit delay: 'off', or the armed mode that is being changed to a stronger one */
 	private armingFrom: Mode = 'off';
 	/** phase before the running alarm (an alarm during the exit delay returns to the exit delay when acknowledged) */
@@ -317,8 +323,15 @@ export class AlarmEngine {
 		if (!s) {
 			// the early-arming contact (e.g. front door) need not be a monitored sensor: closing it during the
 			// exit delay arms at once
-			if (id === this.opts.armEarlyId && this.phase === 'arming' && !isOpenValue(val) && !isUnknownValue(val)) {
-				this.finishArming('delay', true);
+			if (id === this.opts.armEarlyId && !isUnknownValue(val)) {
+				const open = isOpenValue(val);
+				// only a change from open to closed - a device sending "closed" again (polling) is no closing door
+				if (this.phase === 'arming' && this.earlyOpen === true && !open) {
+					this.earlyOpen = open;
+					this.finishArming('delay', true);
+					return;
+				}
+				this.earlyOpen = open;
 			}
 			return;
 		}
@@ -350,6 +363,7 @@ export class AlarmEngine {
 			s.circuit !== 'report' &&
 			(s.circuit === '24h' || circuitActive(s.circuit, this.mode))
 		) {
+			this.lastSabotage = id;
 			this.host.event('sabotage', { mode: this.mode, sensors: [s] });
 		}
 		if (!was && now) {
@@ -399,12 +413,15 @@ export class AlarmEngine {
 			}
 			return;
 		}
-		// during the exit delay of a change to a stronger mode, the mode armed before stays watched
-		const upgrading = this.phase === 'arming' && this.armingFrom !== 'off';
-		if (this.phase !== 'armed' && this.phase !== 'entry' && !upgrading) {
+		// during the exit delay of a change between armed modes, the weaker of both modes stays watched
+		const changing = this.phase === 'arming' && this.armingFrom !== 'off';
+		if (this.phase !== 'armed' && this.phase !== 'entry' && !changing) {
 			return; // disarmed or exit delay running
 		}
-		const watchMode = upgrading ? this.armingFrom : this.mode;
+		if (changing && s.delayed) {
+			return; // the delayed way out (front door) is free during the exit delay - the owner is leaving
+		}
+		const watchMode = changing ? (this.armingMode === 'full' ? this.armingFrom : this.armingMode) : this.mode;
 		if (!circuitActive(s.circuit, watchMode)) {
 			return;
 		}
@@ -426,7 +443,7 @@ export class AlarmEngine {
 			this.motionHits = [];
 		}
 		if (s.delayed && this.opts.entryDelay > 0 && !this.afterAck) {
-			if (this.phase === 'armed' || upgrading) {
+			if (this.phase === 'armed') {
 				this.startEntry(s);
 			}
 			return; // already in the entry delay: the countdown keeps running
@@ -465,8 +482,10 @@ export class AlarmEngine {
 			if (mode === current) {
 				return { ok: true, open: [] }; // already armed / arming in this mode: nothing changes (double tap)
 			}
-			// changing an armed mode: to full protection (stronger) is fine, anything weaker needs the PIN
-			if (mode !== 'full' && !opts.pinOk) {
+			// changing an armed mode: to full protection (stronger) is fine, anything weaker needs the PIN -
+			// not during an exit delay from "off" (nothing is armed yet, cancelling needs no PIN either)
+			const fromOff = this.phase === 'arming' && this.armingFrom === 'off';
+			if (mode !== 'full' && !opts.pinOk && !fromOff) {
 				this.publish();
 				return { ok: false, open: [], reason: 'pin' };
 			}
@@ -604,14 +623,15 @@ export class AlarmEngine {
 	 * restore after a restart during the exit delay: the exit delay starts again (nobody is armed in while inside)
 	 *
 	 * @param mode mode that was being armed
+	 * @param from mode armed before this exit delay ('off' when the system was not armed)
 	 */
-	restoreArming(mode: Mode): void {
+	restoreArming(mode: Mode, from: Mode = 'off'): void {
 		if (mode === 'off') {
 			return;
 		}
 		this.mode = mode;
 		this.armingMode = mode;
-		this.armingFrom = 'off';
+		this.armingFrom = from === mode ? 'off' : from;
 		this.phase = 'arming';
 		this.startCountdown(this.exitDelay(mode), () => this.finishArming('delay', true));
 	}
@@ -872,6 +892,7 @@ export class AlarmEngine {
 			lastTrigger: this.lastTrigger,
 			lastTriggerTime: this.lastTriggerTime,
 			bypassed,
+			armingFrom: this.phase === 'arming' ? this.armingFrom : 'off',
 		};
 	}
 

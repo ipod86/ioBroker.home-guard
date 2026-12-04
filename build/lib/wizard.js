@@ -101,7 +101,8 @@ function bestEnum(kind, enums) {
     }
     const count = rule.role ? e.roles.filter((r) => rule.role.test(r)).length : e.roles.length;
     const clearName = !!rule.nameEnough && (rule.nameEnough.test(e.name) || rule.nameEnough.test(e.id));
-    if (count === 0 && !(rule.role && clearName) && rule.role) {
+    const generic = nameFit && e.roles.every((r) => /^(state|indicator|sensor)$/.test(r));
+    if (count === 0 && !clearName && !generic && rule.role) {
       continue;
     }
     if (count === 0 && !rule.role && !nameFit) {

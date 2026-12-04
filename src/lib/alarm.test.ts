@@ -554,10 +554,14 @@ describe('AlarmEngine', () => {
 		expect(t.status().phase).to.equal('armed');
 	});
 
-	it('the early-arming contact need not be a monitored sensor', () => {
+	it('the early-arming contact need not be a monitored sensor - only a real closing arms early', () => {
 		const t = setup({ exitDelayFull: 60, armEarlyId: 'frontLock' });
+		t.engine.sensorChanged('frontLock', false); // value at the start
 		t.engine.arm('full', 'state');
-		t.engine.sensorChanged('frontLock', false);
+		t.engine.sensorChanged('frontLock', false); // the same value again (polling): owner still inside
+		expect(t.status().phase).to.equal('arming');
+		t.engine.sensorChanged('frontLock', true); // door opened ...
+		t.engine.sensorChanged('frontLock', false); // ... and closed
 		expect(t.status().phase).to.equal('armed');
 	});
 
@@ -567,5 +571,46 @@ describe('AlarmEngine', () => {
 		expect(t.status().phase).to.equal('entry');
 		t.tick(31);
 		expect(t.status().phase).to.equal('alarm');
+	});
+
+	it('leaving after a change to full protection: the delayed front door is free during the exit delay', () => {
+		const t = setup({ exitDelayFull: 60, entryDelay: 30 });
+		t.engine.arm('perimeter', 'state');
+		t.engine.arm('full', 'state');
+		t.engine.sensorChanged('door', true); // the owner leaves
+		expect(t.status().phase).to.equal('arming');
+		t.engine.sensorChanged('door', false); // door closed: armed at once (early arming)
+		expect(t.status().phase).to.equal('armed');
+		expect(t.status().mode).to.equal('full');
+		expect(t.events).to.not.include('entry');
+		expect(t.events).to.not.include('alarm');
+	});
+
+	it('a change to a weaker mode (with PIN) watches only the weaker mode during its exit delay', () => {
+		const t = setup({ exitDelayFull: 0, exitDelayPerimeter: 60, motionCount: 1 });
+		t.engine.arm('full', 'state');
+		t.engine.arm('perimeter', 'pin', { pinOk: true });
+		expect(t.status().phase).to.equal('arming');
+		t.engine.sensorChanged('pir1', true); // somebody inside, as perimeter protection allows
+		expect(t.status().phase).to.equal('arming');
+		t.engine.sensorChanged('win', 2); // a window is still watched
+		expect(t.status().phase).to.equal('alarm');
+	});
+
+	it('during an exit delay from off another mode can be chosen without the PIN', () => {
+		const t = setup({ exitDelayFull: 60 });
+		t.engine.arm('full', 'state');
+		expect(t.engine.arm('night', 'state').ok).to.equal(true);
+		expect(t.status().mode).to.equal('night');
+	});
+
+	it('a restart during a change of mode keeps the mode armed before', () => {
+		const t = setup({ exitDelayFull: 60 });
+		t.engine.restoreArming('full', 'night');
+		expect(t.status().phase).to.equal('arming');
+		expect(t.status().armingFrom).to.equal('night');
+		t.engine.cancelArming('state');
+		expect(t.status().phase).to.equal('armed');
+		expect(t.status().mode).to.equal('night');
 	});
 });

@@ -200,11 +200,11 @@ Home Guard is a home automation helper, not a certified alarm system. It depends
 * (ipod86) fix: a deleted sensor state is reported at once as sabotage; a warning in the log when an alarm message goes to a messenger that is not running
 * (ipod86) fix: stopping the adapter during an alarm or test switches sirens, Echos and lamps off; latitude/longitude 0 are valid, a missing location is logged; control.full/perimeter/night/off only react to true
 
-* (ipod86) fix: no way around the PIN any more: arming during the entry delay is refused (it stopped the countdown), a weaker mode while armed needs the PIN (full protection still without), cancelling a change of mode goes back to the mode armed before instead of disarming
-* (ipod86) fix: the end of night protection no longer ends a running alarm or entry delay; a restart during the entry or exit delay starts it again (before: armed at once, or the entry was lost)
+* (ipod86) fix: no way around the PIN any more: arming during the entry delay is refused (it stopped the countdown), a weaker mode while armed needs the PIN (full protection still without – leaving through the delayed front door during its exit delay is fine), cancelling a change of mode goes back to the mode armed before instead of disarming, also after a restart (new state status.armingFrom)
+* (ipod86) fix: the end of night protection no longer ends a running alarm or entry delay – it follows once night mode is armed again; the minute check runs on the full minute; a restart during the entry or exit delay starts it again (before: armed at once, or the entry was lost)
 * (ipod86) fix: the door lock only disarms on a change to "unlocked" (a lock adapter writing the same value again disarmed a system armed later); the setup search suggests the right "unlocked" value (true for lock switches, 3,5,6 only for a number lock state) and skips the Nuki Opener
 * (ipod86) fix: a second trigger during an alarm no longer ends the outputs early; acknowledging an alarm from the exit delay starts the exit delay again; a watched sensor losing its value while armed is reported as sabotage; the early-arming contact need not be a monitored sensor
-* (ipod86) fix: the duress PIN works during the PIN lock and is no longer named in the normal log; an empty PIN is asked for instead of counted as wrong; the source of a message is no free text any more
+* (ipod86) fix: the duress PIN works during the PIN lock (for as many tries as allowed before the lock, so it cannot be found by trying) and is no longer named in the normal log; an empty PIN is asked for instead of counted as wrong; the source of a message is no free text any more; the door lock does not disarm during the exit delay (whoever leaves unlocks the door); the early-arming contact arms only on a real closing
 * (ipod86) fix: simulation: lamps switched on before a restart are switched off again by the plan (new state simulation.ours); a re-plan (lux, switches, noon) no longer skips an "on" or "off" that fell between; pending "off" steps are kept; the evening light can be switched "off only" without taking the lamps from the simulation
 * (ipod86) fix: learning: the adapter's own switching (evening/morning light) is not learned as yours; switching from the dashboard is learned (as the sender of the command); learned data is checked and limited
 * (ipod86) fix: days the clocks change, polar day and polar night are planned correctly; learned switching of the last seconds is saved on stop; changed lamps take part in the simulation at once
@@ -212,6 +212,7 @@ Home Guard is a home automation helper, not a certified alarm system. It depends
 * (ipod86) fix: iot (Visu app): messages only to the devices of the row; dependabot configuration valid
 * (ipod86) fix: widget: during the entry delay only "Off" (with PIN); the keypad no longer loses taps while the countdown runs and opens by itself when the adapter asks for the PIN; refusals in the panel's language; "not reachable" when the adapter is stopped; no double commands; a half typed PIN is forgotten after 30 s; keyboard input and screen reader labels
 * (ipod86) change: "Acknowledge only with the PIN" is on by default for new installations; default night protection 23:00–06:00
+* (ipod86) note: the settings can only be saved with a PIN of 4–12 digits (the panel's keypad only has digits) – a PIN with letters has to be changed once
 
 ### 0.6.0 (2026-12-02)
 * (ipod86) widget: the panel can grow with its content ("Fit height to content" in AURA)

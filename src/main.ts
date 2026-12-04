@@ -224,6 +224,11 @@ class HomeGuard extends utils.Adapter {
 		blink?: ioBroker.Interval;
 	} | null = null;
 	private minuteTimer: ioBroker.Interval | undefined;
+	private minuteAlign: ioBroker.Timeout | undefined;
+	/** the end of the night came during an entry delay or alarm: night mode ends once it is armed again */
+	private nightEndPending = false;
+	/** PIN entries during a running lock (limits trying the duress PIN, see checkPin) */
+	private lockTries = 0;
 	private rescanTimer: ioBroker.Timeout | undefined;
 	private wrongPin = 0;
 	/** disarmed: somebody is at home - until the system is armed again or somebody really leaves (presence) */
@@ -304,6 +309,7 @@ class HomeGuard extends utils.Adapter {
 		const lastMode = (await this.getStateAsync('status.mode'))?.val as Mode;
 		const lastAlarm = (await this.getStateAsync('status.alarm'))?.val === true;
 		const lastPhase = String((await this.getStateAsync('status.phase'))?.val || '');
+		const lastFrom = String((await this.getStateAsync('status.armingFrom'))?.val || 'off') as Mode;
 		const trigger = String((await this.getStateAsync('status.lastTrigger'))?.val || '');
 		// 0 is a valid coordinate; only a missing value falls back to the middle of Germany
 		const coord = (v: unknown, d: number): number =>
@@ -412,6 +418,11 @@ class HomeGuard extends utils.Adapter {
 		}
 		if (c.armEarlyId && !this.sensorIds.has(c.armEarlyId)) {
 			await this.subscribeForeignStatesAsync(c.armEarlyId);
+			// its current value is the reference: only a change from open to closed arms early
+			const early = await this.getForeignStateAsync(c.armEarlyId).catch(() => null);
+			if (early) {
+				this.alarm.sensorChanged(c.armEarlyId, early.val);
+			}
 		}
 		if (c.simLuxId) {
 			await this.subscribeForeignStatesAsync(c.simLuxId);
@@ -450,7 +461,7 @@ class HomeGuard extends utils.Adapter {
 			this.log.warn(`Restarted during the entry delay (${trigger}) – the entry delay starts again`);
 		} else if (c.alarmEnabled && lastMode !== 'off' && MODES.includes(lastMode) && lastPhase === 'arming') {
 			// restarted during the exit delay: it starts again, nobody inside is armed in at once
-			this.alarm.restoreArming(lastMode);
+			this.alarm.restoreArming(lastMode, MODES.includes(lastFrom) ? lastFrom : 'off');
 			this.log.info(`Restarted during the exit delay – ${lastMode} is armed after the exit delay`);
 		} else if (c.alarmEnabled && MODES.includes(lastMode) && lastMode !== 'off') {
 			this.alarm.restore(lastMode);
@@ -472,7 +483,16 @@ class HomeGuard extends utils.Adapter {
 		await this.setStateAsync('status.bypassed', '[]', true);
 
 		// every minute: night mode, sabotage (hourly), daily new simulation plan, learned days cleanup
-		this.minuteTimer = this.setInterval(() => this.bg(this.everyMinute(), 'everyMinute'), 60000);
+		// on the full minute (a second after it), so times like the end of the night are met at once, not up to
+		// a minute late
+		this.minuteAlign = this.setTimeout(
+			() => {
+				this.minuteAlign = undefined;
+				this.bg(this.everyMinute(), 'everyMinute');
+				this.minuteTimer = this.setInterval(() => this.bg(this.everyMinute(), 'everyMinute'), 60000);
+			},
+			60000 - (Date.now() % 60000) + 1000,
+		);
 		this.started = true;
 		// lamps the simulation had switched on before the restart are its own again (their "off" still comes)
 		const ours = this.parseJson<unknown>((await this.getStateAsync('simulation.ours'))?.val, []);
@@ -764,6 +784,9 @@ class HomeGuard extends utils.Adapter {
 			}
 			if (this.minuteTimer) {
 				this.clearInterval(this.minuteTimer);
+			}
+			if (this.minuteAlign) {
+				this.clearTimeout(this.minuteAlign);
 			}
 			if (this.learnSaveTimer) {
 				this.clearTimeout(this.learnSaveTimer);
@@ -1278,10 +1301,14 @@ class HomeGuard extends utils.Adapter {
 			// and the sensor counts as "no value" - it is reported when arming
 			const s = this.sensorIds.has(id) ? this.alarm?.getSensors().find(x => x.id === id) : undefined;
 			if (s && this.config.alarmEnabled) {
+				this.alarm.lastSabotage = '';
 				this.alarm.sensorChanged(id, null);
 				this.sabotageKnown.add(id);
 				this.log.warn(`Sensor state ${id} was deleted`);
-				await this.onAlarmEvent('sabotage', { sensors: [s] });
+				// reported once: the engine already did it when the system is armed
+				if (this.alarm.lastSabotage !== id) {
+					await this.onAlarmEvent('sabotage', { sensors: [s] });
+				}
 			}
 			return;
 		}
@@ -1329,7 +1356,13 @@ class HomeGuard extends utils.Adapter {
 			// only a change to "unlocked" disarms - a lock adapter that writes the same value again (polling)
 			// must not disarm a system armed later
 			const wasUnlocked = this.lockVal !== undefined && values.includes(String(this.lockVal));
-			if (values.includes(String(state.val)) && !wasUnlocked && this.alarm.mode !== 'off') {
+			// not during the exit delay: whoever leaves unlocks the door (e.g. Nuki lock 'n' go)
+			if (
+				values.includes(String(state.val)) &&
+				!wasUnlocked &&
+				this.alarm.mode !== 'off' &&
+				this.alarm.status().phase !== 'arming'
+			) {
 				this.alarm.disarm('lock');
 			}
 			// walk test: the door lock is shown below the sensors with its current state
@@ -1585,12 +1618,16 @@ class HomeGuard extends utils.Adapter {
 			return false;
 		}
 		const duress = !!c.pin && !!c.pinDuress && String(c.pinDuress) !== String(c.pin) && pin === String(c.pinDuress);
-		// the duress PIN works during the lock too - under threat it must never fail
-		if (c.pin && !duress && Date.now() < this.pinLockedUntil) {
-			// too many wrong entries: no PIN is checked until the lock time is over (against trying out)
-			this.pinError = 'pin locked';
-			this.log.warn('PIN entry is locked after too many wrong entries');
-			return false;
+		if (c.pin && Date.now() < this.pinLockedUntil) {
+			// too many wrong entries: no PIN is checked until the lock time is over (against trying out). The duress
+			// PIN still works under threat - but only for as many tries as allowed before the lock, so it cannot be
+			// found by trying during the lock
+			this.lockTries++;
+			if (!duress || this.lockTries > Math.max(1, num(c.maxWrongPin, 3))) {
+				this.pinError = 'pin locked';
+				this.log.warn('PIN entry is locked after too many wrong entries');
+				return false;
+			}
 		}
 		this.pinError = 'wrong pin';
 		// looks like a normal PIN entry (no hint in the logbook or the panel), but sends a silent alarm - with what
@@ -1636,6 +1673,7 @@ class HomeGuard extends utils.Adapter {
 			const lockMin = clamp(num(c.pinLockMin, 5), 0, 120);
 			if (lockMin > 0) {
 				this.pinLockedUntil = Date.now() + lockMin * 60000;
+				this.lockTries = 0;
 				// kept over a restart: restarting the adapter must not end the lock early
 				this.bg(this.setStateAsync('status.pinLockedUntil', this.pinLockedUntil, true), 'setStateAsync');
 			}
@@ -2548,6 +2586,9 @@ class HomeGuard extends utils.Adapter {
 			}
 			// sirens first: lamps, Echos or a hanging adapter must never delay or stop them
 			await this.sirens(true, current);
+			if (!current()) {
+				return;
+			}
 			this.lampsTouched.clear();
 			for (const l of this.lampOuts) {
 				if (!current()) {
@@ -2895,6 +2936,12 @@ class HomeGuard extends utils.Adapter {
 		await this.setStateChangedAsync('status.mode', s.mode, true);
 		await this.setStateChangedAsync('control.mode', s.mode, true);
 		await this.setStateChangedAsync('status.phase', s.phase, true);
+		// kept for a restart during an exit delay: the mode armed before is not lost
+		await this.setStateChangedAsync('status.armingFrom', s.armingFrom, true);
+		// the sensor of an entry delay too: after a restart in the entry delay the right one is named
+		if (s.phase === 'entry' && s.lastTrigger) {
+			await this.setStateChangedAsync('status.lastTrigger', s.lastTrigger, true);
+		}
 		await this.setStateChangedAsync(
 			'status.armed',
 			s.phase === 'armed' || s.phase === 'entry' || s.phase === 'alarm',
@@ -3716,13 +3763,16 @@ class HomeGuard extends utils.Adapter {
 					this.log.info(`Night mode not armed: ${armError(r)}`);
 				}
 			}
-			// never during an entry delay or an alarm - the end of the night must not silence a break-in
+			// never during an entry delay or an alarm - the end of the night must not silence a break-in; it is
+			// kept and done as soon as night mode is armed again (e.g. after acknowledging)
 			const phase = this.alarm.status().phase;
-			if (
-				this.timePassed(c.nightEnd, sinceTs, nowTs) &&
-				this.alarm.mode === 'night' &&
-				(phase === 'armed' || phase === 'arming')
-			) {
+			if (this.timePassed(c.nightEnd, sinceTs, nowTs) && this.alarm.mode === 'night') {
+				this.nightEndPending = true;
+			}
+			if (this.alarm.mode !== 'night') {
+				this.nightEndPending = false;
+			} else if (this.nightEndPending && (phase === 'armed' || phase === 'arming')) {
+				this.nightEndPending = false;
 				this.alarm.disarm('night');
 			}
 		}

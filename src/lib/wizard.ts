@@ -121,7 +121,10 @@ export function bestEnum(kind: ScanKind, enums: EnumInfo[]): { id: string; name:
 		// where the kind has roles, at least one state must have a fitting role - a name alone ("Wasser" with the
 		// water meters, "Innenbeleuchtung") would turn meters or lamps into alarm sensors
 		const clearName = !!rule.nameEnough && (rule.nameEnough.test(e.name) || rule.nameEnough.test(e.id));
-		if (count === 0 && !(rule.role && clearName) && rule.role) {
+		// some devices give their contacts only a generic role ("state", "indicator", "sensor"): then a fitting
+		// name is enough - measured values ("value…") never count
+		const generic = nameFit && e.roles.every(r => /^(state|indicator|sensor)$/.test(r));
+		if (count === 0 && !clearName && !generic && rule.role) {
 			continue;
 		}
 		if (count === 0 && !rule.role && !nameFit) {

@@ -12,7 +12,7 @@ import {
 	type SimLamp,
 	type SimOptions,
 } from './simulation';
-import { sunTimes } from './sun';
+import { polarState, sunTimes } from './sun';
 
 const MIN = 60000;
 const lamps: SimLamp[] = [
@@ -585,5 +585,134 @@ describe('days the clocks change (by the local clock)', () => {
 			expect(morning.getHours()).to.equal(7);
 			expect(morning.getMinutes()).to.equal(0);
 		}
+	});
+});
+
+describe('SimRunner after a restart and on a new plan', () => {
+	/**
+	 * runner with a fixed plan and a manual clock
+	 *
+	 * @param plan the plan
+	 * @param state lamp values
+	 * @param start time
+	 */
+	function make(
+		plan: PlanStep[],
+		state: Record<string, boolean>,
+		start: number,
+	): {
+		runner: SimRunner;
+		log: string[];
+		saved: string[][];
+		clock: { now: number };
+		runTo: (t: number) => void;
+		setPlan: (p: PlanStep[]) => PlanStep[];
+	} {
+		const clock = { now: start };
+		const log: string[] = [];
+		const saved: string[][] = [];
+		const timers: { at: number; fn: () => void }[] = [];
+		let current = plan;
+		const runner = new SimRunner(
+			{
+				now: () => clock.now,
+				setTimer: (fn, ms) => {
+					timers.push({ at: clock.now + ms, fn });
+					return timers.length;
+				},
+				clearTimer: () => undefined,
+				isOn: id => state[id],
+				switchLamp: (id, on) => {
+					state[id] = on;
+					log.push(`${id}:${on}`);
+				},
+				publish: () => undefined,
+				offOnStop: () => true,
+				oursChanged: ids => saved.push(ids),
+			},
+			() => current,
+		);
+		const runTo = (t: number): void => {
+			for (;;) {
+				timers.sort((a, b) => a.at - b.at);
+				const x = timers[0];
+				if (!x || x.at > t) {
+					break;
+				}
+				timers.shift();
+				clock.now = x.at;
+				x.fn();
+			}
+			clock.now = t;
+		};
+		return { runner, log, saved, clock, runTo, setPlan: (p: PlanStep[]) => (current = p) };
+	}
+
+	it('a lamp switched on before a restart is switched off by the plan again', () => {
+		const n = eveningNoon(new Date(2026, 10, 18, 15).getTime());
+		const plan: PlanStep[] = [
+			{ at: atMinutes(n, 5 * 60), id: 'wz', on: true, why: 'dusk' },
+			{ at: atMinutes(n, 11 * 60), id: 'wz', on: false, why: 'dusk' },
+		];
+		const r = make(plan, { wz: true }, atMinutes(n, 8 * 60)); // 20:00, lamp is on after the restart
+		r.runner.adopt(['wz']);
+		r.runner.start();
+		r.runTo(atMinutes(n, 11 * 60 + 1));
+		expect(r.log).to.deep.equal(['wz:false']);
+		expect(r.saved[r.saved.length - 1]).to.deep.equal([]);
+	});
+
+	it('adopted lamps end as at a normal stop when the simulation does not start again', () => {
+		const r = make([], { tv: true }, Date.now());
+		r.runner.adopt(['tv']);
+		r.runner.releaseAdopted();
+		expect(r.log).to.deep.equal(['tv:false']);
+	});
+
+	it('a new plan without catching up still does the steps between the last run and now', () => {
+		const n = eveningNoon(new Date(2026, 10, 18, 15).getTime());
+		const r = make(
+			[{ at: atMinutes(n, 5 * 60 + 15), id: 'wz', on: true, why: 'dusk' }],
+			{ wz: false },
+			atMinutes(n, 4 * 60),
+		);
+		const evening = new SimRunner(
+			{
+				now: () => r.clock.now,
+				setTimer: () => 1,
+				clearTimer: () => undefined,
+				isOn: () => false,
+				switchLamp: (id, on) => r.log.push(`${id}:${on}`),
+				publish: () => undefined,
+			},
+			() => [{ at: atMinutes(n, 5 * 60 + 5), id: 'wz', on: true, why: 'dusk' }], // new random time: 17:05
+			{ force: true, catchUp: false },
+		);
+		evening.start(); // 16:00 - nothing due yet
+		r.clock.now = atMinutes(n, 5 * 60 + 10); // 17:10: lux re-plans, 17:05 lies before now
+		evening.replan();
+		expect(r.log).to.deep.equal(['wz:true']);
+	});
+
+	it('broken learned data is dropped day by day, not the whole simulation', () => {
+		const l = new Learner({
+			days: {
+				'2026-11-01': { weekend: false, sessions: [{ id: 'wz', start: 300, dur: 60 }, { id: 5 }, null] },
+				'2026-11-02': null,
+				nonsense: { sessions: [] },
+			},
+		});
+		expect(Object.keys(l.data.days)).to.deep.equal(['2026-11-01']);
+		expect(l.data.days['2026-11-01'].sessions).to.deep.equal([{ id: 'wz', start: 300, dur: 60 }]);
+		expect(new Learner('garbage').data).to.deep.equal({ days: {} });
+	});
+});
+
+describe('polar day and night', () => {
+	it('tells polar day and polar night apart, a normal day is null', () => {
+		expect(polarState(new Date(2026, 5, 21), 78)).to.equal('day'); // Svalbard, midsummer
+		expect(polarState(new Date(2026, 11, 21), 78)).to.equal('night');
+		expect(polarState(new Date(2026, 11, 21), 51)).to.equal(null);
+		expect(sunTimes(new Date(2026, 11, 21), 78, 15)).to.equal(null);
 	});
 });

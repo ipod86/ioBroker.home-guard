@@ -1185,6 +1185,9 @@ class HomeGuardPanel extends IobWebComponent {
 			return;
 		}
 		const padBefore = !!this.shadowRoot.querySelector('.pad');
+		// typing on a keyboard: the focus was in the keypad - it goes back there after redrawing
+		const active = this.shadowRoot.activeElement;
+		const focusInPad = !!(active && active.closest && active.closest('.pad'));
 		this._lastHtml = html;
 		// keep the scroll position when redrawing; the PIN keypad is always shown from the top
 		const before = this.shadowRoot.querySelector('.wrap');
@@ -1196,7 +1199,7 @@ class HomeGuardPanel extends IobWebComponent {
 		}
 		// a newly opened keypad takes the keyboard focus (digits, Enter, Escape)
 		const pad = this.shadowRoot.querySelector('.pad');
-		if (pad && !padBefore) {
+		if (pad && (!padBefore || focusInPad)) {
 			pad.focus();
 		}
 	}
