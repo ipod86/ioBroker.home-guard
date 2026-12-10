@@ -1867,7 +1867,8 @@ class HomeGuard extends utils.Adapter {
    */
   async cameraTest(name) {
     const cams = this.allCameras();
-    const cam = name ? cams.find((r) => String(r.name).trim() === name.trim()) : cams[0];
+    const want = ["", "undefined", "null"].includes(name.trim()) ? "" : name.trim();
+    const cam = want ? cams.find((r) => String(r.name).trim() === want) : cams[0];
     if (!cam) {
       return { error: this.tr("Save the camera first") };
     }
