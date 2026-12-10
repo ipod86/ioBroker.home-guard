@@ -219,6 +219,8 @@ declare global {
 			/** Telegram: the alarm panel as a menu in the chat, opened with a key word */
 			tgMenu: boolean;
 			tgMenuWord: string;
+			/** setup assistant: the user has cameras (shows the camera table) */
+			wizHasCameras: boolean;
 			notifyArmed: boolean;
 			notifyDisarmed: boolean;
 			notifyArmingFailed: boolean;

@@ -612,5 +612,11 @@
 	"A picture of this camera on every alarm, whichever sensor triggered": "每次报警都发送此摄像头的图片，无论哪个传感器触发",
 	"Cameras: enter a snapshot URL (a single JPEG picture, e.g. http://192.168.1.20/cgi-bin/snapshot.cgi). Choose the camera per sensor in the sensor table (tab Triggers), or tick \"every alarm\". The password is stored encrypted.": "摄像头：输入快照 URL（单张 JPEG 图片，例如 http://192.168.1.20/cgi-bin/snapshot.cgi）。在传感器表格（触发器选项卡）中为每个传感器选择摄像头，或勾选“每次报警”。密码加密存储。",
 	"Pictures per camera": "每个摄像头的图片数",
-	"Camera pictures with the alarm message": "报警消息附带摄像头图片"
+	"Camera pictures with the alarm message": "报警消息附带摄像头图片",
+	"Telegram": "Telegram",
+	"You use Telegram – Home Guard can do more there:": "你在使用 Telegram – Home Guard 在那里还能做更多：",
+	"Operate the alarm system in the Telegram chat too (key word opens the panel)": "也在 Telegram 聊天中操作报警系统（关键词打开面板）",
+	"I have cameras – send a picture with the alarm": "我有摄像头 – 报警时发送图片",
+	"A camera only for some sensors? Go back to the page with the sensor table and choose it in the column \"Camera\" – it appears as soon as a camera is entered here. Or tick \"every alarm\".": "摄像头只用于部分传感器？返回传感器表格页面，在“摄像头”列中选择 – 只要在此处输入了摄像头，该列就会出现。或者勾选“每次报警”。",
+	"Note: a camera is entered, but no sensor uses it and \"every alarm\" is not ticked – it never sends a picture. → page \"Alarm system: messages\" or the sensor table": "提示：已输入摄像头，但没有传感器使用它，也未勾选“每次报警” – 它永远不会发送图片。→ 页面“报警系统：消息”或传感器表格"
 }

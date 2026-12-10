@@ -612,5 +612,11 @@
 	"A picture of this camera on every alarm, whichever sensor triggered": "Un'immagine di questa telecamera a ogni allarme, qualunque sensore sia scattato",
 	"Cameras: enter a snapshot URL (a single JPEG picture, e.g. http://192.168.1.20/cgi-bin/snapshot.cgi). Choose the camera per sensor in the sensor table (tab Triggers), or tick \"every alarm\". The password is stored encrypted.": "Telecamere: inserisci un URL snapshot (una singola immagine JPEG, ad es. http://192.168.1.20/cgi-bin/snapshot.cgi). Scegli la telecamera per sensore nella tabella sensori (scheda Attivatori) oppure spunta \"ogni allarme\". La password viene salvata cifrata.",
 	"Pictures per camera": "Immagini per telecamera",
-	"Camera pictures with the alarm message": "Immagini delle telecamere con il messaggio di allarme"
+	"Camera pictures with the alarm message": "Immagini delle telecamere con il messaggio di allarme",
+	"Telegram": "Telegram",
+	"You use Telegram – Home Guard can do more there:": "Usi Telegram – lì Home Guard può fare di più:",
+	"Operate the alarm system in the Telegram chat too (key word opens the panel)": "Comandare il sistema d'allarme anche nella chat Telegram (una parola chiave apre il pannello)",
+	"I have cameras – send a picture with the alarm": "Ho delle telecamere – inviare un'immagine con l'allarme",
+	"A camera only for some sensors? Go back to the page with the sensor table and choose it in the column \"Camera\" – it appears as soon as a camera is entered here. Or tick \"every alarm\".": "Una telecamera solo per alcuni sensori? Torna alla pagina con la tabella dei sensori e sceglila nella colonna \"Telecamera\" – appare non appena qui è inserita una telecamera. Oppure spunta \"ogni allarme\".",
+	"Note: a camera is entered, but no sensor uses it and \"every alarm\" is not ticked – it never sends a picture. → page \"Alarm system: messages\" or the sensor table": "Nota: è inserita una telecamera, ma nessun sensore la usa e \"ogni allarme\" non è spuntato – non invia mai un'immagine. → pagina \"Sistema d'allarme: messaggi\" o la tabella dei sensori"
 }

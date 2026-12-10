@@ -612,5 +612,11 @@
 	"A picture of this camera on every alarm, whichever sensor triggered": "Une image de cette caméra à chaque alarme, quel que soit le capteur",
 	"Cameras: enter a snapshot URL (a single JPEG picture, e.g. http://192.168.1.20/cgi-bin/snapshot.cgi). Choose the camera per sensor in the sensor table (tab Triggers), or tick \"every alarm\". The password is stored encrypted.": "Caméras : saisissez une URL de capture (une seule image JPEG, p. ex. http://192.168.1.20/cgi-bin/snapshot.cgi). Choisissez la caméra par capteur dans le tableau des capteurs (onglet Déclencheurs) ou cochez « chaque alarme ». Le mot de passe est stocké chiffré.",
 	"Pictures per camera": "Images par caméra",
-	"Camera pictures with the alarm message": "Images de caméra avec le message d'alarme"
+	"Camera pictures with the alarm message": "Images de caméra avec le message d'alarme",
+	"Telegram": "Telegram",
+	"You use Telegram – Home Guard can do more there:": "Vous utilisez Telegram – Home Guard peut y faire plus :",
+	"Operate the alarm system in the Telegram chat too (key word opens the panel)": "Commander aussi le système d'alarme dans le chat Telegram (un mot-clé ouvre le panneau)",
+	"I have cameras – send a picture with the alarm": "J'ai des caméras – envoyer une image avec l'alarme",
+	"A camera only for some sensors? Go back to the page with the sensor table and choose it in the column \"Camera\" – it appears as soon as a camera is entered here. Or tick \"every alarm\".": "Une caméra seulement pour certains capteurs ? Revenez à la page avec le tableau des capteurs et choisissez-la dans la colonne « Caméra » – elle apparaît dès qu'une caméra est saisie ici. Ou cochez « chaque alarme ».",
+	"Note: a camera is entered, but no sensor uses it and \"every alarm\" is not ticked – it never sends a picture. → page \"Alarm system: messages\" or the sensor table": "Remarque : une caméra est saisie, mais aucun capteur ne l'utilise et « chaque alarme » n'est pas coché – elle n'envoie jamais d'image. → page « Système d'alarme : messages » ou le tableau des capteurs"
 }

@@ -612,5 +612,11 @@
 	"A picture of this camera on every alarm, whichever sensor triggered": "Uma imagem desta câmera em cada alarme, qualquer que seja o sensor",
 	"Cameras: enter a snapshot URL (a single JPEG picture, e.g. http://192.168.1.20/cgi-bin/snapshot.cgi). Choose the camera per sensor in the sensor table (tab Triggers), or tick \"every alarm\". The password is stored encrypted.": "Câmeras: informe uma URL de instantâneo (uma única imagem JPEG, p. ex. http://192.168.1.20/cgi-bin/snapshot.cgi). Escolha a câmera por sensor na tabela de sensores (aba Gatilhos) ou marque \"cada alarme\". A senha é armazenada criptografada.",
 	"Pictures per camera": "Imagens por câmera",
-	"Camera pictures with the alarm message": "Imagens de câmera com a mensagem de alarme"
+	"Camera pictures with the alarm message": "Imagens de câmera com a mensagem de alarme",
+	"Telegram": "Telegram",
+	"You use Telegram – Home Guard can do more there:": "Você usa o Telegram – o Home Guard pode fazer mais lá:",
+	"Operate the alarm system in the Telegram chat too (key word opens the panel)": "Operar o sistema de alarme também no chat do Telegram (uma palavra-chave abre o painel)",
+	"I have cameras – send a picture with the alarm": "Tenho câmeras – enviar uma imagem com o alarme",
+	"A camera only for some sensors? Go back to the page with the sensor table and choose it in the column \"Camera\" – it appears as soon as a camera is entered here. Or tick \"every alarm\".": "Uma câmera só para alguns sensores? Volte à página com a tabela de sensores e escolha-a na coluna \"Câmera\" – ela aparece assim que uma câmera for inserida aqui. Ou marque \"cada alarme\".",
+	"Note: a camera is entered, but no sensor uses it and \"every alarm\" is not ticked – it never sends a picture. → page \"Alarm system: messages\" or the sensor table": "Nota: há uma câmera inserida, mas nenhum sensor a usa e \"cada alarme\" não está marcado – ela nunca envia uma imagem. → página \"Sistema de alarme: mensagens\" ou a tabela de sensores"
 }

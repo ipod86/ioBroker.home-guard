@@ -226,6 +226,7 @@
     "tgButtons": true,
     "tgMenu": false,
     "tgMenuWord": "Alarm",
+    "wizHasCameras": false,
     "notifyArmed": true,
     "notifyDisarmed": true,
     "notifyArmingFailed": true,

@@ -612,5 +612,11 @@
 	"A picture of this camera on every alarm, whichever sensor triggered": "Ein Bild dieser Kamera bei jedem Alarm, egal welcher Sensor ausgelöst hat",
 	"Cameras: enter a snapshot URL (a single JPEG picture, e.g. http://192.168.1.20/cgi-bin/snapshot.cgi). Choose the camera per sensor in the sensor table (tab Triggers), or tick \"every alarm\". The password is stored encrypted.": "Kameras: Snapshot-URL eintragen (ein einzelnes JPEG-Bild, z. B. http://192.168.1.20/cgi-bin/snapshot.cgi). Die Kamera wählst du pro Sensor in der Sensortabelle (Reiter Auslöser) oder setzt den Haken „jeder Alarm“. Das Passwort wird verschlüsselt gespeichert.",
 	"Pictures per camera": "Bilder pro Kamera",
-	"Camera pictures with the alarm message": "Kamerabilder mit der Alarmmeldung"
+	"Camera pictures with the alarm message": "Kamerabilder mit der Alarmmeldung",
+	"Telegram": "Telegram",
+	"You use Telegram – Home Guard can do more there:": "Du nutzt Telegram – damit kann Home Guard noch mehr:",
+	"Operate the alarm system in the Telegram chat too (key word opens the panel)": "Alarmanlage auch im Telegram-Chat bedienen (ein Stichwort öffnet das Panel)",
+	"I have cameras – send a picture with the alarm": "Ich habe Kameras – bei Alarm ein Bild schicken",
+	"A camera only for some sensors? Go back to the page with the sensor table and choose it in the column \"Camera\" – it appears as soon as a camera is entered here. Or tick \"every alarm\".": "Eine Kamera nur für bestimmte Sensoren? Geh zurück zur Seite mit der Sensortabelle und wähle sie in der Spalte „Kamera“ – die erscheint, sobald hier eine Kamera eingetragen ist. Oder setze den Haken „jeder Alarm“.",
+	"Note: a camera is entered, but no sensor uses it and \"every alarm\" is not ticked – it never sends a picture. → page \"Alarm system: messages\" or the sensor table": "Hinweis: Eine Kamera ist eingetragen, aber kein Sensor nutzt sie und „jeder Alarm“ ist nicht angehakt – sie schickt nie ein Bild. → Seite „Alarmanlage: Nachrichten“ oder die Sensortabelle"
 }

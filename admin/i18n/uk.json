@@ -612,5 +612,11 @@
 	"A picture of this camera on every alarm, whichever sensor triggered": "Знімок цієї камери при кожній тривозі, незалежно від датчика",
 	"Cameras: enter a snapshot URL (a single JPEG picture, e.g. http://192.168.1.20/cgi-bin/snapshot.cgi). Choose the camera per sensor in the sensor table (tab Triggers), or tick \"every alarm\". The password is stored encrypted.": "Камери: введіть URL знімка (одне зображення JPEG, напр. http://192.168.1.20/cgi-bin/snapshot.cgi). Камеру оберіть для кожного датчика в таблиці датчиків (вкладка «Тригери») або позначте «кожна тривога». Пароль зберігається в зашифрованому вигляді.",
 	"Pictures per camera": "Знімків на камеру",
-	"Camera pictures with the alarm message": "Знімки камер із повідомленням про тривогу"
+	"Camera pictures with the alarm message": "Знімки камер із повідомленням про тривогу",
+	"Telegram": "Telegram",
+	"You use Telegram – Home Guard can do more there:": "Ви користуєтеся Telegram – Home Guard уміє там більше:",
+	"Operate the alarm system in the Telegram chat too (key word opens the panel)": "Керувати сигналізацією і в чаті Telegram (ключове слово відкриває панель)",
+	"I have cameras – send a picture with the alarm": "У мене є камери – надсилати знімок під час тривоги",
+	"A camera only for some sensors? Go back to the page with the sensor table and choose it in the column \"Camera\" – it appears as soon as a camera is entered here. Or tick \"every alarm\".": "Камера лише для деяких датчиків? Поверніться на сторінку з таблицею датчиків і оберіть її у стовпці «Камера» – він з'явиться, щойно тут буде введено камеру. Або позначте «кожна тривога».",
+	"Note: a camera is entered, but no sensor uses it and \"every alarm\" is not ticked – it never sends a picture. → page \"Alarm system: messages\" or the sensor table": "Примітка: камеру введено, але жоден датчик її не використовує і «кожна тривога» не позначено – вона ніколи не надішле знімок. → сторінка «Сигналізація: повідомлення» або таблиця датчиків"
 }
