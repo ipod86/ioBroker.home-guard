@@ -175,7 +175,7 @@ sendTo('home-guard.0', 'status', {}, status => log(JSON.stringify(status)));
 
 ### Telegram: camera pictures, buttons and alarm panel
 
-Everything is in the tab *Notifications* and appears as soon as a Telegram instance is in the messenger table.
+Everything is in the tab *Notifications* (in the setup assistant on the page "Alarm system: messages") and appears as soon as a Telegram instance is in the messenger table.
 
 - **Cameras**: name, snapshot URL (one JPEG picture – e.g. Dahua/Amcrest `http://IP/cgi-bin/snapshot.cgi`, Hikvision `http://IP/ISAPI/Streaming/channels/101/picture`, Reolink `http://IP/cgi-bin/api.cgi?cmd=Snap&channel=0&user=…&password=…`, AgentDVR `http://IP:8090/grab.jpg?oid=1`), user and password. Choose the camera per sensor in the sensor table (column *Camera*; a sensor of a function gets a row of its own for this) or tick *every alarm*. *Load test picture* checks a camera and sends the picture to Telegram.
 - **On an alarm** the first picture carries the alarm text and the buttons; with *Pictures per camera* more follow at the set interval while the alarm runs. If no camera answers within a few seconds, the alarm text comes without a picture. The test alarm sends one picture of every camera.

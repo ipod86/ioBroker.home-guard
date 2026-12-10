@@ -163,7 +163,7 @@ sendTo('home-guard.0', 'status', {}, status => log(JSON.stringify(status)));
 
 ## Telegram: Kamerabilder, Knöpfe und Alarmpanel
 
-Alles steht im Reiter *Benachrichtigungen* und erscheint, sobald eine Telegram-Instanz in der Messenger-Tabelle steht.
+Alles steht im Reiter *Benachrichtigungen* (im Einrichtungsassistenten auf der Seite „Alarmanlage: Nachrichten“) und erscheint, sobald eine Telegram-Instanz in der Messenger-Tabelle steht.
 
 - **Kameras**: Name, Snapshot-URL (ein einzelnes JPEG-Bild – z. B. Dahua/Amcrest `http://IP/cgi-bin/snapshot.cgi`, Hikvision `http://IP/ISAPI/Streaming/channels/101/picture`, Reolink `http://IP/cgi-bin/api.cgi?cmd=Snap&channel=0&user=…&password=…`, AgentDVR `http://IP:8090/grab.jpg?oid=1`), Benutzer und Passwort. Die Kamera wählst du pro Sensor in der Sensortabelle (Spalte *Kamera*; ein Sensor aus einer Funktion bekommt dafür eine eigene Zeile) oder setzt den Haken *jeder Alarm*. *Testbild laden* prüft eine Kamera und schickt das Bild an Telegram.
 - **Bei Alarm** trägt das erste Bild den Alarmtext und die Knöpfe; mit *Bilder pro Kamera* folgen weitere im eingestellten Abstand, solange der Alarm läuft. Antwortet keine Kamera innerhalb weniger Sekunden, kommt der Alarmtext ohne Bild. Der Testalarm schickt je ein Bild jeder Kamera.
