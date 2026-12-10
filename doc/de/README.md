@@ -21,6 +21,7 @@ Home Guard vereint eine Alarmanlage und eine Anwesenheitssimulation in einem Ada
 - **PIN** (verschlüsselt gespeichert), auf Wunsch auch zum Scharfschalten; Meldung nach Fehleingaben und Sperre der PIN-Eingabe für einige Minuten gegen Ausprobieren. Optional eine **Bedrohungs-PIN**: wirkt wie die PIN (unscharf schalten, quittieren, scharf schalten), schickt aber still einen Alarm an die Messenger.
 - **Türschloss** (z. B. Nuki) schaltet beim Aufschließen unscharf, **Anwesenheit** (Personen, Handys) schaltet scharf, wenn der Letzte geht, und den Vollschutz unscharf, wenn jemand heimkommt. **Nach dem Unscharfschalten ohne Anwesenheit** endet die Anwesenheitssimulation sofort; wählbar ist, ob sie aus bleibt, bis wieder scharf geschaltet wird (Standard), nach einigen Minuten wieder laufen darf oder sich die Anlage nach einigen Minuten wieder scharf schaltet, wenn die Anwesenheitserkennung weiter niemanden zu Hause sieht.
 - **Benachrichtigungen** direkt an Telegram, E-Mail, Pushover, Pushsafer, Gotify, WhatsApp und Signal (CallMeBot), SMS (gsmsms, seven.io), Discord, MAX, die ioBroker Visu App (iot) und Synology Chat – jeweils im eigenen Format mit den Feldern, die der Messenger braucht; angeboten werden nur installierte Messenger; zusätzlich an den Benachrichtigungsmanager selbst; Alarmmeldung wiederholen bis quittiert; **Sprachausgabe** (z. B. Alexa, SayIt).
+- **Telegram: Kamerabilder, Knöpfe und Alarmpanel im Chat** – IP-Kameras mit Snapshot-URL anlegen (Basic-/Digest-Login, Passwort verschlüsselt gespeichert) und pro Sensor eine Kamera wählen: bei Alarm kommt das Bild dieser Kamera mit der Alarmmeldung, auf Wunsch mehrere hintereinander. Unter der Meldung: **Quittieren**, **Sirene aus** und **Fehlalarm**. Schickst du dem Bot ein Stichwort (z. B. `Alarm`), antwortet das **Alarmpanel** als Menü – Zustand, offene Fenster, Knöpfe zum Scharf- und Unscharfschalten; wo die PIN nötig ist, erscheint ein Ziffernblock, dessen Tasten bei jedem Druck einen neuen Zufallscode tragen – die PIN steht also weder im Chat noch in den Datenpunkten des Telegram-Adapters. Nutzen dürfen es nur die Benutzer und Chats deiner Telegram-Zeilen.
 - **Bei Alarm**: Lampen an oder blinkend (danach wieder wie vorher), Sirenen, beliebige Geräte über eine Aktionstabelle (z. B. Tür abschließen beim Scharfschalten, Rollläden runter, Kameraaufnahme).
 - **Sabotage-Prüfung**: Sensoren, die sich eine einstellbare Zahl Stunden nicht gemeldet haben, werden gemeldet (Batterie leer, Funkproblem).
 - **Anwesenheitssimulation** mit drei Planungsarten: *Dämmerung* (zufällige Zeiten um den Sonnenuntergang, Licht aus um eine feste Zeit, Freitag/Samstag später, kurze Gänge in Flur und Bad), *gelernt* (spielt einen echten Tag aus deinem eigenen Schaltverhalten mit verschobenen Zeiten ab – für einen Werktagsabend irgendeinen Werktag, fürs Wochenende irgendeinen Freitag/Samstag; wahlweise denselben Wochentag, wenn mindestens 3 davon gelernt sind) und *kombiniert* (empfohlen).
@@ -42,6 +43,7 @@ Home Guard vereint eine Alarmanlage und eine Anwesenheitssimulation in einem Ada
 
 - Node.js 22 oder neuer, js-controller 6.0.11 oder neuer, Admin 7.6.20 oder neuer
 - Widget: AURA ab 0.106.0, vis-2 ab 2.20.7 oder eine andere Visualisierung, die Web-Komponenten unterstützt
+- Kamerabilder in Telegram: Telegram-Adapter ab 6.4.0
 - Sprachen: Einstellungen und Widget in allen 11 ioBroker-Sprachen; Nachrichten, Ansagen und Logbuch auf Deutsch (Systemsprache Deutsch) oder Englisch (jede andere Sprache)
 
 ## Einstellungen
@@ -158,6 +160,16 @@ sendTo('home-guard.0', 'panic', {});
 sendTo('home-guard.0', 'testAlarm', { notify: true, lamps: true, sirens: false, duration: 15 }, res => log(res.result));
 sendTo('home-guard.0', 'status', {}, status => log(JSON.stringify(status)));
 ```
+
+## Telegram: Kamerabilder, Knöpfe und Alarmpanel
+
+Alles steht im Reiter *Benachrichtigungen* und erscheint, sobald eine Telegram-Instanz in der Messenger-Tabelle steht.
+
+- **Kameras**: Name, Snapshot-URL (ein einzelnes JPEG-Bild – z. B. Dahua/Amcrest `http://IP/cgi-bin/snapshot.cgi`, Hikvision `http://IP/ISAPI/Streaming/channels/101/picture`, Reolink `http://IP/cgi-bin/api.cgi?cmd=Snap&channel=0&user=…&password=…`, AgentDVR `http://IP:8090/grab.jpg?oid=1`), Benutzer und Passwort. Die Kamera wählst du pro Sensor in der Sensortabelle (Spalte *Kamera*; ein Sensor aus einer Funktion bekommt dafür eine eigene Zeile) oder setzt den Haken *jeder Alarm*. *Testbild laden* prüft eine Kamera und schickt das Bild an Telegram.
+- **Bei Alarm** trägt das erste Bild den Alarmtext und die Knöpfe; mit *Bilder pro Kamera* folgen weitere im eingestellten Abstand, solange der Alarm läuft. Antwortet keine Kamera innerhalb weniger Sekunden, kommt der Alarmtext ohne Bild. Der Testalarm schickt je ein Bild jeder Kamera.
+- **Knöpfe** unter der Alarmmeldung: *Quittieren* (die Anlage bleibt scharf), *Sirene aus* (Sirenen, Lampen und Echos aus – der Alarm läuft weiter, bis er quittiert wird), *Fehlalarm* (quittiert und vermerkt es im Logbuch). Mit „Quittieren nur mit PIN“ erscheint vorher der Ziffernblock.
+- **Alarmpanel im Chat**: Haken setzen und ein Stichwort wählen. Schickst du es (auch als `/alarm`), erscheint das Panel; es gelten dieselben PIN-Regeln wie im Widget (Unscharf mit PIN, Scharf mit PIN, wenn eingestellt). Wer darf: die Benutzer und Chat-IDs der Telegram-Zeilen; eine Zeile ohne beides heißt jeder Benutzer, den die Telegram-Instanz akzeptiert. Im Logbuch steht der Telegram-Benutzer.
+- **Zusammen mit dem Adapter telegram-menu**: der liest denselben Chat mit. Dort „Text bei keinem Eintrag“ abschalten (sonst antwortet er auf jeden Home-Guard-Knopf mit diesem Text) und das Home-Guard-Stichwort nicht als Call-Text verwenden – oder einen Button mit genau dem Stichwort ins telegram-menu-Menü legen, dann öffnet er das Home-Guard-Panel.
 
 ## Widget (Web-Komponente)
 

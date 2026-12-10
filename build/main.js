@@ -31,6 +31,8 @@ var import_texts = require("./lib/texts");
 var import_i18n = require("./lib/i18n");
 var import_node_path = require("node:path");
 var import_messengers = require("./lib/messengers");
+var import_camera = require("./lib/camera");
+var import_telegram = require("./lib/telegram");
 const NM_MISSING = 'The "notification-manager" adapter is not installed. Without it alarms only appear in the bell of the admin and go to no messenger. Install it under "Adapters" and set up the messengers there.';
 const NM_STOPPED = 'The "notification-manager" adapter is installed but not running. Start the instance so that alarms are forwarded.';
 const NM_OK = 'The "notification-manager" adapter is installed and running. Which messengers get the alarms is set in its settings.';
@@ -205,6 +207,10 @@ class HomeGuard extends utils.Adapter {
   sabotageKnown = /* @__PURE__ */ new Set();
   learnSaveTimer;
   lastStatusJson = "";
+  /** Telegram: buttons and alarm panel in the chat */
+  tg = null;
+  /** Telegram instances whose requests are watched */
+  tgInstances = /* @__PURE__ */ new Set();
   /**
    * Creates the adapter
    *
@@ -236,6 +242,9 @@ class HomeGuard extends utils.Adapter {
     this.T = (0, import_texts.texts)(lang);
     this.tr = (0, import_i18n.loadTr)(lang, (0, import_node_path.join)(__dirname, "..", "admin", "i18n"));
     if (await this.migrateSimLamps()) {
+      return;
+    }
+    if (await this.encryptCameraPasswords()) {
       return;
     }
     if (!c.wizDone && !(Number(c.wizStep) > 0) && this.looksConfigured()) {
@@ -349,6 +358,7 @@ class HomeGuard extends utils.Adapter {
       await this.subscribeForeignStatesAsync(c.simLuxId);
     }
     await this.subscribeStatesAsync("control.*");
+    await this.setupTelegram();
     if (this.watchedEnums().length) {
       await this.subscribeForeignObjectsAsync("enum.functions.*");
     }
@@ -653,9 +663,10 @@ class HomeGuard extends utils.Adapter {
    * @param callback to call when done
    */
   unloadTimers(callback) {
-    var _a;
+    var _a, _b;
     try {
-      (_a = this.alarm) == null ? void 0 : _a.destroy();
+      (_a = this.tg) == null ? void 0 : _a.clear();
+      (_b = this.alarm) == null ? void 0 : _b.destroy();
       if (this.blinkTimer) {
         this.clearInterval(this.blinkTimer);
       }
@@ -1185,6 +1196,12 @@ class HomeGuard extends utils.Adapter {
       }
       return;
     }
+    if (id.endsWith(".communicate.request") && this.tgInstances.has(id.slice(0, -".communicate.request".length))) {
+      if (state.ack) {
+        await this.onTelegram(id.slice(0, -".communicate.request".length), state.val);
+      }
+      return;
+    }
     const confirmed = state.ack === true || id.startsWith("0_userdata.");
     if ((this.sensorIds.has(id) || id === c.armEarlyId) && confirmed) {
       if (c.alarmEnabled) {
@@ -1465,6 +1482,13 @@ class HomeGuard extends utils.Adapter {
         }
         return true;
       }
+      if (mode === "silence") {
+        this.silenceAlarm(source);
+        if (duress) {
+          silentAlarm("ack");
+        }
+        return true;
+      }
       if (mode === "off") {
         this.alarm.disarm(source);
         if (duress) {
@@ -1492,6 +1516,381 @@ class HomeGuard extends utils.Adapter {
       this.bg(this.onAlarmEvent("wrongPin", {}), "onAlarmEvent");
     }
     return false;
+  }
+  // ======================================================================
+  // cameras and Telegram
+  // ======================================================================
+  /**
+   * Encrypts camera passwords that are not encrypted yet (new or changed in the settings)
+   *
+   * @returns true when the settings were written - the instance restarts
+   */
+  async encryptCameraPasswords() {
+    const cams = Array.isArray(this.config.cameras) ? this.config.cameras : [];
+    const plain = (r) => !!(r == null ? void 0 : r.password) && !String(r.password).startsWith(import_camera.PASSWORD_MARK);
+    if (!cams.some(plain)) {
+      return false;
+    }
+    const next = cams.map(
+      (r) => plain(r) ? { ...r, password: import_camera.PASSWORD_MARK + this.encrypt(String(r.password)) } : r
+    );
+    this.log.info("Camera passwords are stored encrypted now \u2013 restarting");
+    await this.extendForeignObjectAsync(`system.adapter.${this.namespace}`, { native: { cameras: next } });
+    return true;
+  }
+  /** cameras of the settings that can be used */
+  allCameras() {
+    return (Array.isArray(this.config.cameras) ? this.config.cameras : []).filter(
+      (r) => r && r.enabled !== false && String(r.url || "").trim() && String(r.name || "").trim()
+    );
+  }
+  /**
+   * Cameras for a sensor: the ones chosen in its row, and those with "every alarm"
+   *
+   * @param sensorId triggering sensor
+   * @param withAlways also the cameras for every alarm
+   */
+  camerasFor(sensorId, withAlways) {
+    const row = (this.config.sensors || []).find((r) => r && r.id === sensorId && r.enabled !== false);
+    const names = new Set(
+      String((row == null ? void 0 : row.camera) || "").split(",").map((t) => t.trim()).filter(Boolean)
+    );
+    return this.allCameras().filter((c) => names.has(String(c.name).trim()) || withAlways && c.always);
+  }
+  /**
+   * One picture of a camera (at most 8 s)
+   *
+   * @param cam the camera
+   */
+  async snapshot(cam) {
+    const pw = String(cam.password || "");
+    let pass = pw;
+    if (pw.startsWith(import_camera.PASSWORD_MARK)) {
+      pass = this.decrypt(pw.slice(import_camera.PASSWORD_MARK.length));
+    }
+    let timer;
+    const limit = new Promise((_, reject) => {
+      timer = this.setTimeout(() => reject(new Error("no picture within 8 s")), 8e3);
+    });
+    try {
+      return await Promise.race([(0, import_camera.fetchSnapshot)(cam.url, String(cam.user || ""), pass, 6e3), limit]);
+    } finally {
+      if (timer) {
+        this.clearTimeout(timer);
+      }
+    }
+  }
+  /**
+   * pictures of several cameras at the same time; a failing camera is reported in the log and left out
+   *
+   * @param cams cameras
+   */
+  async snapshots(cams) {
+    const res = await Promise.all(
+      cams.map(async (cam) => {
+        try {
+          return { cam, buf: await this.snapshot(cam) };
+        } catch (err) {
+          this.log.warn(`Camera "${cam.name}": no picture \u2013 ${this.errText(err)}`);
+          return null;
+        }
+      })
+    );
+    return res.filter((r) => !!r);
+  }
+  /** active Telegram rows of the notification table */
+  telegramRows() {
+    return (this.config.notify || []).filter(
+      (r) => r && r.enabled !== false && (0, import_messengers.adapterOf)(String(r.instance || "")) === "telegram"
+    );
+  }
+  /**
+   * recipient fields of a Telegram row
+   *
+   * @param row table row
+   */
+  tgTarget(row) {
+    const t = {};
+    if (String(row.user || "").trim()) {
+      t.user = String(row.user).trim();
+    }
+    if (String(row.chatId || "").trim()) {
+      t.chatId = String(row.chatId).trim();
+    }
+    return t;
+  }
+  /**
+   * Alarm to Telegram with camera pictures: the first picture carries the alarm text and the buttons, further
+   * rounds follow at the set interval while the alarm runs
+   *
+   * @param text alarm text
+   * @param cams cameras
+   * @param rounds number of pictures per camera (0 = setting)
+   */
+  async tgAlarm(text, cams, rounds = 0) {
+    var _a;
+    const c = this.config;
+    const rows = this.telegramRows();
+    const T = (0, import_telegram.tgTexts)(this.sysLang === "de" ? "de" : "en");
+    const kb = this.tg && c.tgButtons !== false ? { reply_markup: { inline_keyboard: this.tg.alarmKeyboard() } } : {};
+    const n = rounds || clamp(Math.round(num(c.tgPhotoCount, 1)), 1, 5);
+    const gap = clamp(num(c.tgPhotoInterval, 3), 1, 60) * 1e3;
+    const photo = (row, buf, caption, extra = {}) => this.sendTo(row.instance, "send", {
+      ...this.tgTarget(row),
+      text: buf,
+      type: "photo",
+      fileName: "snapshot.jpg",
+      caption: caption.slice(0, 1024),
+      ...extra
+    });
+    const first = await this.snapshots(cams);
+    for (const row of rows) {
+      if (first.length) {
+        photo(row, first[0].buf, text, kb);
+        first.slice(1).forEach((s) => photo(row, s.buf, T.camShot(s.cam.name, 1, n)));
+      } else {
+        this.sendTo(row.instance, "send", { ...this.tgTarget(row), text, ...kb });
+      }
+    }
+    for (let i = 2; i <= n; i++) {
+      await new Promise((resolve) => this.setTimeout(resolve, gap));
+      if (!((_a = this.alarm) == null ? void 0 : _a.status().alarm) && !this.test) {
+        return;
+      }
+      const shots = await this.snapshots(cams);
+      for (const row of rows) {
+        shots.forEach((s) => photo(row, s.buf, T.camShot(s.cam.name, i, n)));
+      }
+    }
+  }
+  /**
+   * Telegram: watch the chats of the Telegram instances of the notification table (buttons, menu)
+   */
+  async setupTelegram() {
+    const c = this.config;
+    const rows = this.telegramRows();
+    const buttons = c.tgButtons !== false;
+    const menu = !!c.tgMenu;
+    if (!c.alarmEnabled || !rows.length || !buttons && !menu) {
+      return;
+    }
+    const lang = this.sysLang === "de" ? "de" : "en";
+    this.tg = new import_telegram.TelegramPanel({
+      instNo: this.namespace.split(".").pop() || "0",
+      lang,
+      menu,
+      send: (inst, payload) => this.sendTo(inst, "send", payload),
+      status: () => this.tgStatus(),
+      run: (action, pin, who) => this.tgRun(action, pin, who),
+      now: () => Date.now()
+    });
+    for (const inst of new Set(rows.map((r) => String(r.instance)))) {
+      this.tgInstances.add(inst);
+      await this.subscribeForeignStatesAsync(`${inst}.communicate.request`);
+    }
+  }
+  /** status for the Telegram panel */
+  tgStatus() {
+    const s = this.alarm.status();
+    const phase = this.T.phase[s.phase] || s.phase;
+    const state = s.phase === "disarmed" || s.mode === "off" ? phase : `${this.modeName(s.mode)} \u2013 ${phase}`;
+    return {
+      state,
+      phase: s.phase,
+      countdown: s.countdown,
+      open: s.openContacts.map((x) => x.name),
+      trigger: s.alarm ? s.lastTrigger : "",
+      pinLength: this.config.pin ? String(this.config.pin).length : 0
+    };
+  }
+  /**
+   * May this Telegram user use the buttons? Only chats of the notification table: a row without user and chat
+   * ID means every user the Telegram instance accepts
+   *
+   * @param inst telegram instance
+   * @param user name in the request
+   * @param chatId chat of the request
+   */
+  tgAllowed(inst, user, chatId) {
+    const rows = this.telegramRows().filter((r) => r.instance === inst);
+    const list = (v) => (typeof v === "string" || typeof v === "number" ? String(v) : "").split(/[,;\s]+/).map((t) => t.trim().toLowerCase()).filter(Boolean);
+    return rows.some((r) => {
+      const users = list(r.user);
+      const chats = list(r.chatId);
+      return !users.length && !chats.length || chats.includes(chatId) || users.includes(user.trim().toLowerCase());
+    });
+  }
+  /**
+   * A request of a watched Telegram instance: a pressed button of Home Guard or the key word of the menu
+   *
+   * @param inst telegram instance
+   * @param val value of communicate.request ("[user]text")
+   */
+  async onTelegram(inst, val) {
+    var _a, _b, _c;
+    const req = (0, import_telegram.parseRequest)(val);
+    if (!req || !this.tg || !this.alarm) {
+      return;
+    }
+    const c = this.config;
+    const button = this.tg.isOurs(req.text);
+    const menu = !button && !!c.tgMenu && (0, import_telegram.isMenuWord)(req.text, c.tgMenuWord || "Alarm");
+    if (!button && !menu) {
+      return;
+    }
+    const chatId = String((_b = (_a = await this.getForeignStateAsync(`${inst}.communicate.requestChatId`)) == null ? void 0 : _a.val) != null ? _b : "");
+    if (!chatId) {
+      return;
+    }
+    if (!this.tgAllowed(inst, req.user, chatId)) {
+      this.log.warn(`Telegram: "${req.user}" (chat ${chatId}) is not in the notification table \u2013 ignored`);
+      return;
+    }
+    const name = req.user.replace(/[^\p{L}\p{N} ._-]/gu, "").slice(0, 30);
+    const who = `Telegram${name ? ` ${name}` : ""}`;
+    if (menu) {
+      this.tg.sendPanel(inst, chatId);
+      return;
+    }
+    const msgId = Number((_c = await this.getForeignStateAsync(`${inst}.communicate.requestMessageId`)) == null ? void 0 : _c.val) || null;
+    await this.tg.onButton(inst, chatId, msgId, req.text, who);
+  }
+  /**
+   * An action of the Telegram panel, with the same PIN rules as the panel of the widget
+   *
+   * @param action what to do
+   * @param pin entered PIN, null = without (answers needPin when one is needed)
+   * @param who name for the logbook ("Telegram David")
+   */
+  async tgRun(action, pin, who) {
+    const c = this.config;
+    const T = (0, import_telegram.tgTexts)(this.sysLang === "de" ? "de" : "en");
+    const pinFail = () => ({
+      ok: false,
+      text: this.pinError === "pin locked" ? T.pinLocked : T.wrongPin
+    });
+    const needPin = { ok: false, needPin: true, text: "" };
+    if (!c.alarmEnabled && action !== "refresh") {
+      return { ok: false, text: T.disabled };
+    }
+    const running = this.alarm.status().alarm || this.alarm.status().phase === "alarm" || !!this.test;
+    switch (action) {
+      case "full":
+      case "perimeter":
+      case "night": {
+        let r;
+        if (pin === null) {
+          if (c.pin && c.pinForArm) {
+            return needPin;
+          }
+          r = this.alarm.arm(action, who, { pinOk: !c.pin });
+          if (r.reason === "pin") {
+            return needPin;
+          }
+        } else {
+          this.pinArm = null;
+          if (!this.checkPin(pin, action, who)) {
+            return pinFail();
+          }
+          r = this.pinArm;
+        }
+        await this.updateSimulation();
+        if (r && !r.ok) {
+          const text = r.reason === "alarm" ? T.refusedAlarm : r.reason === "entry" ? T.refusedEntry : T.refusedOpen(r.open.map((x) => x.name).join(", "));
+          return { ok: false, text };
+        }
+        return { ok: true, text: T.armedNow(this.modeName(action)) };
+      }
+      case "off":
+        if (pin === null) {
+          if (c.pin) {
+            return needPin;
+          }
+          this.alarm.disarm(who);
+        } else if (!this.checkPin(pin, "off", who)) {
+          return pinFail();
+        }
+        await this.updateSimulation();
+        return { ok: true, text: T.disarmedNow };
+      case "ack":
+      case "falseAlarm":
+      case "silence": {
+        if (!running) {
+          return { ok: false, text: T.noAlarm };
+        }
+        const mode = action === "silence" ? "silence" : "ack";
+        if (pin === null) {
+          if (c.pin && c.pinForAck) {
+            return needPin;
+          }
+          if (mode === "silence") {
+            this.silenceAlarm(who);
+          } else {
+            await this.endTest();
+            this.alarm.ack(who);
+          }
+        } else if (!this.checkPin(pin, mode, who)) {
+          return pinFail();
+        }
+        if (action === "falseAlarm") {
+          this.addLog("alarmEnd", T.markedFalse(who));
+        }
+        return {
+          ok: true,
+          text: action === "silence" ? T.silenced : action === "falseAlarm" ? T.falseAlarm : T.acked
+        };
+      }
+      case "cancel":
+        this.alarm.cancelArming(who);
+        return { ok: true, text: T.cancelledArming };
+      default:
+        return { ok: true, text: "" };
+    }
+  }
+  /**
+   * Sirens, lamps and Echos off - the alarm goes on until it is acknowledged
+   *
+   * @param who who silenced it
+   */
+  silenceAlarm(who) {
+    if (this.test) {
+      this.bg(this.endTest(), "endTest");
+    }
+    if (this.alarm.silence()) {
+      this.addLog("alarm", (0, import_telegram.tgTexts)(this.sysLang === "de" ? "de" : "en").silencedLog(who));
+    }
+  }
+  /**
+   * Button "Test picture" in the settings: loads a picture of the camera (saved settings) and sends it to Telegram
+   *
+   * @param name camera name ('' = the first one)
+   */
+  async cameraTest(name) {
+    const cams = this.allCameras();
+    const cam = name ? cams.find((r) => String(r.name).trim() === name.trim()) : cams[0];
+    if (!cam) {
+      return { error: this.tr("Save the camera first") };
+    }
+    try {
+      const buf = await this.snapshot(cam);
+      const rows = this.telegramRows();
+      const T = (0, import_telegram.tgTexts)(this.sysLang === "de" ? "de" : "en");
+      for (const row of rows) {
+        this.sendTo(row.instance, "send", {
+          ...this.tgTarget(row),
+          text: buf,
+          type: "photo",
+          fileName: "snapshot.jpg",
+          caption: T.camTest(cam.name)
+        });
+      }
+      const kb = Math.max(1, Math.round(buf.length / 1024));
+      return {
+        result: `${cam.name}: ${this.tr("picture loaded")} (${kb} KB)${rows.length ? ` \u2013 ${this.tr("sent to Telegram")}` : ""}`
+      };
+    } catch (err) {
+      return { error: `${cam.name}: ${this.errText(err)}` };
+    }
   }
   /**
    * Is at least one person at home?
@@ -1709,6 +2108,14 @@ class HomeGuard extends utils.Adapter {
         );
       case "wizardAlexa":
         return reply({ native: await this.wizardAlexa(msg) });
+      case "cameraList": {
+        const given = Array.isArray(msg.names) ? msg.names.map((n) => str(n).trim()) : [];
+        const saved = this.allCameras().map((r) => String(r.name).trim());
+        const names = [...new Set([...given, ...saved].filter(Boolean))];
+        return reply([{ value: "", label: "\u2013" }, ...names.map((n) => ({ value: n, label: n }))]);
+      }
+      case "cameraTest":
+        return reply(await this.cameraTest(str(msg.camera)));
       default:
         return reply({ error: `unknown command ${obj.command}` });
     }
@@ -2029,7 +2436,7 @@ class HomeGuard extends utils.Adapter {
    * @param info details
    */
   async onAlarmEvent(e, info) {
-    var _a, _b, _c, _d, _e;
+    var _a, _b, _c, _d, _e, _f;
     const c = this.config;
     const names = (info.sensors || []).map((s) => {
       var _a2;
@@ -2042,7 +2449,7 @@ class HomeGuard extends utils.Adapter {
       this.setArrived(false);
     }
     const textIn = (T) => {
-      var _a2, _b2, _c2, _d2, _e2, _f;
+      var _a2, _b2, _c2, _d2, _e2, _f2;
       switch (e) {
         case "armedFull":
         case "armedPerimeter":
@@ -2074,7 +2481,7 @@ class HomeGuard extends utils.Adapter {
         case "hazard":
           return T.hazard(((_e2 = info.sensor) == null ? void 0 : _e2.name) || "");
         case "report":
-          return T.report(((_f = info.sensor) == null ? void 0 : _f.name) || "");
+          return T.report(((_f2 = info.sensor) == null ? void 0 : _f2.name) || "");
       }
       return "";
     };
@@ -2163,11 +2570,16 @@ class HomeGuard extends utils.Adapter {
     this.addLog(e, text);
     this.log.info(textIn((0, import_texts.texts)("en")));
     if (notify) {
-      this.notifyAll(
-        text,
-        false,
-        e === "alarm" || e === "alarmMore" || e === "entry" || e === "sabotage" || e === "hazard"
-      );
+      const isAlarm = e === "alarm" || e === "alarmMore";
+      const cams = isAlarm && c.tgPhotos !== false ? this.camerasFor((_f = info.sensor) == null ? void 0 : _f.id, e === "alarm") : [];
+      const photos = cams.length > 0 && this.telegramRows().length > 0;
+      this.notifyAll(text, false, isAlarm || e === "entry" || e === "sabotage" || e === "hazard", false, {
+        buttons: isAlarm,
+        skipTelegram: photos
+      });
+      if (photos) {
+        this.bg(this.tgAlarm(text, cams), "tgAlarm");
+      }
     }
     if (speech && c.speechId) {
       try {
@@ -2197,7 +2609,10 @@ class HomeGuard extends utils.Adapter {
     this.stopRepeat();
     const min = clamp(num(this.config.alarmRepeatMin, 0), 0, 120);
     if (min > 0 && this.config.notifyAlarm) {
-      this.repeatTimer = this.setInterval(() => this.notifyAll(text, false, true), min * 6e4);
+      this.repeatTimer = this.setInterval(
+        () => this.notifyAll(text, false, true, false, { buttons: true }),
+        min * 6e4
+      );
     }
   }
   /**
@@ -2216,11 +2631,27 @@ class HomeGuard extends utils.Adapter {
    * @param test true for the test message of the settings
    * @param alert true for alarms: severity "alert" for messengers that get the notification format
    * @param quiet no warning in the log (silent duress alarm)
+   * @param opts Telegram: buttons under the message (alarm), leave Telegram out (it gets the camera pictures)
+   * @param opts.buttons buttons "acknowledge / siren off / false alarm" under the Telegram message
+   * @param opts.skipTelegram Telegram is left out here
    */
-  notifyAll(text, test = false, alert = false, quiet = false) {
+  notifyAll(text, test = false, alert = false, quiet = false, opts = {}) {
     for (const row of this.config.notify || []) {
       if (!(row == null ? void 0 : row.instance) || row.enabled === false) {
         continue;
+      }
+      if ((0, import_messengers.adapterOf)(row.instance) === "telegram") {
+        if (opts.skipTelegram) {
+          continue;
+        }
+        if (opts.buttons && this.tg && this.config.tgButtons !== false) {
+          this.sendTo(row.instance, "send", {
+            ...this.tgTarget(row),
+            text,
+            reply_markup: { inline_keyboard: this.tg.alarmKeyboard() }
+          });
+          continue;
+        }
       }
       this.bg(this.notifyOne(row, text, alert, quiet), "notifyOne");
     }
@@ -2474,7 +2905,12 @@ class HomeGuard extends utils.Adapter {
       `Test alarm: notify=${on("notify", true)} speech=${on("speech", true)} lamps=${on("lamps", true)} sirens=${on("sirens", false)} actions=${on("actions", false)}`
     );
     if (on("notify", true) && (c.notify || []).some((r) => (r == null ? void 0 : r.instance) && r.enabled !== false)) {
-      this.notifyAll(text, false, true);
+      const cams = c.tgPhotos !== false ? this.allCameras() : [];
+      const photos = cams.length > 0 && this.telegramRows().length > 0;
+      this.notifyAll(text, false, true, false, { buttons: true, skipTelegram: photos });
+      if (photos) {
+        this.bg(this.tgAlarm(text, cams, 1), "tgAlarm");
+      }
       this.log.debug("Test alarm: notifications sent");
       done.push(this.tr("notifications"));
     }

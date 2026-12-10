@@ -628,6 +628,23 @@ class AlarmEngine {
     this.publish();
   }
   /**
+   * Silences a running alarm: sirens, lamps and Echos off, as after the alarm duration - the alarm itself goes on
+   * until it is acknowledged or disarmed (with "sound again" a further sensor sounds again)
+   *
+   * @returns false when no alarm runs
+   */
+  silence() {
+    if (!this.alarmActive || this.phase !== "alarm") {
+      return false;
+    }
+    if (this.outputTimer) {
+      this.host.clearTimer(this.outputTimer);
+      this.outputTimer = null;
+    }
+    this.host.outputs(false);
+    return true;
+  }
+  /**
    * Disarms and ends a running alarm
    *
    * @param source who disarmed

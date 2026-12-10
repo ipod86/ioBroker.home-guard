@@ -21,6 +21,8 @@ export interface SensorRow {
 	hazard?: 'notify' | 'speech' | 'alarm';
 	/** note of the automatic search (value at that time, camera, last report) - display only */
 	info?: string;
+	/** name of a camera of the camera table: its picture goes to Telegram on an alarm of this sensor */
+	camera?: string;
 }
 
 /** A plain state ID with an optional name */
@@ -205,6 +207,18 @@ declare global {
 			afterDisarmMin?: number;
 			// notifications
 			notify: NotifyRow[];
+			/** IP cameras with a snapshot URL (pictures to Telegram on an alarm) */
+			cameras: import('./camera').CameraRow[];
+			/** Telegram: camera pictures with the alarm message */
+			tgPhotos: boolean;
+			/** Telegram: pictures per camera and alarm (1-5) and seconds between them */
+			tgPhotoCount: number;
+			tgPhotoInterval: number;
+			/** Telegram: buttons "acknowledge / siren off / false alarm" under the alarm message */
+			tgButtons: boolean;
+			/** Telegram: the alarm panel as a menu in the chat, opened with a key word */
+			tgMenu: boolean;
+			tgMenuWord: string;
 			notifyArmed: boolean;
 			notifyDisarmed: boolean;
 			notifyArmingFailed: boolean;

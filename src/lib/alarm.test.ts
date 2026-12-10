@@ -166,6 +166,23 @@ describe('AlarmEngine', () => {
 		expect(t.events).to.include('alarmEnd');
 	});
 
+	it('silence: outputs off, the alarm goes on until acknowledged; nothing to silence without an alarm', () => {
+		const t = setup({ exitDelayFull: 0, retrigger: true });
+		expect(t.engine.silence()).to.equal(false);
+		t.engine.arm('full', 'state');
+		t.engine.sensorChanged('win', true);
+		expect(t.engine.silence()).to.equal(true);
+		expect(t.outputs).to.deep.equal([true, false]);
+		expect(t.status().phase).to.equal('alarm');
+		expect(t.status().alarm).to.equal(true);
+		t.tick(200); // the old alarm duration must not switch anything later
+		expect(t.outputs).to.deep.equal([true, false]);
+		t.engine.sensorChanged('door', true); // "sound again": a further sensor sounds again
+		expect(t.outputs).to.deep.equal([true, false, true]);
+		t.engine.ack('widget');
+		expect(t.status().phase).to.equal('armed');
+	});
+
 	it('acknowledged while armed: the delayed door alarms at once, after disarm/arm the entry delay is back', () => {
 		const t = setup({ exitDelayFull: 0 });
 		t.engine.arm('full', 'state');
