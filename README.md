@@ -181,6 +181,7 @@ Everything is in the tab *Notifications* and appears as soon as a Telegram insta
 - **On an alarm** the first picture carries the alarm text and the buttons; with *Pictures per camera* more follow at the set interval while the alarm runs. If no camera answers within a few seconds, the alarm text comes without a picture. The test alarm sends one picture of every camera.
 - **Buttons** under the alarm message: *Acknowledge* (the system stays armed), *Siren off* (sirens, lamps and Echos off – the alarm goes on until it is acknowledged), *False alarm* (acknowledges and notes it in the logbook). With "Acknowledge only with the PIN" a PIN keypad appears first.
 - **Alarm panel in the chat**: tick it and choose a key word. Sending it (also as `/alarm`) shows the panel; the same PIN rules as in the widget apply (disarm with PIN, arm with PIN when set). Who may use it: the users and chat IDs of the Telegram rows; a row without both means every user the Telegram instance accepts. The logbook names the Telegram user.
+- **How safe is the PIN in the chat?** The keypad keys never send the digit, but a random code that changes with every press – the chat history, `communicate.request` and its history show nothing that reveals the PIN. Only if the option "store raw requests" of the Telegram adapter is on, the raw states `communicate.requestRaw` and `communicate.botSendRaw` together contain enough to put the digits together; Home Guard mentions this once in the log. If you do not need the raw data, simply leave that option off.
 - **Together with the telegram-menu adapter**: it reads the same chat. Switch off its "Text if no entry" (otherwise it answers every Home Guard button with that text), and do not use the Home Guard key word as a call text there – or put a button with exactly the key word into your telegram-menu menu, then it opens the Home Guard panel.
 
 ### Widget (web component)
@@ -196,6 +197,9 @@ Home Guard is a home automation helper, not a certified alarm system. It depends
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (ipod86) hint in the log and the README about the raw data option of the Telegram adapter
+
 ### 0.7.0 (2026-12-10)
 * (ipod86) new: IP cameras with snapshot URL – picture of the camera of the triggering sensor with the Telegram alarm message
 * (ipod86) new: buttons under the Telegram alarm message (acknowledge, siren off, false alarm) and the alarm panel as a Telegram menu with PIN keypad

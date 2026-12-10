@@ -1667,6 +1667,7 @@ class HomeGuard extends utils.Adapter {
    * Telegram: watch the chats of the Telegram instances of the notification table (buttons, menu)
    */
   async setupTelegram() {
+    var _a;
     const c = this.config;
     const rows = this.telegramRows();
     const buttons = c.tgButtons !== false;
@@ -1687,6 +1688,12 @@ class HomeGuard extends utils.Adapter {
     for (const inst of new Set(rows.map((r) => String(r.instance)))) {
       this.tgInstances.add(inst);
       await this.subscribeForeignStatesAsync(`${inst}.communicate.request`);
+      const tgObj = await this.getForeignObjectAsync(`system.adapter.${inst}`).catch(() => null);
+      if (c.pin && ((_a = tgObj == null ? void 0 : tgObj.native) == null ? void 0 : _a.storeRawRequest)) {
+        this.log.info(
+          `Note: ${inst} stores raw requests (communicate.requestRaw/botSendRaw). The PIN keypad in Telegram stays protected by random key codes; only whoever can read both raw states and their history could put the digits together. If you do not need the raw data, you can switch this option off in ${inst}.`
+        );
+      }
     }
   }
   /** status for the Telegram panel */

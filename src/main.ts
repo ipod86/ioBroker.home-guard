@@ -1953,6 +1953,14 @@ class HomeGuard extends utils.Adapter {
 		for (const inst of new Set(rows.map(r => String(r.instance)))) {
 			this.tgInstances.add(inst);
 			await this.subscribeForeignStatesAsync(`${inst}.communicate.request`);
+			// a hint only: with "store raw requests" the Telegram adapter keeps sent and received buttons together in
+			// two states - the keypad codes stay safe in the chat and in communicate.request either way
+			const tgObj = await this.getForeignObjectAsync(`system.adapter.${inst}`).catch(() => null);
+			if (c.pin && tgObj?.native?.storeRawRequest) {
+				this.log.info(
+					`Note: ${inst} stores raw requests (communicate.requestRaw/botSendRaw). The PIN keypad in Telegram stays protected by random key codes; only whoever can read both raw states and their history could put the digits together. If you do not need the raw data, you can switch this option off in ${inst}.`,
+				);
+			}
 		}
 	}
 
