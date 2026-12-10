@@ -6332,7 +6332,10 @@
 					"md": 4,
 					"lg": 3,
 					"xl": 3,
-					"newLine": true
+					"newLine": true,
+					"alsoDependsOn": [
+						"cameras"
+					]
 				},
 				"camTestBtn": {
 					"type": "sendTo",
