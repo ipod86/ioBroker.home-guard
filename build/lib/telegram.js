@@ -149,6 +149,7 @@ class TelegramPanel {
     this.host = host;
     this.T = tgTexts(host.lang);
   }
+  host;
   sessions = /* @__PURE__ */ new Map();
   T;
   /** prefix of the callback data of this instance */
@@ -387,7 +388,7 @@ ${dots}`;
    */
   async onKey(inst, chatId, msgId, key, codeVal, who) {
     const sess = this.sessions.get(key);
-    const value = sess == null ? void 0 : sess.keys.get(codeVal);
+    const value = sess?.keys.get(codeVal);
     if (!sess || value === void 0 || this.host.now() > sess.expires) {
       this.sessions.delete(key);
       return this.showPanel(inst, chatId, msgId, this.T.expired);

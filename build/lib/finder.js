@@ -67,8 +67,7 @@ function text(n, lang) {
   return "";
 }
 function aliasTarget(o) {
-  var _a, _b;
-  const a = (_b = (_a = o == null ? void 0 : o.common) == null ? void 0 : _a.alias) == null ? void 0 : _b.id;
+  const a = o?.common?.alias?.id;
   if (typeof a === "string") {
     return [a];
   }
@@ -76,7 +75,6 @@ function aliasTarget(o) {
 }
 const parentOf = (id) => id.substring(0, id.lastIndexOf("."));
 function findSensors(input) {
-  var _a, _b, _c, _d, _e;
   const { objects, instances, ownAdapter, lang } = input;
   const thermostats = /* @__PURE__ */ new Set();
   const aliasOf = /* @__PURE__ */ new Map();
@@ -84,7 +82,7 @@ function findSensors(input) {
     if (o.type !== "state") {
       continue;
     }
-    if (/^level\.temperature/.test(((_a = o.common) == null ? void 0 : _a.role) || "")) {
+    if (/^level\.temperature/.test(o.common?.role || "")) {
       thermostats.add(parentOf(id));
     }
     if (id.startsWith("alias.")) {
@@ -96,8 +94,8 @@ function findSensors(input) {
   const rooms = /* @__PURE__ */ new Map();
   for (const [id, o] of Object.entries(objects)) {
     if (o.type === "enum" && id.startsWith("enum.rooms.")) {
-      const name = text((_b = o.common) == null ? void 0 : _b.name, lang) || id.split(".").pop() || "";
-      for (const m of ((_c = o.common) == null ? void 0 : _c.members) || []) {
+      const name = text(o.common?.name, lang) || id.split(".").pop() || "";
+      for (const m of o.common?.members || []) {
         rooms.set(m, name);
       }
     }
@@ -113,20 +111,18 @@ function findSensors(input) {
     return target ? roomOf(target) : "";
   };
   const hmType = (id) => {
-    var _a2, _b2;
     const parts = id.split(".");
-    return parts.length >= 4 ? (_b2 = (_a2 = objects[parts.slice(0, 3).join(".")]) == null ? void 0 : _a2.native) == null ? void 0 : _b2.TYPE : void 0;
+    return parts.length >= 4 ? objects[parts.slice(0, 3).join(".")]?.native?.TYPE : void 0;
   };
   const noHmSensor = (id) => {
     const type = HM_ADAPTERS.test(id.split(".")[0]) ? hmType(id) : void 0;
     return !!type && !HM_TYPES.some(([, rx]) => rx.test(type));
   };
   const nameOf = (id) => {
-    var _a2, _b2, _c2, _d2;
     const parent = objects[parentOf(id)];
-    const ch = parent && (parent.type === "channel" || parent.type === "device") ? text((_a2 = parent.common) == null ? void 0 : _a2.name, lang).replace(/:\d+$/, "") : "";
-    const folder = !ch && id.startsWith("alias.") && id.split(".").length > 3 ? text((_b2 = parent == null ? void 0 : parent.common) == null ? void 0 : _b2.name, lang) || parentOf(id).split(".").pop() || "" : "";
-    const name = ch || folder || text((_d2 = (_c2 = objects[id]) == null ? void 0 : _c2.common) == null ? void 0 : _d2.name, lang) || id.split(".").pop() || id;
+    const ch = parent && (parent.type === "channel" || parent.type === "device") ? text(parent.common?.name, lang).replace(/:\d+$/, "") : "";
+    const folder = !ch && id.startsWith("alias.") && id.split(".").length > 3 ? text(parent?.common?.name, lang) || parentOf(id).split(".").pop() || "" : "";
+    const name = ch || folder || text(objects[id]?.common?.name, lang) || id.split(".").pop() || id;
     const room = roomOf(id);
     return room && !name.toLowerCase().includes(room.toLowerCase()) ? `${room} \u2013 ${name}` : name;
   };
@@ -142,7 +138,7 @@ function findSensors(input) {
     if (!["alias", "0_userdata", "javascript"].includes(adapter) && instances[`${adapter}.${inst}`] !== true) {
       continue;
     }
-    const role = ((_d = o.common) == null ? void 0 : _d.role) || "";
+    const role = o.common?.role || "";
     const last = id.split(".").pop() || "";
     let circuit;
     let invert = false;
@@ -156,7 +152,7 @@ function findSensors(input) {
       }
       circuit = HM_TYPES.find(([, rx]) => rx.test(hmType(id)))[0];
     } else {
-      circuit = (_e = ROLES.find(([, rx]) => rx.test(role))) == null ? void 0 : _e[0];
+      circuit = ROLES.find(([, rx]) => rx.test(role))?.[0];
       if (!circuit) {
         const known = KNOWN_NAMES.find((k) => k.adapter.test(adapter) && k.name.test(last));
         if (known) {
@@ -221,7 +217,7 @@ function sensorNote(s, state, now, tr) {
   } else {
     parts.push(tr("no value yet"));
   }
-  const days = (state == null ? void 0 : state.ts) ? Math.floor((now - state.ts) / 864e5) : -1;
+  const days = state?.ts ? Math.floor((now - state.ts) / 864e5) : -1;
   const stale = days >= 30;
   if (stale) {
     parts.push(tr("no report for %s days", days));

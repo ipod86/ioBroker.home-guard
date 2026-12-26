@@ -66,7 +66,6 @@ function get(url, headers, timeoutMs) {
   });
 }
 function parseDigest(header) {
-  var _a, _b;
   const m = /^\s*Digest\s+(.*)$/i.exec(header);
   if (!m) {
     return null;
@@ -75,7 +74,7 @@ function parseDigest(header) {
   const re = /([a-z0-9_-]+)\s*=\s*(?:"([^"]*)"|([^,\s]*))/gi;
   let p;
   while (p = re.exec(m[1])) {
-    out[p[1].toLowerCase()] = (_b = (_a = p[2]) != null ? _a : p[3]) != null ? _b : "";
+    out[p[1].toLowerCase()] = p[2] ?? p[3] ?? "";
   }
   return out;
 }

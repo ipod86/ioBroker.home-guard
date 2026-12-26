@@ -27,10 +27,7 @@ var import_node_fs = require("node:fs");
 var import_node_path = require("node:path");
 function fill(text, args) {
   let i = 0;
-  return text.replace(/%s/g, () => {
-    var _a;
-    return String((_a = args[i++]) != null ? _a : "");
-  });
+  return text.replace(/%s/g, () => String(args[i++] ?? ""));
 }
 const trEn = (en, ...args) => fill(en, args);
 function loadTr(lang, dir) {

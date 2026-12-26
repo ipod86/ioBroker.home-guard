@@ -76,7 +76,6 @@ const ECHO_SOUNDS_AFTER = 3;
 const ECHO_SOUND_SECS = 4;
 const ECHO_SPEAK_SECS_PER_CHAR = 0.08;
 function deviceWindow(row) {
-  var _a, _b;
   const out = {};
   if (row.window === "day" || row.window === "custom") {
     out.window = row.window;
@@ -86,7 +85,7 @@ function deviceWindow(row) {
     out.from = t[1];
     out.to = t[2];
   }
-  const c = /^\s*(\d+)\s*(?:[-–]\s*(\d+))?\s*$/.exec(String((_a = row.count) != null ? _a : ""));
+  const c = /^\s*(\d+)\s*(?:[-–]\s*(\d+))?\s*$/.exec(String(row.count ?? ""));
   if (c && Number(c[1]) >= 1) {
     out.count = Math.min(5, Number(c[1]));
     if (c[2]) {
@@ -96,7 +95,7 @@ function deviceWindow(row) {
   const d = /^\s*(\d+)\s*(?:[-–]\s*(\d+))?\s*$/.exec(String(row.dur || ""));
   if (d) {
     out.durMin = Math.max(5, Number(d[1]));
-    out.durMax = Math.max(out.durMin, Number((_b = d[2]) != null ? _b : d[1]));
+    out.durMax = Math.max(out.durMin, Number(d[2] ?? d[1]));
   }
   return out;
 }
@@ -234,10 +233,9 @@ class HomeGuard extends utils.Adapter {
    * Start: settings, sensors, presence, lamps, subscriptions, timers
    */
   async onReady() {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p;
     const c = this.config;
     const sys = await this.getForeignObjectAsync("system.config");
-    const lang = ((_a = sys == null ? void 0 : sys.common) == null ? void 0 : _a.language) || "en";
+    const lang = sys?.common?.language || "en";
     this.sysLang = lang;
     this.T = (0, import_texts.texts)(lang);
     this.tr = (0, import_i18n.loadTr)(lang, (0, import_node_path.join)(__dirname, "..", "admin", "i18n"));
@@ -251,20 +249,20 @@ class HomeGuard extends utils.Adapter {
       await this.extendForeignObjectAsync(`system.adapter.${this.namespace}`, { native: { wizDone: true } });
       return;
     }
-    const lastMode = (_b = await this.getStateAsync("status.mode")) == null ? void 0 : _b.val;
-    const lastAlarm = ((_c = await this.getStateAsync("status.alarm")) == null ? void 0 : _c.val) === true;
-    const lastPhase = String(((_d = await this.getStateAsync("status.phase")) == null ? void 0 : _d.val) || "");
-    const lastFrom = String(((_e = await this.getStateAsync("status.armingFrom")) == null ? void 0 : _e.val) || "off");
-    const trigger = String(((_f = await this.getStateAsync("status.lastTrigger")) == null ? void 0 : _f.val) || "");
+    const lastMode = (await this.getStateAsync("status.mode"))?.val;
+    const lastAlarm = (await this.getStateAsync("status.alarm"))?.val === true;
+    const lastPhase = String((await this.getStateAsync("status.phase"))?.val || "");
+    const lastFrom = String((await this.getStateAsync("status.armingFrom"))?.val || "off");
+    const trigger = String((await this.getStateAsync("status.lastTrigger"))?.val || "");
     const coord = (v, d) => v !== null && v !== void 0 && v !== "" && Number.isFinite(Number(v)) ? Number(v) : d;
-    this.lat = coord((_g = sys == null ? void 0 : sys.common) == null ? void 0 : _g.latitude, 51);
-    this.lon = coord((_h = sys == null ? void 0 : sys.common) == null ? void 0 : _h.longitude, 10);
-    const lat = (_i = sys == null ? void 0 : sys.common) == null ? void 0 : _i.latitude;
+    this.lat = coord(sys?.common?.latitude, 51);
+    this.lon = coord(sys?.common?.longitude, 10);
+    const lat = sys?.common?.latitude;
     if (lat === null || lat === void 0 || lat === "") {
       this.log.warn("No location in the system settings \u2013 sunset times are calculated for the middle of Germany");
     }
-    this.log_ = this.parseJson((_j = await this.getStateAsync("status.log")) == null ? void 0 : _j.val, []);
-    this.learner = new import_simulation.Learner(this.parseJson((_k = await this.getStateAsync("simulation.learned")) == null ? void 0 : _k.val, {}));
+    this.log_ = this.parseJson((await this.getStateAsync("status.log"))?.val, []);
+    this.learner = new import_simulation.Learner(this.parseJson((await this.getStateAsync("simulation.learned"))?.val, {}));
     this.alarm = new import_alarm.AlarmEngine(
       {
         now: () => Date.now(),
@@ -288,10 +286,10 @@ class HomeGuard extends utils.Adapter {
         reportWhen: c.reportWhen === "always" ? "always" : "armed"
       }
     );
-    this.wrongPin = num((_l = await this.getStateAsync("status.wrongPin")) == null ? void 0 : _l.val, 0);
-    this.pinLockedUntil = num((_m = await this.getStateAsync("status.pinLockedUntil")) == null ? void 0 : _m.val, 0);
+    this.wrongPin = num((await this.getStateAsync("status.wrongPin"))?.val, 0);
+    this.pinLockedUntil = num((await this.getStateAsync("status.pinLockedUntil"))?.val, 0);
     if (c.lockEnabled && c.lockId) {
-      this.lockVal = (_n = await this.getForeignStateAsync(c.lockId).catch(() => null)) == null ? void 0 : _n.val;
+      this.lockVal = (await this.getForeignStateAsync(c.lockId).catch(() => null))?.val;
     }
     this.sim = new import_simulation.SimRunner(
       {
@@ -302,10 +300,7 @@ class HomeGuard extends utils.Adapter {
         switchLamp: (id, on) => this.bg(this.switchLamp(id, on), "switchLamp"),
         publish: (active, plan, next) => this.bg(this.publishSim(active, plan, next), "publishSim"),
         // end of the simulation (e.g. coming home): devices like the TV off, lamps stay on - or as set per row
-        offOnStop: (id) => {
-          var _a2, _b2;
-          return (_b2 = this.stopOff.get(id)) != null ? _b2 : ((_a2 = this.simLamps.find((l) => l.id === id)) == null ? void 0 : _a2.type) === "device";
-        },
+        offOnStop: (id) => this.stopOff.get(id) ?? this.simLamps.find((l) => l.id === id)?.type === "device",
         // kept over a restart: after it, these lamps are switched off by the plan again
         oursChanged: (ids) => this.bg(this.setStateChangedAsync("simulation.ours", JSON.stringify(ids), true), "setStateAsync")
       },
@@ -335,7 +330,7 @@ class HomeGuard extends utils.Adapter {
     await this.setupLamps();
     for (const k of LIGHT_SWITCHES) {
       const st = await this.getStateAsync(`control.${k}`);
-      if ((st == null ? void 0 : st.val) == null) {
+      if (st?.val == null) {
         const old = c[LIGHT_CONFIG[k]];
         this.lightSw[k] = old !== false;
         await this.setStateAsync(`control.${k}`, this.lightSw[k], true);
@@ -363,13 +358,13 @@ class HomeGuard extends utils.Adapter {
       await this.subscribeForeignObjectsAsync("enum.functions.*");
     }
     const rep = await this.getStateAsync("control.report");
-    this.alarm.reportOn = (rep == null ? void 0 : rep.val) !== false;
-    if ((rep == null ? void 0 : rep.val) == null) {
+    this.alarm.reportOn = rep?.val !== false;
+    if (rep?.val == null) {
       await this.setStateAsync("control.report", true, true);
     }
     const auto = await this.getStateAsync("control.autoArm");
-    this.autoArm = (auto == null ? void 0 : auto.val) !== false;
-    if ((auto == null ? void 0 : auto.val) == null) {
+    this.autoArm = auto?.val !== false;
+    if (auto?.val == null) {
       await this.setStateAsync("control.autoArm", true, true);
     }
     this.restoring = false;
@@ -400,7 +395,7 @@ class HomeGuard extends utils.Adapter {
       this.alarm.checkAfterStart();
     }
     await this.setStateAsync("control.walkTest", false, true);
-    this.arrived = !!((_o = await this.getStateAsync("status.arrived")) == null ? void 0 : _o.val);
+    this.arrived = !!(await this.getStateAsync("status.arrived"))?.val;
     if (this.arrived) {
       this.startArrivedTimer();
     }
@@ -415,7 +410,7 @@ class HomeGuard extends utils.Adapter {
       6e4 - Date.now() % 6e4 + 1e3
     );
     this.started = true;
-    const ours = this.parseJson((_p = await this.getStateAsync("simulation.ours")) == null ? void 0 : _p.val, []);
+    const ours = this.parseJson((await this.getStateAsync("simulation.ours"))?.val, []);
     if (Array.isArray(ours)) {
       this.sim.adopt(ours.filter((x) => typeof x === "string" && this.simLampVals.has(x)));
     }
@@ -431,7 +426,6 @@ class HomeGuard extends utils.Adapter {
    * (translate it with this.tr for the admin, log it as it is).
    */
   startWalk() {
-    var _a;
     if (this.alarm.mode !== "off") {
       return "The walk test only runs while the alarm system is disarmed";
     }
@@ -439,7 +433,7 @@ class HomeGuard extends utils.Adapter {
       return "No sensors to test";
     }
     const min = clamp(num(this.config.walkTestMin, 10), 1, 60);
-    if ((_a = this.walk) == null ? void 0 : _a.timer) {
+    if (this.walk?.timer) {
       this.clearTimeout(this.walk.timer);
     }
     this.walk = { until: Date.now() + min * 6e4, seen: /* @__PURE__ */ new Map() };
@@ -477,9 +471,8 @@ class HomeGuard extends utils.Adapter {
    * Sensors of the walk test: reported and not yet reported (report-only sensors count too)
    */
   walkResult() {
-    var _a, _b;
     const items = this.alarm.getSensors().map((s) => ({ id: s.id, name: s.name }));
-    const seenIds = (_b = (_a = this.walk) == null ? void 0 : _a.seen) != null ? _b : /* @__PURE__ */ new Map();
+    const seenIds = this.walk?.seen ?? /* @__PURE__ */ new Map();
     return {
       seen: items.filter((s) => seenIds.has(s.id)).map((s) => s.name),
       missing: items.filter((s) => !seenIds.has(s.id)).map((s) => s.name),
@@ -490,18 +483,17 @@ class HomeGuard extends utils.Adapter {
    * Writes the running walk test to status.walkTest
    */
   async publishWalk() {
-    var _a, _b, _c, _d;
     const c = this.config;
     if (c.alarmEnabled && c.lockEnabled && c.lockId && this.lockTexts === null) {
       const o = await this.getForeignObjectAsync(c.lockId);
-      const st = (_a = o == null ? void 0 : o.common) == null ? void 0 : _a.states;
+      const st = o?.common?.states;
       this.lockTexts = st && typeof st === "object" && !Array.isArray(st) ? st : {};
-      this.lockVal = (_b = await this.getForeignStateAsync(c.lockId)) == null ? void 0 : _b.val;
+      this.lockVal = (await this.getForeignStateAsync(c.lockId))?.val;
     }
     const { seen, missing, total } = this.walkResult();
     await this.setStateAsync(
       "status.walkTest",
-      JSON.stringify({ running: !!this.walk, until: (_d = (_c = this.walk) == null ? void 0 : _c.until) != null ? _d : 0, seen, missing, total }),
+      JSON.stringify({ running: !!this.walk, until: this.walk?.until ?? 0, seen, missing, total }),
       true
     );
     await this.setStateAsync("status.walkTestHtml", this.walkHtml(seen, missing, !!this.walk), true);
@@ -517,7 +509,6 @@ class HomeGuard extends utils.Adapter {
    * @param running the test is still running
    */
   walkHtml(seen, missing, running) {
-    var _a, _b;
     const esc = (t) => t.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
     const total = seen.length + missing.length;
     if (!running && !total) {
@@ -526,7 +517,7 @@ class HomeGuard extends utils.Adapter {
     const row = (name, ok) => `<div style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid rgba(128,128,128,.2)"><span style="font-size:20px;font-weight:bold;width:24px;text-align:center;color:${ok ? "#2e9d4f" : "#d32f2f"}">${ok ? "\u2713" : "\u2717"}</span><span>${esc(name)}</span></div>`;
     let head;
     if (running) {
-      const min = Math.max(0, Math.ceil((((_b = (_a = this.walk) == null ? void 0 : _a.until) != null ? _b : 0) - Date.now()) / 6e4));
+      const min = Math.max(0, Math.ceil(((this.walk?.until ?? 0) - Date.now()) / 6e4));
       head = esc(this.tr("%s of %s sensors reported \u2013 still %s min", seen.length, total, min));
     } else if (!missing.length) {
       head = `<span style="color:#2e9d4f">\u2714 ${esc(this.tr("Done \u2013 all sensors detected"))}</span>`;
@@ -541,7 +532,6 @@ class HomeGuard extends utils.Adapter {
    * @param esc HTML escaping
    */
   walkLockHtml(esc) {
-    var _a, _b;
     const c = this.config;
     if (!c.alarmEnabled || !c.lockEnabled || !c.lockId) {
       return "";
@@ -549,7 +539,7 @@ class HomeGuard extends utils.Adapter {
     const values = String(c.lockValues || "").split(/[,;\s]+/).filter(Boolean);
     const val = this.lockVal;
     const has = val !== void 0 && val !== null;
-    const text = has ? (_b = (_a = this.lockTexts) == null ? void 0 : _a[String(val)]) != null ? _b : String(val) : this.tr("no value yet");
+    const text = has ? this.lockTexts?.[String(val)] ?? String(val) : this.tr("no value yet");
     const unlocked = has && values.includes(String(val));
     const badge = has ? `<span style="margin-left:auto;padding:2px 8px;border-radius:10px;font-size:12px;color:#fff;background:${unlocked ? "#2e9d4f" : "#757575"}">${esc(this.tr(unlocked ? "counts as unlocked" : "not unlocked"))}</span>` : "";
     return `<div style="border-top:3px double rgba(128,128,128,.45);display:flex;align-items:center;gap:10px;padding:8px 10px"><span style="font-size:18px;width:24px;text-align:center">\u{1F511}</span><span>${esc(this.tr("Door lock"))}: <b>${esc(text)}</b>${has && text !== String(val) ? ` (${esc(String(val))})` : ""}</span>${badge}</div>`;
@@ -663,10 +653,9 @@ class HomeGuard extends utils.Adapter {
    * @param callback to call when done
    */
   unloadTimers(callback) {
-    var _a, _b;
     try {
-      (_a = this.tg) == null ? void 0 : _a.clear();
-      (_b = this.alarm) == null ? void 0 : _b.destroy();
+      this.tg?.clear();
+      this.alarm?.destroy();
       if (this.blinkTimer) {
         this.clearInterval(this.blinkTimer);
       }
@@ -700,12 +689,11 @@ class HomeGuard extends utils.Adapter {
    * @param use sensor: no lamps or dimmers; lamp: only the on/off (or dimmer) state of a device; any: all
    */
   async enumStates(enumId, use = "any") {
-    var _a, _b;
     if (!enumId) {
       return [];
     }
     const obj = await this.getForeignObjectAsync(enumId);
-    const members = ((_a = obj == null ? void 0 : obj.common) == null ? void 0 : _a.members) || [];
+    const members = obj?.common?.members || [];
     const out = [];
     const LAMPISH = /^(switch\.light|level\.(dimmer|brightness|color|temperature)|light|level\.color)/i;
     const SWITCH = /^(switch(\.light|\.lamp|\.power)?|light)$/i;
@@ -716,17 +704,14 @@ class HomeGuard extends utils.Adapter {
         continue;
       }
       if (o.type === "state") {
-        const role = String(((_b = o.common) == null ? void 0 : _b.role) || "");
+        const role = String(o.common?.role || "");
         if (use === "sensor" && LAMPISH.test(role)) {
           continue;
         }
         out.push(m);
       } else {
         const children = await this.getForeignObjectsAsync(`${m}.*`, "state");
-        const list = Object.entries(children).map(([id, child]) => {
-          var _a2;
-          return [id, String(((_a2 = child.common) == null ? void 0 : _a2.role) || "")];
-        });
+        const list = Object.entries(children).map(([id, child]) => [id, String(child.common?.role || "")]);
         if (use === "lamp") {
           const sw = list.filter(([, r]) => SWITCH.test(r));
           (sw.length ? sw : list.filter(([, r]) => DIMMER.test(r))).forEach(([id]) => out.push(id));
@@ -751,16 +736,15 @@ class HomeGuard extends utils.Adapter {
    * @param given name from the settings
    */
   async nameOf(id, given) {
-    var _a;
     if (given) {
       return given;
     }
     const o = await this.getForeignObjectAsync(id);
-    const desc = (o == null ? void 0 : o.common) && typeof o.common.desc === "string" ? o.common.desc : "";
+    const desc = o?.common && typeof o.common.desc === "string" ? o.common.desc : "";
     if (desc && !/^(manuell erzeugt|manually created)$/i.test(desc.trim())) {
       return desc;
     }
-    const name = (_a = o == null ? void 0 : o.common) == null ? void 0 : _a.name;
+    const name = o?.common?.name;
     if (name && typeof name === "object") {
       return name[this.T === (0, import_texts.texts)("de") ? "de" : "en"] || name.en || id;
     }
@@ -853,17 +837,15 @@ class HomeGuard extends utils.Adapter {
    * Collects the sensors from functions and the table
    */
   async setupSensors() {
-    var _a;
     const c = this.config;
     const found = /* @__PURE__ */ new Map();
     const add = async (id, circuit) => {
-      var _a2;
       const prev = found.get(id);
       if (prev && (prev.circuit === "perimeter" || prev.circuit === "24h")) {
         return;
       }
       const o = await this.getForeignObjectAsync(id);
-      const role = String(((_a2 = o == null ? void 0 : o.common) == null ? void 0 : _a2.role) || "");
+      const role = String(o?.common?.role || "");
       const motion = /motion|presence/i.test(role) || /BWM|Bewegung|motion/i.test(id);
       const hazard = circuit === "24h" ? c.hazardDefault || "speech" : void 0;
       found.set(id, { id, name: await this.nameOf(id), circuit, delayed: false, invert: false, motion, hazard });
@@ -911,7 +893,7 @@ class HomeGuard extends utils.Adapter {
       });
     }
     const homeIgnore = new Set(
-      (c.sensors || []).filter((r) => (r == null ? void 0 : r.id) && r.enabled !== false && r.homeIgnore).map((r) => r.id)
+      (c.sensors || []).filter((r) => r?.id && r.enabled !== false && r.homeIgnore).map((r) => r.id)
     );
     const ignored = /* @__PURE__ */ new Set();
     for (const s of found.values()) {
@@ -923,7 +905,7 @@ class HomeGuard extends utils.Adapter {
     const list = [...found.values()];
     const values = {};
     for (const s of list) {
-      values[s.id] = (_a = await this.getForeignStateAsync(s.id)) == null ? void 0 : _a.val;
+      values[s.id] = (await this.getForeignStateAsync(s.id))?.val;
       await this.subscribeForeignStatesAsync(s.id);
     }
     this.sensorIds = new Set(list.map((s) => s.id));
@@ -958,7 +940,6 @@ class HomeGuard extends utils.Adapter {
    * Collects the presence states
    */
   async setupPresence() {
-    var _a;
     const c = this.config;
     const ids = /* @__PURE__ */ new Set();
     this.personOf.clear();
@@ -971,7 +952,7 @@ class HomeGuard extends utils.Adapter {
       (await this.enumStates(c.enumPresence)).forEach((id) => ids.add(id));
     }
     for (const row of c.presence || []) {
-      if (!(row == null ? void 0 : row.id)) {
+      if (!row?.id) {
         continue;
       }
       if (row.enabled === false) {
@@ -988,7 +969,7 @@ class HomeGuard extends utils.Adapter {
       if (!this.personOf.has(id)) {
         this.personOf.set(id, await this.personName(id));
       }
-      this.presenceVals.set(id, (0, import_alarm.isOpenValue)((_a = await this.getForeignStateAsync(id)) == null ? void 0 : _a.val));
+      this.presenceVals.set(id, (0, import_alarm.isOpenValue)((await this.getForeignStateAsync(id))?.val));
       await this.subscribeForeignStatesAsync(id);
     }
     await this.publishPresence();
@@ -1000,9 +981,8 @@ class HomeGuard extends utils.Adapter {
    * @param id state ID
    */
   async personName(id) {
-    var _a;
     const o = await this.getForeignObjectAsync(id);
-    const n = (_a = o == null ? void 0 : o.common) == null ? void 0 : _a.name;
+    const n = o?.common?.name;
     let name = typeof n === "object" && n ? n[this.T === (0, import_texts.texts)("de") ? "de" : "en"] || n.en : n || "";
     if (!name || name.includes(".") || /^(state|value|presence|present|on|val)$/i.test(name)) {
       name = id.split(".").pop() || id;
@@ -1050,7 +1030,6 @@ class HomeGuard extends utils.Adapter {
    * Collects the lamps of the presence simulation
    */
   async setupSimLamps() {
-    var _a, _b, _c, _d, _e, _f, _g, _h;
     const c = this.config;
     const lamps = /* @__PURE__ */ new Map();
     this.learnFrom.clear();
@@ -1062,14 +1041,14 @@ class HomeGuard extends utils.Adapter {
         [c.enumMorningLamps, "morning"]
       ]) {
         for (const id of await this.enumStates(enumId, "lamp")) {
-          const l = (_a = lamps.get(id)) != null ? _a : { name: await this.nameOf(id), roles: /* @__PURE__ */ new Set() };
+          const l = lamps.get(id) ?? { name: await this.nameOf(id), roles: /* @__PURE__ */ new Set() };
           l.roles.add(role);
           lamps.set(id, l);
         }
       }
     }
     for (const row of c.simLamps || []) {
-      if (!(row == null ? void 0 : row.id)) {
+      if (!row?.id) {
         continue;
       }
       if (row.enabled === false) {
@@ -1087,7 +1066,7 @@ class HomeGuard extends utils.Adapter {
     this.echoSim.clear();
     const echoWindows = /* @__PURE__ */ new Map();
     for (const row of c.echos || []) {
-      if (!(row == null ? void 0 : row.device) || row.enabled === false || !row.sim) {
+      if (!row?.device || row.enabled === false || !row.sim) {
         continue;
       }
       const id = `${row.device}.Player.currentState`;
@@ -1112,21 +1091,21 @@ class HomeGuard extends utils.Adapter {
           id,
           name: l.name,
           type,
-          valueOn: ((_b = l.row) == null ? void 0 : _b.valueOn) ? String(l.row.valueOn) : void 0,
-          valueOff: ((_c = l.row) == null ? void 0 : _c.valueOff) ? String(l.row.valueOff) : void 0,
-          learn: !!((_d = l.row) == null ? void 0 : _d.learnFrom) || this.echoSim.has(id) && !!((_e = this.echoSim.get(id)) == null ? void 0 : _e.learn),
-          ...type === "device" ? (_f = echoWindows.get(id)) != null ? _f : l.row ? deviceWindow(l.row) : {} : {}
+          valueOn: l.row?.valueOn ? String(l.row.valueOn) : void 0,
+          valueOff: l.row?.valueOff ? String(l.row.valueOff) : void 0,
+          learn: !!l.row?.learnFrom || this.echoSim.has(id) && !!this.echoSim.get(id)?.learn,
+          ...type === "device" ? echoWindows.get(id) ?? (l.row ? deviceWindow(l.row) : {}) : {}
         });
       }
     }
     for (const id of lamps.keys()) {
-      const v = (0, import_alarm.isOpenValue)((_g = await this.getForeignStateAsync(id)) == null ? void 0 : _g.val);
+      const v = (0, import_alarm.isOpenValue)((await this.getForeignStateAsync(id))?.val);
       this.simLampVals.set(id, v);
       this.confirmedVals.set(id, v);
       await this.subscribeForeignStatesAsync(id);
     }
     for (const src of this.learnFrom.keys()) {
-      this.learnFromVals.set(src, (0, import_alarm.isOpenValue)((_h = await this.getForeignStateAsync(src)) == null ? void 0 : _h.val));
+      this.learnFromVals.set(src, (0, import_alarm.isOpenValue)((await this.getForeignStateAsync(src))?.val));
       await this.subscribeForeignStatesAsync(src);
     }
   }
@@ -1140,7 +1119,7 @@ class HomeGuard extends utils.Adapter {
       (await this.enumStates(c.enumLamps, "lamp")).forEach((id) => ids.add(id));
     }
     for (const row of c.lamps || []) {
-      if ((row == null ? void 0 : row.id) && row.enabled !== false) {
+      if (row?.id && row.enabled !== false) {
         ids.add(row.id);
       }
     }
@@ -1156,9 +1135,8 @@ class HomeGuard extends utils.Adapter {
    * @param id state ID
    */
   async onOffValues(id) {
-    var _a;
     const o = await this.getForeignObjectAsync(id);
-    if (((_a = o == null ? void 0 : o.common) == null ? void 0 : _a.type) === "number") {
+    if (o?.common?.type === "number") {
       const max = o.common.max;
       return { on: typeof max === "number" ? max : 100, off: 0 };
     }
@@ -1174,9 +1152,8 @@ class HomeGuard extends utils.Adapter {
    * @param state new state
    */
   async onStateChange(id, state) {
-    var _a;
     if (!state) {
-      const s = this.sensorIds.has(id) ? (_a = this.alarm) == null ? void 0 : _a.getSensors().find((x) => x.id === id) : void 0;
+      const s = this.sensorIds.has(id) ? this.alarm?.getSensors().find((x) => x.id === id) : void 0;
       if (s && this.config.alarmEnabled) {
         this.alarm.lastSabotage = "";
         this.alarm.sensorChanged(id, null);
@@ -1418,9 +1395,8 @@ class HomeGuard extends utils.Adapter {
   async setModeChecked(mode, source) {
     const c = this.config;
     const refuse = async (why) => {
-      var _a;
       this.log.warn(why);
-      await this.setStateAsync("control.mode", ((_a = this.alarm) == null ? void 0 : _a.mode) || "off", true);
+      await this.setStateAsync("control.mode", this.alarm?.mode || "off", true);
     };
     if (!c.alarmEnabled) {
       return refuse("The alarm system is switched off in the settings");
@@ -1527,7 +1503,7 @@ class HomeGuard extends utils.Adapter {
    */
   async encryptCameraPasswords() {
     const cams = Array.isArray(this.config.cameras) ? this.config.cameras : [];
-    const plain = (r) => !!(r == null ? void 0 : r.password) && !String(r.password).startsWith(import_camera.PASSWORD_MARK);
+    const plain = (r) => !!r?.password && !String(r.password).startsWith(import_camera.PASSWORD_MARK);
     if (!cams.some(plain)) {
       return false;
     }
@@ -1553,7 +1529,7 @@ class HomeGuard extends utils.Adapter {
   camerasFor(sensorId, withAlways) {
     const row = (this.config.sensors || []).find((r) => r && r.id === sensorId && r.enabled !== false);
     const names = new Set(
-      String((row == null ? void 0 : row.camera) || "").split(",").map((t) => t.trim()).filter(Boolean)
+      String(row?.camera || "").split(",").map((t) => t.trim()).filter(Boolean)
     );
     return this.allCameras().filter((c) => names.has(String(c.name).trim()) || withAlways && c.always);
   }
@@ -1628,7 +1604,6 @@ class HomeGuard extends utils.Adapter {
    * @param rounds number of pictures per camera (0 = setting)
    */
   async tgAlarm(text, cams, rounds = 0) {
-    var _a;
     const c = this.config;
     const rows = this.telegramRows();
     const T = (0, import_telegram.tgTexts)(this.sysLang === "de" ? "de" : "en");
@@ -1654,7 +1629,7 @@ class HomeGuard extends utils.Adapter {
     }
     for (let i = 2; i <= n; i++) {
       await new Promise((resolve) => this.setTimeout(resolve, gap));
-      if (!((_a = this.alarm) == null ? void 0 : _a.status().alarm) && !this.test) {
+      if (!this.alarm?.status().alarm && !this.test) {
         return;
       }
       const shots = await this.snapshots(cams);
@@ -1667,7 +1642,6 @@ class HomeGuard extends utils.Adapter {
    * Telegram: watch the chats of the Telegram instances of the notification table (buttons, menu)
    */
   async setupTelegram() {
-    var _a;
     const c = this.config;
     const rows = this.telegramRows();
     const buttons = c.tgButtons !== false;
@@ -1689,7 +1663,7 @@ class HomeGuard extends utils.Adapter {
       this.tgInstances.add(inst);
       await this.subscribeForeignStatesAsync(`${inst}.communicate.request`);
       const tgObj = await this.getForeignObjectAsync(`system.adapter.${inst}`).catch(() => null);
-      if (c.pin && ((_a = tgObj == null ? void 0 : tgObj.native) == null ? void 0 : _a.storeRawRequest)) {
+      if (c.pin && tgObj?.native?.storeRawRequest) {
         this.log.info(
           `Note: ${inst} stores raw requests (communicate.requestRaw/botSendRaw). The PIN keypad in Telegram stays protected by random key codes; only whoever can read both raw states and their history could put the digits together. If you do not need the raw data, you can switch this option off in ${inst}.`
         );
@@ -1734,7 +1708,6 @@ class HomeGuard extends utils.Adapter {
    * @param val value of communicate.request ("[user]text")
    */
   async onTelegram(inst, val) {
-    var _a, _b, _c;
     const req = (0, import_telegram.parseRequest)(val);
     if (!req || !this.tg || !this.alarm) {
       return;
@@ -1745,7 +1718,7 @@ class HomeGuard extends utils.Adapter {
     if (!button && !menu) {
       return;
     }
-    const chatId = String((_b = (_a = await this.getForeignStateAsync(`${inst}.communicate.requestChatId`)) == null ? void 0 : _a.val) != null ? _b : "");
+    const chatId = String((await this.getForeignStateAsync(`${inst}.communicate.requestChatId`))?.val ?? "");
     if (!chatId) {
       return;
     }
@@ -1759,7 +1732,7 @@ class HomeGuard extends utils.Adapter {
       this.tg.sendPanel(inst, chatId);
       return;
     }
-    const msgId = Number((_c = await this.getForeignStateAsync(`${inst}.communicate.requestMessageId`)) == null ? void 0 : _c.val) || null;
+    const msgId = Number((await this.getForeignStateAsync(`${inst}.communicate.requestMessageId`))?.val) || null;
     await this.tg.onButton(inst, chatId, msgId, req.text, who);
   }
   /**
@@ -1943,7 +1916,6 @@ class HomeGuard extends utils.Adapter {
    * @param obj the message
    */
   async onMessage(obj) {
-    var _a;
     if (!obj || !obj.command) {
       return;
     }
@@ -1975,7 +1947,7 @@ class HomeGuard extends utils.Adapter {
           }
           const a = this.pinArm;
           await this.updateSimulation();
-          return reply({ ok: a ? a.ok : true, open: ((a == null ? void 0 : a.open) || []).map((x) => x.name), error: armError(a) });
+          return reply({ ok: a ? a.ok : true, open: (a?.open || []).map((x) => x.name), error: armError(a) });
         };
         if (c.pin && c.pinForArm) {
           return withPin();
@@ -2036,8 +2008,7 @@ class HomeGuard extends utils.Adapter {
       case "getEnums": {
         const enums = await this.getForeignObjectsAsync("enum.functions.*", "enum");
         const list = Object.entries(enums).filter(([id]) => id.split(".").length === 3).map(([id, o]) => {
-          var _a2;
-          const n = (_a2 = o.common) == null ? void 0 : _a2.name;
+          const n = o.common?.name;
           const name = typeof n === "object" ? n[this.sysLang] || n.en : n;
           return { value: id, label: `${name || id} (${id})` };
         });
@@ -2065,7 +2036,7 @@ class HomeGuard extends utils.Adapter {
         });
         let alive = false;
         for (const r of nm.rows) {
-          if ((_a = await this.getForeignStateAsync(`${r.id}.alive`)) == null ? void 0 : _a.val) {
+          if ((await this.getForeignStateAsync(`${r.id}.alive`))?.val) {
             alive = true;
           }
         }
@@ -2092,7 +2063,7 @@ class HomeGuard extends utils.Adapter {
       case "test": {
         const errors = [];
         for (const row of this.config.notify || []) {
-          if ((row == null ? void 0 : row.instance) && row.enabled !== false) {
+          if (row?.instance && row.enabled !== false) {
             await (0, import_messengers.sendToMessenger)(this, row, { title: "Home Guard", text: this.T.test, alert: true }).catch(
               (e) => errors.push(e.message)
             );
@@ -2135,11 +2106,9 @@ class HomeGuard extends utils.Adapter {
    * @returns the settings to fill in, and a text with the result
    */
   async wizardScan(form) {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _i;
     const tr = this.tr;
     const empty = (k) => {
-      var _a2;
-      const v = (_a2 = form[k]) != null ? _a2 : this.config[k];
+      const v = form[k] ?? this.config[k];
       return v === void 0 || v === null || v === "" || v === "undefined" || v === "null";
     };
     const out = {};
@@ -2151,12 +2120,12 @@ class HomeGuard extends utils.Adapter {
       if (id.split(".").length !== 3) {
         continue;
       }
-      const n = (_a = o.common) == null ? void 0 : _a.name;
+      const n = o.common?.name;
       const name = typeof n === "object" ? n[this.sysLang] || n.en : n;
       const roles = [];
       for (const sid of await this.enumStates(id)) {
         const so = await this.getForeignObjectAsync(sid);
-        roles.push(String(((_b = so == null ? void 0 : so.common) == null ? void 0 : _b.role) || ""));
+        roles.push(String(so?.common?.role || ""));
       }
       infos.push({ id, name: String(name || id.split(".").pop()), roles });
     }
@@ -2208,7 +2177,7 @@ class HomeGuard extends utils.Adapter {
       startkey: "system.adapter.",
       endkey: "system.adapter.\u9999"
     })).rows) {
-      instances[r.id.replace("system.adapter.", "")] = !!((_d = (_c = r.value) == null ? void 0 : _c.common) == null ? void 0 : _d.enabled);
+      instances[r.id.replace("system.adapter.", "")] = !!r.value?.common?.enabled;
     }
     const found = (0, import_finder.findSensors)({ objects, instances, ownAdapter: this.name, lang: this.sysLang });
     const rows = [...cfg("sensors") || []].filter((r) => r && r.id);
@@ -2223,9 +2192,9 @@ class HomeGuard extends utils.Adapter {
     ];
     const inEnums = /* @__PURE__ */ new Set();
     for (const [, enumKey, autoKey] of areas) {
-      const v = (_f = (_e = out[enumKey]) != null ? _e : form[enumKey]) != null ? _f : this.config[enumKey];
+      const v = out[enumKey] ?? form[enumKey] ?? this.config[enumKey];
       const enumId = typeof v === "string" && v !== "undefined" && v !== "null" ? v : "";
-      const useEnum = (_g = out[autoKey]) != null ? _g : cfg(autoKey);
+      const useEnum = out[autoKey] ?? cfg(autoKey);
       if (enumId && useEnum !== false) {
         (await this.enumStates(enumId)).forEach((id) => inEnums.add(id));
       }
@@ -2283,15 +2252,12 @@ class HomeGuard extends utils.Adapter {
     }
     if (empty("lockId")) {
       const lock = view.rows.find((r) => /^nuki[^.]*\.\d+\..*lockState$/i.test(r.id) && !/opener/i.test(r.id)) || view.rows.find(
-        (r) => {
-          var _a2, _b2;
-          return /^(value\.lock|switch\.lock(\.door)?|sensor\.lock)$/.test(String(((_b2 = (_a2 = r.value) == null ? void 0 : _a2.common) == null ? void 0 : _b2.role) || ""));
-        }
+        (r) => /^(value\.lock|switch\.lock(\.door)?|sensor\.lock)$/.test(String(r.value?.common?.role || ""))
       );
       if (lock) {
         out.lockEnabled = true;
         out.lockId = lock.id;
-        out.lockValues = ((_i = (_h = lock.value) == null ? void 0 : _h.common) == null ? void 0 : _i.type) === "number" ? "3,5,6" : "true";
+        out.lockValues = lock.value?.common?.type === "number" ? "3,5,6" : "true";
         lines.push(tr("Door lock: %s", lock.id));
       }
     }
@@ -2336,20 +2302,14 @@ class HomeGuard extends utils.Adapter {
       lines.push(tr("Speaker: %s", speaker));
     }
     const siren = view.rows.find(
-      (r) => {
-        var _a2, _b2, _c2, _d2;
-        return !r.id.startsWith(`${this.namespace}.`) && ((_b2 = (_a2 = r.value) == null ? void 0 : _a2.common) == null ? void 0 : _b2.write) !== false && (/^(switch\.alarm|switch\.siren|level\.siren)/.test(String(((_d2 = (_c2 = r.value) == null ? void 0 : _c2.common) == null ? void 0 : _d2.role) || "")) || /^(siren|sirene|alarm_?siren)$/i.test(r.id.split(".").pop() || ""));
-      }
+      (r) => !r.id.startsWith(`${this.namespace}.`) && r.value?.common?.write !== false && (/^(switch\.alarm|switch\.siren|level\.siren)/.test(String(r.value?.common?.role || "")) || /^(siren|sirene|alarm_?siren)$/i.test(r.id.split(".").pop() || ""))
     );
     if (siren && !(cfg("sirens") || []).some((r) => r && r.id)) {
       out.wizHasSiren = true;
       lines.push(tr("Siren: %s", siren.id));
     }
     const lux = view.rows.filter(
-      (r) => {
-        var _a2, _b2, _c2, _d2;
-        return ((_b2 = (_a2 = r.value) == null ? void 0 : _a2.common) == null ? void 0 : _b2.unit) === "lx" || ((_d2 = (_c2 = r.value) == null ? void 0 : _c2.common) == null ? void 0 : _d2.role) === "value.brightness";
-      }
+      (r) => r.value?.common?.unit === "lx" || r.value?.common?.role === "value.brightness"
     );
     if (lux.length && empty("simLuxId")) {
       out.wizHasLux = true;
@@ -2370,12 +2330,11 @@ class HomeGuard extends utils.Adapter {
    * @param form answers of the page (wizAlexa*, wizEcho*) and the current table (echos)
    */
   async wizardAlexa(form) {
-    var _a;
     const found = await this.echoList();
     const yes = (v) => v === true || v === "true";
     const val = (v, def) => v === void 0 || v === null || v === "" ? def : v;
     let rows = (Array.isArray(form.echos) ? form.echos : this.config.echos || []).filter(
-      (r) => r == null ? void 0 : r.device
+      (r) => r?.device
     );
     for (const e of found) {
       if (!rows.some((r) => r.device === e.value)) {
@@ -2384,7 +2343,7 @@ class HomeGuard extends utils.Adapter {
     }
     const alarm = yes(form.wizAlexaAlarm);
     const sim = yes(form.wizAlexaSim);
-    const simDevice = typeof form.wizEchoSimDevice === "string" && form.wizEchoSimDevice || ((_a = found.find((e) => e.player)) == null ? void 0 : _a.value) || "";
+    const simDevice = typeof form.wizEchoSimDevice === "string" && form.wizEchoSimDevice || found.find((e) => e.player)?.value || "";
     rows = rows.map((r) => {
       const out = { ...r, alarm };
       if (alarm) {
@@ -2434,8 +2393,7 @@ class HomeGuard extends utils.Adapter {
    * @param T texts of the language
    */
   src(s, T = this.T) {
-    var _a;
-    return T.via(s ? (_a = T.by[s]) != null ? _a : s : "");
+    return T.via(s ? T.by[s] ?? s : "");
   }
   /**
    * An event of the alarm: notifications, speech, actions, logbook
@@ -2444,12 +2402,8 @@ class HomeGuard extends utils.Adapter {
    * @param info details
    */
   async onAlarmEvent(e, info) {
-    var _a, _b, _c, _d, _e, _f;
     const c = this.config;
-    const names = (info.sensors || []).map((s) => {
-      var _a2;
-      return ((_a2 = this.alarm) == null ? void 0 : _a2.isUnknown(s.id)) ? `${s.name} (?)` : s.name;
-    }).join(", ");
+    const names = (info.sensors || []).map((s) => this.alarm?.isUnknown(s.id) ? `${s.name} (?)` : s.name).join(", ");
     if (e === "disarmed") {
       this.setArrived(true);
       this.startArrivedTimer();
@@ -2457,7 +2411,6 @@ class HomeGuard extends utils.Adapter {
       this.setArrived(false);
     }
     const textIn = (T) => {
-      var _a2, _b2, _c2, _d2, _e2, _f2;
       switch (e) {
         case "armedFull":
         case "armedPerimeter":
@@ -2475,11 +2428,11 @@ class HomeGuard extends utils.Adapter {
         case "openWarning":
           return info.bypass ? T.openBypass(this.modeName(info.mode, T), names) : T.openWarning(this.modeName(info.mode, T), names);
         case "entry":
-          return T.entry(((_a2 = info.sensor) == null ? void 0 : _a2.name) || "", num(c.entryDelay, 30));
+          return T.entry(info.sensor?.name || "", num(c.entryDelay, 30));
         case "alarm":
-          return info.panic ? T.panic(((_b2 = info.sensor) == null ? void 0 : _b2.name) || "") : T.alarm(((_c2 = info.sensor) == null ? void 0 : _c2.name) || "");
+          return info.panic ? T.panic(info.sensor?.name || "") : T.alarm(info.sensor?.name || "");
         case "alarmMore":
-          return T.alarmMore(((_d2 = info.sensor) == null ? void 0 : _d2.name) || "", this.nameList(info.triggered, T));
+          return T.alarmMore(info.sensor?.name || "", this.nameList(info.triggered, T));
         case "alarmEnd":
           return info.acked && info.mode && info.mode !== "off" ? T.alarmAcked(this.src(info.source, T), !!c.pin && !c.pinForAck) : T.alarmEnd(this.src(info.source, T));
         case "wrongPin":
@@ -2487,9 +2440,9 @@ class HomeGuard extends utils.Adapter {
         case "sabotage":
           return T.sabotage(names);
         case "hazard":
-          return T.hazard(((_e2 = info.sensor) == null ? void 0 : _e2.name) || "");
+          return T.hazard(info.sensor?.name || "");
         case "report":
-          return T.report(((_f2 = info.sensor) == null ? void 0 : _f2.name) || "");
+          return T.report(info.sensor?.name || "");
       }
       return "";
     };
@@ -2523,11 +2476,11 @@ class HomeGuard extends utils.Adapter {
       case "alarm":
         notify = c.notifyAlarm;
         speech = c.speechAlarm;
-        this.echoAlarmText = ((_b = (_a = info.triggered) == null ? void 0 : _a.length) != null ? _b : 0) > 1 ? this.T.alarm(this.nameList(info.triggered, this.T)) : text;
+        this.echoAlarmText = (info.triggered?.length ?? 0) > 1 ? this.T.alarm(this.nameList(info.triggered, this.T)) : text;
         if (this.alarm.status().alarm) {
           this.startRepeat(this.echoAlarmText);
         }
-        await this.setStateAsync("status.lastTrigger", ((_c = info.sensor) == null ? void 0 : _c.name) || "", true);
+        await this.setStateAsync("status.lastTrigger", info.sensor?.name || "", true);
         await this.setStateAsync("status.lastTriggerTime", Date.now(), true);
         if (c.notificationManager) {
           try {
@@ -2560,8 +2513,8 @@ class HomeGuard extends utils.Adapter {
         break;
       case "hazard":
         notify = c.notifyHazard !== false;
-        speech = ((_d = info.sensor) == null ? void 0 : _d.hazard) === "speech";
-        await this.setStateAsync("status.lastTrigger", ((_e = info.sensor) == null ? void 0 : _e.name) || "", true);
+        speech = info.sensor?.hazard === "speech";
+        await this.setStateAsync("status.lastTrigger", info.sensor?.name || "", true);
         await this.setStateAsync("status.lastTriggerTime", Date.now(), true);
         if (c.notificationManager) {
           try {
@@ -2579,7 +2532,7 @@ class HomeGuard extends utils.Adapter {
     this.log.info(textIn((0, import_texts.texts)("en")));
     if (notify) {
       const isAlarm = e === "alarm" || e === "alarmMore";
-      const cams = isAlarm && c.tgPhotos !== false ? this.camerasFor((_f = info.sensor) == null ? void 0 : _f.id, e === "alarm") : [];
+      const cams = isAlarm && c.tgPhotos !== false ? this.camerasFor(info.sensor?.id, e === "alarm") : [];
       const photos = cams.length > 0 && this.telegramRows().length > 0;
       this.notifyAll(text, false, isAlarm || e === "entry" || e === "sabotage" || e === "hazard", false, {
         buttons: isAlarm,
@@ -2645,7 +2598,7 @@ class HomeGuard extends utils.Adapter {
    */
   notifyAll(text, test = false, alert = false, quiet = false, opts = {}) {
     for (const row of this.config.notify || []) {
-      if (!(row == null ? void 0 : row.instance) || row.enabled === false) {
+      if (!row?.instance || row.enabled === false) {
         continue;
       }
       if ((0, import_messengers.adapterOf)(row.instance) === "telegram") {
@@ -2694,7 +2647,7 @@ class HomeGuard extends utils.Adapter {
    * @param v text
    */
   parseValue(v) {
-    const s = String(v != null ? v : "").trim();
+    const s = String(v ?? "").trim();
     if (s === "true") {
       return true;
     }
@@ -2713,7 +2666,7 @@ class HomeGuard extends utils.Adapter {
    */
   async runActions(e) {
     for (const a of this.config.actions || []) {
-      if (!(a == null ? void 0 : a.id) || a.enabled === false) {
+      if (!a?.id || a.enabled === false) {
         continue;
       }
       const match = a.event === e || a.event === "armed" && (e === "armedFull" || e === "armedPerimeter" || e === "armedNight");
@@ -2735,7 +2688,6 @@ class HomeGuard extends utils.Adapter {
    * @param on on or off
    */
   async setOutputs(on) {
-    var _a, _b;
     const c = this.config;
     if (on === this.outputsOn) {
       return;
@@ -2760,7 +2712,7 @@ class HomeGuard extends utils.Adapter {
           return;
         }
         try {
-          const prev = (_b = (_a = await this.getForeignStateAsync(l.id)) == null ? void 0 : _a.val) != null ? _b : l.off;
+          const prev = (await this.getForeignStateAsync(l.id))?.val ?? l.off;
           if (!current()) {
             return;
           }
@@ -2820,16 +2772,15 @@ class HomeGuard extends utils.Adapter {
    * @param current still the current switch of the outputs (stops a slow "on" overtaken by "off")
    */
   async sirens(on, current = () => true) {
-    var _a;
     for (const t of this.sirenTimers) {
       if (t) {
         this.clearTimeout(t);
       }
     }
     this.sirenTimers = [];
-    const mode = ((_a = this.alarm) == null ? void 0 : _a.mode) || "off";
+    const mode = this.alarm?.mode || "off";
     for (const s of this.config.sirens || []) {
-      if (!(s == null ? void 0 : s.id) || s.enabled === false) {
+      if (!s?.id || s.enabled === false) {
         continue;
       }
       if (on && !current()) {
@@ -2893,7 +2844,6 @@ class HomeGuard extends utils.Adapter {
    * @param msg parts to test: notify, speech, lamps, sirens, actions (booleans) and duration (s)
    */
   async runTest(msg) {
-    var _a, _b, _c, _d;
     const c = this.config;
     const T = this.T;
     await this.endTest();
@@ -2901,9 +2851,9 @@ class HomeGuard extends utils.Adapter {
     const duration = Math.min(300, Math.max(5, num(msg.duration, 15)));
     const text = `${T.testPrefix}${T.alarm(T.testTrigger)}`;
     const done = [];
-    const sirenCount = (c.sirens || []).filter((x) => (x == null ? void 0 : x.id) && x.enabled !== false).length + this.alarmEchos().length;
-    const actionCount = (c.actions || []).filter((a) => (a == null ? void 0 : a.id) && a.enabled !== false && a.event === "alarm").length;
-    const anything = on("notify", true) && (c.notify || []).some((r) => (r == null ? void 0 : r.instance) && r.enabled !== false) || on("speech", true) && !!c.speechId || on("lamps", true) && this.lampOuts.length > 0 || on("sirens", false) && sirenCount > 0 || on("actions", false) && actionCount > 0;
+    const sirenCount = (c.sirens || []).filter((x) => x?.id && x.enabled !== false).length + this.alarmEchos().length;
+    const actionCount = (c.actions || []).filter((a) => a?.id && a.enabled !== false && a.event === "alarm").length;
+    const anything = on("notify", true) && (c.notify || []).some((r) => r?.instance && r.enabled !== false) || on("speech", true) && !!c.speechId || on("lamps", true) && this.lampOuts.length > 0 || on("sirens", false) && sirenCount > 0 || on("actions", false) && actionCount > 0;
     if (!anything) {
       return { result: this.tr("Nothing to test \u2013 nothing is set up for the ticked parts") };
     }
@@ -2912,7 +2862,7 @@ class HomeGuard extends utils.Adapter {
     this.log.debug(
       `Test alarm: notify=${on("notify", true)} speech=${on("speech", true)} lamps=${on("lamps", true)} sirens=${on("sirens", false)} actions=${on("actions", false)}`
     );
-    if (on("notify", true) && (c.notify || []).some((r) => (r == null ? void 0 : r.instance) && r.enabled !== false)) {
+    if (on("notify", true) && (c.notify || []).some((r) => r?.instance && r.enabled !== false)) {
       const cams = c.tgPhotos !== false ? this.allCameras() : [];
       const photos = cams.length > 0 && this.telegramRows().length > 0;
       this.notifyAll(text, false, true, false, { buttons: true, skipTelegram: photos });
@@ -2948,7 +2898,7 @@ class HomeGuard extends utils.Adapter {
           return aborted;
         }
         try {
-          const prev = (_b = (_a = await this.getForeignStateAsync(l.id)) == null ? void 0 : _a.val) != null ? _b : l.off;
+          const prev = (await this.getForeignStateAsync(l.id))?.val ?? l.off;
           if (!alive()) {
             return aborted;
           }
@@ -2990,8 +2940,8 @@ class HomeGuard extends utils.Adapter {
     }
     if (on("actions", false) && actionCount) {
       for (const a of c.actions || []) {
-        if ((a == null ? void 0 : a.id) && a.enabled !== false && a.event === "alarm" && !test.actionPrev.has(a.id)) {
-          const prev = (_d = (_c = await this.getForeignStateAsync(a.id).catch(() => null)) == null ? void 0 : _c.val) != null ? _d : null;
+        if (a?.id && a.enabled !== false && a.event === "alarm" && !test.actionPrev.has(a.id)) {
+          const prev = (await this.getForeignStateAsync(a.id).catch(() => null))?.val ?? null;
           test.actionPrev.set(a.id, prev);
           this.log.debug(`Test alarm: action ${a.id} = ${a.value} (before ${JSON.stringify(prev)})`);
         }
@@ -3044,7 +2994,7 @@ class HomeGuard extends utils.Adapter {
     }
     if (test.actions && (byAlarm || !this.outputsOn)) {
       const endIds = new Set(
-        (this.config.actions || []).filter((a) => (a == null ? void 0 : a.id) && a.enabled !== false && a.event === "alarmEnd").map((a) => a.id)
+        (this.config.actions || []).filter((a) => a?.id && a.enabled !== false && a.event === "alarmEnd").map((a) => a.id)
       );
       await this.runActions("alarmEnd");
       for (const [id, prev] of test.actionPrev) {
@@ -3141,12 +3091,11 @@ class HomeGuard extends utils.Adapter {
   // ======================================================================
   /** should the simulation run now? */
   simWanted() {
-    var _a;
     const c = this.config;
     if (!c.simEnabled || !this.simLamps.length) {
       return false;
     }
-    const st = (_a = this.alarm) == null ? void 0 : _a.status();
+    const st = this.alarm?.status();
     const armedFull = !!st && st.mode === "full" && st.phase !== "disarmed";
     const away = this.presenceIds.length > 0 && !this.someoneHome() && !this.arrived;
     switch (c.simCoupling) {
@@ -3415,7 +3364,7 @@ class HomeGuard extends utils.Adapter {
     }
     const { on: vOn, off } = await this.onOffValues(id);
     const lamp = this.simLamps.find((l) => l.id === id);
-    const own = on ? lamp == null ? void 0 : lamp.valueOn : lamp == null ? void 0 : lamp.valueOff;
+    const own = on ? lamp?.valueOn : lamp?.valueOff;
     await this.setForeignStateAsync(id, own ? this.parseValue(own) : on ? vOn : off, false);
   }
   // ======================================================================
@@ -3454,7 +3403,7 @@ class HomeGuard extends utils.Adapter {
   }
   /** Echos used on alarm */
   alarmEchos() {
-    return (this.config.echos || []).filter((r) => (r == null ? void 0 : r.device) && r.enabled !== false && r.alarm);
+    return (this.config.echos || []).filter((r) => r?.device && r.enabled !== false && r.alarm);
   }
   /**
    * Alarm on the Echos: volume, sound and (optionally) the alarm text, repeated while the alarm runs
@@ -3494,7 +3443,7 @@ class HomeGuard extends utils.Adapter {
     for (const r of echos) {
       if (!this.echoVolBefore.has(r.device)) {
         const st = await this.getForeignStateAsync(`${r.device}.Player.volume`).catch(() => null);
-        const before = Number(st == null ? void 0 : st.val);
+        const before = Number(st?.val);
         if (st && st.val !== null && Number.isFinite(before)) {
           this.echoVolBefore.set(r.device, before);
         }
@@ -3537,13 +3486,12 @@ class HomeGuard extends utils.Adapter {
    * @returns sound id for alexa-remote, '' = none
    */
   async echoSoundFor(device, choice) {
-    var _a, _b;
-    const wanted = (_a = ECHO_SOUNDS[choice != null ? choice : "siren"]) != null ? _a : "";
+    const wanted = ECHO_SOUNDS[choice ?? "siren"] ?? "";
     if (!wanted) {
       return "";
     }
     const obj = await this.getForeignObjectAsync(`${device}.Commands.sound`).catch(() => null);
-    const states = (_b = obj == null ? void 0 : obj.common) == null ? void 0 : _b.states;
+    const states = obj?.common?.states;
     const offered = states && typeof states === "object" && !Array.isArray(states) ? Object.keys(states) : [];
     if (!offered.length || offered.includes(wanted)) {
       return wanted;
@@ -3604,12 +3552,11 @@ class HomeGuard extends utils.Adapter {
    * @param own own name from the table
    */
   async echoName(device, own) {
-    var _a;
     if (own) {
       return own;
     }
     const obj = await this.getForeignObjectAsync(device).catch(() => null);
-    const n = (_a = obj == null ? void 0 : obj.common) == null ? void 0 : _a.name;
+    const n = obj?.common?.name;
     const name = typeof n === "object" ? n[this.sysLang] || n.en : n;
     return name || device;
   }
@@ -3621,12 +3568,11 @@ class HomeGuard extends utils.Adapter {
    * @returns result or error for the settings page
    */
   async echoTest(msg) {
-    var _a, _b, _c, _d, _e, _f;
     const device = typeof msg.device === "string" ? msg.device : "";
     if (!/^alexa2\.\d+\.Echo-Devices\.[^.]+$/.test(device)) {
       return { error: this.tr("Choose an Echo first") };
     }
-    const row = (this.config.echos || []).find((r) => (r == null ? void 0 : r.device) === device);
+    const row = (this.config.echos || []).find((r) => r?.device === device);
     const pick = (k) => {
       const v = msg[k];
       if (typeof v === "boolean" || typeof v === "number") {
@@ -3635,10 +3581,10 @@ class HomeGuard extends utils.Adapter {
       return typeof v === "string" && v !== "" && v !== "undefined" && v !== "null" ? v : void 0;
     };
     const settings = {
-      alarmVolume: (_b = (_a = pick("volume")) != null ? _a : row == null ? void 0 : row.alarmVolume) != null ? _b : 100,
-      alarmText: ((_d = pick("text")) != null ? _d : String((_c = row == null ? void 0 : row.alarmText) != null ? _c : true)) !== "false"
+      alarmVolume: pick("volume") ?? row?.alarmVolume ?? 100,
+      alarmText: (pick("text") ?? String(row?.alarmText ?? true)) !== "false"
     };
-    const sound = await this.echoSoundFor(device, (_f = (_e = pick("sound")) != null ? _e : row == null ? void 0 : row.alarmSound) != null ? _f : "siren");
+    const sound = await this.echoSoundFor(device, pick("sound") ?? row?.alarmSound ?? "siren");
     const st = await this.getForeignStateAsync(`${device}.Player.volume`).catch(() => null);
     const before = st && st.val !== null && Number.isFinite(Number(st.val)) ? Number(st.val) : void 0;
     const nodes = this.echoAlarmNodes(settings, this.tr("Home Guard test"), sound);
@@ -3653,7 +3599,7 @@ class HomeGuard extends utils.Adapter {
         (this.echoRoundSecs(nodes) + 5) * 1e3
       );
     }
-    const name = await this.echoName(device, row == null ? void 0 : row.name);
+    const name = await this.echoName(device, row?.name);
     return { result: this.tr("Sent to %s \u2013 the sound should play in a few seconds", name) };
   }
   /**
@@ -3662,7 +3608,7 @@ class HomeGuard extends utils.Adapter {
   async echoTestList() {
     const out = [];
     for (const r of this.config.echos || []) {
-      if (!(r == null ? void 0 : r.device) || r.enabled === false) {
+      if (!r?.device || r.enabled === false) {
         continue;
       }
       const name = await this.echoName(r.device, r.name);
@@ -3712,7 +3658,6 @@ class HomeGuard extends utils.Adapter {
    * @returns value = device object, label = name (with a note when it can only speak)
    */
   async echoList() {
-    var _a, _b;
     const out = [];
     const devs = await this.getObjectViewAsync("system", "device", {
       startkey: "alexa2.",
@@ -3727,11 +3672,11 @@ class HomeGuard extends utils.Adapter {
         continue;
       }
       const kind = await this.getForeignStateAsync(`${r.id}.Info.deviceTypeString`);
-      if (String((kind == null ? void 0 : kind.val) || "") === "Apps") {
+      if (String(kind?.val || "") === "Apps") {
         continue;
       }
       const player = !!await this.getForeignObjectAsync(`${r.id}.Player.currentState`);
-      const n = (_b = (_a = r.value) == null ? void 0 : _a.common) == null ? void 0 : _b.name;
+      const n = r.value?.common?.name;
       const name = String(
         (typeof n === "object" ? n[this.sysLang] || n.en : n) || r.id
       );
@@ -3747,10 +3692,7 @@ class HomeGuard extends utils.Adapter {
    * @param next next step
    */
   async publishSim(active, plan, next) {
-    const name = (id) => {
-      var _a;
-      return ((_a = this.simLamps.find((l) => l.id === id)) == null ? void 0 : _a.name) || id;
-    };
+    const name = (id) => this.simLamps.find((l) => l.id === id)?.name || id;
     const fmt = (ts) => new Date(ts).toLocaleTimeString(this.T === (0, import_texts.texts)("de") ? "de-DE" : "en-GB", {
       hour: "2-digit",
       minute: "2-digit"

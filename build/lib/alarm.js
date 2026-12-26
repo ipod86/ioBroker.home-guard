@@ -89,6 +89,8 @@ class AlarmEngine {
     this.host = host;
     this.opts = opts;
   }
+  host;
+  opts;
   mode = "off";
   phase = "disarmed";
   sensors = /* @__PURE__ */ new Map();
