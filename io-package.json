@@ -5,7 +5,7 @@
     "news": {
       "0.8.0": {
         "en": "added: option – presence also ends the entry delay and a running burglary alarm\nfixed: full protection stayed armed after a restart while somebody was already at home\nhint in the log and the README about the raw data option of the Telegram adapter",
-        "de": "hinzugefügt: Option — Präsenz beendet auch Einlassverzögerung und Einbruchsalarm\nbehoben: Vollschutz blieb auch nach einem Neustart aktiv, wenn jemand zu Hause war\nHinweis im Log und in der README zur Rohdatenoption des Telegram-Adapters",
+        "de": "neu: Option – Anwesenheit beendet auch die Eingangsverzögerung und einen laufenden Einbruchalarm\nbehoben: Vollschutz blieb nach einem Neustart scharf, obwohl schon jemand zu Hause war\nHinweis im Log und in der README zur Rohdaten-Option des Telegram-Adapters",
         "ru": "добавлено: опция — присутствие также прекращает задержку входа и срабатывает охранная сигнализация\nисправлено: полная защита оставалась вооруженной после перезапуска, пока кто-то уже был дома\nподсказка в журнале и README о опции необработанных данных адаптера Telegram",
         "pt": "adição: opção — a presença também encerra o atraso de entrada e o alarme\nfixo: a proteção total permaneceu ativa após o reinício e alguém já estava em casa\ndica no log e no README sobre a opção raw data do adaptador Telegram",
         "nl": "toegevoegd: optie — aanwezigheid maakt ook een einde aan de toegangsvertraging en een brandend inbraakalarm\nOpgelost: volledige beveiliging bleef ingeschakeld na een herstart terwijl er al iemand thuis was\nhint in het logboek en de README over de optie voor onbewerkte gegevens van de Telegram-adapter",
