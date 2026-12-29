@@ -618,5 +618,7 @@
 	"Operate the alarm system in the Telegram chat too (key word opens the panel)": "Керувати сигналізацією і в чаті Telegram (ключове слово відкриває панель)",
 	"I have cameras – send a picture with the alarm": "У мене є камери – надсилати знімок під час тривоги",
 	"A camera only for some sensors? Go back to the page with the sensor table and choose it in the column \"Camera\" – it appears as soon as a camera is entered here. Or tick \"every alarm\".": "Камера лише для деяких датчиків? Поверніться на сторінку з таблицею датчиків і оберіть її у стовпці «Камера» – він з'явиться, щойно тут буде введено камеру. Або позначте «кожна тривога».",
-	"Note: a camera is entered, but no sensor uses it and \"every alarm\" is not ticked – it never sends a picture. → page \"Alarm system: messages\" or the sensor table": "Примітка: камеру введено, але жоден датчик її не використовує і «кожна тривога» не позначено – вона ніколи не надішле знімок. → сторінка «Сигналізація: повідомлення» або таблиця датчиків"
+	"Note: a camera is entered, but no sensor uses it and \"every alarm\" is not ticked – it never sends a picture. → page \"Alarm system: messages\" or the sensor table": "Примітка: камеру введено, але жоден датчик її не використовує і «кожна тривога» не позначено – вона ніколи не надішле знімок. → сторінка «Сигналізація: повідомлення» або таблиця датчиків",
+	"Also during the entry delay and a running burglary alarm": "Також під час затримки на вхід і при активній тривозі про проникнення",
+	"Not for smoke, water or gas detectors and not for the panic button.": "Не для датчиків диму, води чи газу і не для тривожної кнопки."
 }

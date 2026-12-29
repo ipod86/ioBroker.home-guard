@@ -618,5 +618,7 @@
 	"Operate the alarm system in the Telegram chat too (key word opens the panel)": "Obsługuj alarm także w czacie Telegram (słowo kluczowe otwiera panel)",
 	"I have cameras – send a picture with the alarm": "Mam kamery – wysyłaj zdjęcie przy alarmie",
 	"A camera only for some sensors? Go back to the page with the sensor table and choose it in the column \"Camera\" – it appears as soon as a camera is entered here. Or tick \"every alarm\".": "Kamera tylko dla niektórych czujników? Wróć do strony z tabelą czujników i wybierz ją w kolumnie „Kamera” – pojawi się, gdy tylko wpiszesz tu kamerę. Albo zaznacz „każdy alarm”.",
-	"Note: a camera is entered, but no sensor uses it and \"every alarm\" is not ticked – it never sends a picture. → page \"Alarm system: messages\" or the sensor table": "Uwaga: wpisano kamerę, ale żaden czujnik jej nie używa i „każdy alarm” nie jest zaznaczony – nigdy nie wyśle zdjęcia. → strona „System alarmowy: wiadomości” lub tabela czujników"
+	"Note: a camera is entered, but no sensor uses it and \"every alarm\" is not ticked – it never sends a picture. → page \"Alarm system: messages\" or the sensor table": "Uwaga: wpisano kamerę, ale żaden czujnik jej nie używa i „każdy alarm” nie jest zaznaczony – nigdy nie wyśle zdjęcia. → strona „System alarmowy: wiadomości” lub tabela czujników",
+	"Also during the entry delay and a running burglary alarm": "Również podczas opóźnienia wejścia i trwającego alarmu włamaniowego",
+	"Not for smoke, water or gas detectors and not for the panic button.": "Nie dotyczy czujek dymu, wody lub gazu ani przycisku napadowego."
 }

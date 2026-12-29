@@ -216,6 +216,7 @@
     "presence": [],
     "presenceArm": "off",
     "presenceDisarm": true,
+    "presenceDisarmAlarm": false,
     "afterDisarm": "untilArm",
     "afterDisarmMin": 30,
     "notify": [],

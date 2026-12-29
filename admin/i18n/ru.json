@@ -618,5 +618,7 @@
 	"Operate the alarm system in the Telegram chat too (key word opens the panel)": "Управлять сигнализацией и в чате Telegram (ключевое слово открывает панель)",
 	"I have cameras – send a picture with the alarm": "У меня есть камеры – отправлять снимок при тревоге",
 	"A camera only for some sensors? Go back to the page with the sensor table and choose it in the column \"Camera\" – it appears as soon as a camera is entered here. Or tick \"every alarm\".": "Камера только для некоторых датчиков? Вернитесь на страницу с таблицей датчиков и выберите её в столбце «Камера» – он появится, как только здесь будет введена камера. Или отметьте «каждая тревога».",
-	"Note: a camera is entered, but no sensor uses it and \"every alarm\" is not ticked – it never sends a picture. → page \"Alarm system: messages\" or the sensor table": "Примечание: камера введена, но ни один датчик её не использует и «каждая тревога» не отмечена – она никогда не отправит снимок. → страница «Сигнализация: сообщения» или таблица датчиков"
+	"Note: a camera is entered, but no sensor uses it and \"every alarm\" is not ticked – it never sends a picture. → page \"Alarm system: messages\" or the sensor table": "Примечание: камера введена, но ни один датчик её не использует и «каждая тревога» не отмечена – она никогда не отправит снимок. → страница «Сигнализация: сообщения» или таблица датчиков",
+	"Also during the entry delay and a running burglary alarm": "Также во время задержки на вход и при активной тревоге о взломе",
+	"Not for smoke, water or gas detectors and not for the panic button.": "Не для датчиков дыма, воды или газа и не для тревожной кнопки."
 }

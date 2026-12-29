@@ -618,5 +618,7 @@
 	"Operate the alarm system in the Telegram chat too (key word opens the panel)": "Het alarmsysteem ook in de Telegram-chat bedienen (een trefwoord opent het paneel)",
 	"I have cameras – send a picture with the alarm": "Ik heb camera's – stuur bij alarm een beeld",
 	"A camera only for some sensors? Go back to the page with the sensor table and choose it in the column \"Camera\" – it appears as soon as a camera is entered here. Or tick \"every alarm\".": "Een camera alleen voor bepaalde sensoren? Ga terug naar de pagina met de sensortabel en kies hem in de kolom \"Camera\" – die verschijnt zodra hier een camera is ingevuld. Of vink \"elk alarm\" aan.",
-	"Note: a camera is entered, but no sensor uses it and \"every alarm\" is not ticked – it never sends a picture. → page \"Alarm system: messages\" or the sensor table": "Let op: er is een camera ingevuld, maar geen sensor gebruikt hem en \"elk alarm\" is niet aangevinkt – hij stuurt nooit een beeld. → pagina \"Alarmsysteem: meldingen\" of de sensortabel"
+	"Note: a camera is entered, but no sensor uses it and \"every alarm\" is not ticked – it never sends a picture. → page \"Alarm system: messages\" or the sensor table": "Let op: er is een camera ingevuld, maar geen sensor gebruikt hem en \"elk alarm\" is niet aangevinkt – hij stuurt nooit een beeld. → pagina \"Alarmsysteem: meldingen\" of de sensortabel",
+	"Also during the entry delay and a running burglary alarm": "Ook tijdens de ingangsvertraging en bij een lopend inbraakalarm",
+	"Not for smoke, water or gas detectors and not for the panic button.": "Niet voor rook-, water- of gasmelders en niet voor de paniekknop."
 }

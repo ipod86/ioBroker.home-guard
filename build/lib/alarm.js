@@ -119,6 +119,8 @@ class AlarmEngine {
   lastTrigger = "";
   lastTriggerTime = 0;
   alarmActive = false;
+  /** the running alarm was (also) started by a danger detector or the panic button (24 h circuit) */
+  dangerAlarm = false;
   /** alarm acknowledged while armed: the same incident - a further sensor alarms at once, without entry delay */
   afterAck = false;
   /** sensors that triggered during the running alarm (ids and names, the first one first) */
@@ -528,6 +530,7 @@ class AlarmEngine {
     this.armingMode = mode;
     this.phase = "alarm";
     this.alarmActive = true;
+    this.dangerAlarm = mode === "off";
     this.lastTrigger = trigger;
     this.lastTriggerTime = this.host.now();
     this.publish();
@@ -556,6 +559,10 @@ class AlarmEngine {
       this.alarmIds.clear();
       this.alarmNames = [];
       this.phaseBeforeAlarm = this.phase;
+      this.dangerAlarm = false;
+    }
+    if (s.circuit === "24h") {
+      this.dangerAlarm = true;
     }
     if (!this.alarmIds.has(s.id)) {
       this.alarmIds.add(s.id);
@@ -647,6 +654,16 @@ class AlarmEngine {
     return true;
   }
   /**
+   * An entry delay or a burglary alarm is running that a person coming home may end - never an alarm of a
+   * danger detector (smoke, water, gas) or of the panic button
+   */
+  presenceMayEnd() {
+    if (this.phase === "entry") {
+      return true;
+    }
+    return this.phase === "alarm" && this.alarmActive && !this.dangerAlarm;
+  }
+  /**
    * Disarms and ends a running alarm
    *
    * @param source who disarmed
@@ -657,6 +674,7 @@ class AlarmEngine {
     this.clearTimers();
     this.stopOutputs();
     this.alarmActive = false;
+    this.dangerAlarm = false;
     this.afterAck = false;
     this.mode = "off";
     this.armingMode = "off";

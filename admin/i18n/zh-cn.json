@@ -618,5 +618,7 @@
 	"Operate the alarm system in the Telegram chat too (key word opens the panel)": "也在 Telegram 聊天中操作报警系统（关键词打开面板）",
 	"I have cameras – send a picture with the alarm": "我有摄像头 – 报警时发送图片",
 	"A camera only for some sensors? Go back to the page with the sensor table and choose it in the column \"Camera\" – it appears as soon as a camera is entered here. Or tick \"every alarm\".": "摄像头只用于部分传感器？返回传感器表格页面，在“摄像头”列中选择 – 只要在此处输入了摄像头，该列就会出现。或者勾选“每次报警”。",
-	"Note: a camera is entered, but no sensor uses it and \"every alarm\" is not ticked – it never sends a picture. → page \"Alarm system: messages\" or the sensor table": "提示：已输入摄像头，但没有传感器使用它，也未勾选“每次报警” – 它永远不会发送图片。→ 页面“报警系统：消息”或传感器表格"
+	"Note: a camera is entered, but no sensor uses it and \"every alarm\" is not ticked – it never sends a picture. → page \"Alarm system: messages\" or the sensor table": "提示：已输入摄像头，但没有传感器使用它，也未勾选“每次报警” – 它永远不会发送图片。→ 页面“报警系统：消息”或传感器表格",
+	"Also during the entry delay and a running burglary alarm": "在进入延时和入侵报警进行中时也生效",
+	"Not for smoke, water or gas detectors and not for the panic button.": "不适用于烟雾、水浸或燃气探测器，也不适用于紧急按钮。"
 }

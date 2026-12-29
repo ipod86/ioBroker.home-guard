@@ -2093,6 +2093,17 @@
 							"xl": 4,
 							"hidden": "!(data.alarmEnabled) || (!data.presenceEnabled)"
 						},
+						"presenceDisarmAlarm": {
+							"type": "checkbox",
+							"label": "Also during the entry delay and a running burglary alarm",
+							"xs": 12,
+							"sm": 12,
+							"md": 6,
+							"lg": 4,
+							"xl": 4,
+							"hidden": "!(data.alarmEnabled) || (!data.presenceEnabled) || !data.presenceDisarm",
+							"help": "Not for smoke, water or gas detectors and not for the panic button."
+						},
 						"afterDisarm": {
 							"type": "select",
 							"label": "After disarming without presence",
@@ -6151,6 +6162,17 @@
 					"lg": 4,
 					"xl": 4,
 					"hidden": "!data.presenceEnabled || !data.alarmEnabled"
+				},
+				"presenceDisarmAlarm": {
+					"type": "checkbox",
+					"label": "Also during the entry delay and a running burglary alarm",
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4,
+					"hidden": "!data.presenceEnabled || !data.alarmEnabled || !data.presenceDisarm",
+					"help": "Not for smoke, water or gas detectors and not for the panic button."
 				},
 				"afterDisarm": {
 					"type": "select",

@@ -201,6 +201,8 @@ declare global {
 			presence: IdRow[];
 			presenceArm: 'off' | 'full' | 'perimeter';
 			presenceDisarm: boolean;
+			/** presence ends an entry delay or a running burglary alarm too (never a danger or panic alarm) */
+			presenceDisarmAlarm: boolean;
 			/** after disarming: simulation off until armed/leaving, or for some minutes, or re-arm after some minutes when nobody is at home */
 			afterDisarm?: 'untilArm' | 'simAfter' | 'rearmAfter';
 			/** minutes for afterDisarm "simAfter" / "rearmAfter" */

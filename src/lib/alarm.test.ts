@@ -299,6 +299,44 @@ describe('AlarmEngine', () => {
 		expect(refuse.status().readyFull).to.equal(false);
 	});
 
+	it('presence may end the entry delay and a burglary alarm, never a danger or panic alarm', () => {
+		const t = setup({ exitDelayFull: 0 });
+		expect(t.engine.presenceMayEnd()).to.equal(false); // disarmed
+		t.engine.arm('full', 'state');
+		expect(t.engine.presenceMayEnd()).to.equal(false); // armed: the normal presence disarm handles this
+		t.engine.sensorChanged('door', true);
+		expect(t.status().phase).to.equal('entry');
+		expect(t.engine.presenceMayEnd()).to.equal(true);
+		t.tick(31);
+		expect(t.status().phase).to.equal('alarm');
+		expect(t.engine.presenceMayEnd()).to.equal(true);
+		t.engine.disarm('presence');
+		expect(t.events).to.include('alarmEnd');
+		expect(t.outputs).to.deep.equal([true, false]);
+		expect(t.engine.presenceMayEnd()).to.equal(false);
+
+		// smoke detector during a burglary alarm: the danger keeps the alarm
+		t.engine.arm('full', 'state');
+		t.engine.sensorChanged('win', true);
+		expect(t.engine.presenceMayEnd()).to.equal(true);
+		t.engine.sensorChanged('smoke', true);
+		expect(t.engine.presenceMayEnd()).to.equal(false);
+		t.engine.disarm('pin');
+
+		// panic button
+		t.engine.arm('full', 'state');
+		t.engine.panic('Panik-Taste');
+		expect(t.engine.presenceMayEnd()).to.equal(false);
+		t.engine.disarm('pin');
+
+		// after a restart: a burglary alarm (armed mode) may end, a 24 h alarm (mode off) not
+		t.engine.restoreAlarm('full', 'Garagentor');
+		expect(t.engine.presenceMayEnd()).to.equal(true);
+		t.engine.disarm('pin');
+		t.engine.restoreAlarm('off', 'Rauchmelder');
+		expect(t.engine.presenceMayEnd()).to.equal(false);
+	});
+
 	it('24 h sensor triggers even when disarmed; panic too', () => {
 		const t = setup();
 		t.engine.sensorChanged('smoke', true);

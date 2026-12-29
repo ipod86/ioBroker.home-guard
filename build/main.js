@@ -1904,6 +1904,11 @@ class HomeGuard extends utils.Adapter {
     const presPhase = this.alarm.status().phase;
     if (c.alarmEnabled && isHome && c.presenceDisarm && this.alarm.mode === "full" && (presPhase === "armed" || presPhase === "arming")) {
       this.alarm.disarm("presence");
+    } else if (c.alarmEnabled && isHome && c.presenceDisarm && c.presenceDisarmAlarm && this.alarm.mode === "full" && this.alarm.presenceMayEnd()) {
+      this.log.info(
+        `Somebody came home during the ${presPhase === "entry" ? "entry delay" : "alarm"} \u2013 disarming`
+      );
+      this.alarm.disarm("presence");
     }
     await this.updateSimulation();
   }
