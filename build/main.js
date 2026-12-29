@@ -391,6 +391,9 @@ class HomeGuard extends utils.Adapter {
     } else {
       await this.publishAlarm(this.alarm.status());
     }
+    if (this.presenceIds.length && this.autoArm && this.someoneHome() && this.presenceDisarm(false)) {
+      this.log.info("Somebody is at home after the start \u2013 full protection disarmed");
+    }
     if (c.alarmEnabled) {
       this.alarm.checkAfterStart();
     }
@@ -1901,16 +1904,34 @@ class HomeGuard extends utils.Adapter {
     if (c.alarmEnabled && !isHome && c.presenceArm && c.presenceArm !== "off" && this.alarm.mode === "off") {
       this.alarm.arm(c.presenceArm, "presence");
     }
-    const presPhase = this.alarm.status().phase;
-    if (c.alarmEnabled && isHome && c.presenceDisarm && this.alarm.mode === "full" && (presPhase === "armed" || presPhase === "arming")) {
-      this.alarm.disarm("presence");
-    } else if (c.alarmEnabled && isHome && c.presenceDisarm && c.presenceDisarmAlarm && this.alarm.mode === "full" && this.alarm.presenceMayEnd()) {
-      this.log.info(
-        `Somebody came home during the ${presPhase === "entry" ? "entry delay" : "alarm"} \u2013 disarming`
-      );
-      this.alarm.disarm("presence");
+    if (isHome) {
+      this.presenceDisarm(true);
     }
     await this.updateSimulation();
+  }
+  /**
+   * Somebody of the household is at home: disarm full protection when set so
+   *
+   * @param arming true when somebody just came home: the exit delay is ended too. After a restart it is not -
+   * whoever is leaving is still at home then
+   * @returns true when it disarmed
+   */
+  presenceDisarm(arming) {
+    const c = this.config;
+    if (!c.alarmEnabled || !c.presenceDisarm || this.alarm.mode !== "full") {
+      return false;
+    }
+    const phase = this.alarm.status().phase;
+    if (phase === "armed" || arming && phase === "arming") {
+      this.alarm.disarm("presence");
+      return true;
+    }
+    if (c.presenceDisarmAlarm && this.alarm.presenceMayEnd()) {
+      this.log.info(`Somebody is at home during the ${phase === "entry" ? "entry delay" : "alarm"} \u2013 disarming`);
+      this.alarm.disarm("presence");
+      return true;
+    }
+    return false;
   }
   // ======================================================================
   // messages (web component, scripts, admin)

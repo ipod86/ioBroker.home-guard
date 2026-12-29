@@ -198,6 +198,7 @@ Home Guard is a home automation helper, not a certified alarm system. It depends
 -->
 ### **WORK IN PROGRESS**
 * (ipod86) added: option – presence also ends the entry delay and a running burglary alarm
+* (ipod86) fixed: full protection stayed armed after a restart while somebody was already at home
 * (ipod86) hint in the log and the README about the raw data option of the Telegram adapter
 
 ### 0.7.0 (2026-12-10)

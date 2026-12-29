@@ -497,6 +497,11 @@ class HomeGuard extends utils.Adapter {
 		} else {
 			await this.publishAlarm(this.alarm.status());
 		}
+		// somebody is at home already: coming home was before the restart (or not seen during an alarm) - without
+		// this full protection would stay armed with the household inside, as presence only acts on a change
+		if (this.presenceIds.length && this.autoArm && this.someoneHome() && this.presenceDisarm(false)) {
+			this.log.info('Somebody is at home after the start – full protection disarmed');
+		}
 		// a danger detector that went off or a contact opened while the adapter was not running has no further
 		// change that could trigger - check the current values once
 		if (c.alarmEnabled) {
@@ -2214,31 +2219,37 @@ class HomeGuard extends utils.Adapter {
 		if (c.alarmEnabled && !isHome && c.presenceArm && c.presenceArm !== 'off' && this.alarm.mode === 'off') {
 			this.alarm.arm(c.presenceArm, 'presence');
 		}
-		// only while armed or in the exit delay - an entry delay or alarm is ended with the PIN
-		const presPhase = this.alarm.status().phase;
-		if (
-			c.alarmEnabled &&
-			isHome &&
-			c.presenceDisarm &&
-			this.alarm.mode === 'full' &&
-			(presPhase === 'armed' || presPhase === 'arming')
-		) {
-			this.alarm.disarm('presence');
-		} else if (
-			c.alarmEnabled &&
-			isHome &&
-			c.presenceDisarm &&
-			c.presenceDisarmAlarm &&
-			this.alarm.mode === 'full' &&
-			this.alarm.presenceMayEnd()
-		) {
-			// set so: somebody of the household is back - an entry delay or a burglary alarm ends too
-			this.log.info(
-				`Somebody came home during the ${presPhase === 'entry' ? 'entry delay' : 'alarm'} – disarming`,
-			);
-			this.alarm.disarm('presence');
+		if (isHome) {
+			this.presenceDisarm(true);
 		}
 		await this.updateSimulation();
+	}
+
+	/**
+	 * Somebody of the household is at home: disarm full protection when set so
+	 *
+	 * @param arming true when somebody just came home: the exit delay is ended too. After a restart it is not -
+	 * whoever is leaving is still at home then
+	 * @returns true when it disarmed
+	 */
+	private presenceDisarm(arming: boolean): boolean {
+		const c = this.config;
+		if (!c.alarmEnabled || !c.presenceDisarm || this.alarm.mode !== 'full') {
+			return false;
+		}
+		const phase = this.alarm.status().phase;
+		// while armed (or in the exit delay) - an entry delay or alarm is ended with the PIN, unless set so
+		if (phase === 'armed' || (arming && phase === 'arming')) {
+			this.alarm.disarm('presence');
+			return true;
+		}
+		if (c.presenceDisarmAlarm && this.alarm.presenceMayEnd()) {
+			// set so: somebody of the household is back - an entry delay or a burglary alarm ends too
+			this.log.info(`Somebody is at home during the ${phase === 'entry' ? 'entry delay' : 'alarm'} – disarming`);
+			this.alarm.disarm('presence');
+			return true;
+		}
+		return false;
 	}
 
 	// ======================================================================
