@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "home-guard",
-    "version": "0.7.0",
+    "version": "0.8.0",
     "news": {
+      "0.8.0": {
+        "en": "added: option – presence also ends the entry delay and a running burglary alarm\nfixed: full protection stayed armed after a restart while somebody was already at home\nhint in the log and the README about the raw data option of the Telegram adapter",
+        "de": "hinzugefügt: Option — Präsenz beendet auch Einlassverzögerung und Einbruchsalarm\nbehoben: Vollschutz blieb auch nach einem Neustart aktiv, wenn jemand zu Hause war\nHinweis im Log und in der README zur Rohdatenoption des Telegram-Adapters",
+        "ru": "добавлено: опция — присутствие также прекращает задержку входа и срабатывает охранная сигнализация\nисправлено: полная защита оставалась вооруженной после перезапуска, пока кто-то уже был дома\nподсказка в журнале и README о опции необработанных данных адаптера Telegram",
+        "pt": "adição: opção — a presença também encerra o atraso de entrada e o alarme\nfixo: a proteção total permaneceu ativa após o reinício e alguém já estava em casa\ndica no log e no README sobre a opção raw data do adaptador Telegram",
+        "nl": "toegevoegd: optie — aanwezigheid maakt ook een einde aan de toegangsvertraging en een brandend inbraakalarm\nOpgelost: volledige beveiliging bleef ingeschakeld na een herstart terwijl er al iemand thuis was\nhint in het logboek en de README over de optie voor onbewerkte gegevens van de Telegram-adapter",
+        "fr": "ajouté : option — la présence met fin au délai d'entrée et à l'alarme antivol\ncorrigé : la protection totale restait activée après un redémarrage alors que quelqu'un était chez lui\nindice dans le log et le README sur l'option Raw Data de l'adaptateur Telegram",
+        "it": "aggiunto: opzione — la presenza pone fine al ritardo e all'antifurto attivo\nrisolto: protezione completa dopo un riavvio mentre qualcuno era già a casa\nindizio nel log e nel README sui dati grezzi dell'adattatore Telegram",
+        "es": "añadido: opción: la presencia también pone fin al retraso de entrada y activa la alarma\ncorregido: protección total permaneció armada tras un reinicio cuando alguien ya estaba en casa\npista en el log y el README sobre la opción de datos sin procesar del adaptador Telegram",
+        "pl": "dodano: opcja — obecność również kończy opóźnienie wejścia i uruchomiony alarm włamania\nnaprawiono: pełna ochrona pozostała uzbrojona po ponownym uruchomieniu, gdy ktoś był już w domu\npodpowiedź w dzienniku i README na temat opcji surowych danych adaptera Telegram",
+        "uk": "додано: опція — присутність також закінчує затримку входу і працює охоронна сигналізація\nвиправлено: повний захист залишався озброєним після перезапуску, коли хтось уже був вдома\nпідказка в журналі та README про опцію необроблених даних адаптера Telegram",
+        "zh-cn": "添加：选项 — 在线状态还结束了进入延迟和正在运行的入室盗窃警报\n修复：当有人在家时，重启后，全面保护仍处于开启状态\n在日志和自述文件中提示电报适配器的原始数据选项"
+      },
       "0.7.0": {
         "en": "new: IP cameras with snapshot URL – picture of the camera of the triggering sensor with the Telegram alarm message\nnew: buttons under the Telegram alarm message (acknowledge, siren off, false alarm) and the alarm panel as a Telegram menu with PIN keypad",
         "de": "neu: IP-Kameras mit Snapshot-URL – Bild der Kamera des auslösenden Sensors mit der Telegram-Alarmmeldung\nneu: Knöpfe unter der Telegram-Alarmmeldung (Quittieren, Sirene aus, Fehlalarm) und das Alarmpanel als Telegram-Menü mit PIN-Ziffernblock",
@@ -80,19 +93,6 @@
         "pl": "poprawka: wyraźniejsze teksty w ustawieniach i asystent konfiguracji; wskazówki nazwij strony tak, jak robi to lista stron",
         "uk": "виправлення: чіткіші тексти в налаштуваннях та помічнику налаштування; підказки називають сторінки так, як це робить список сторінок",
         "zh-cn": "修复：设置和设置助手中的文字更清晰；提示按照页面列表命名页面"
-      },
-      "0.5.1": {
-        "en": "change: walk test – the door lock is shown below the sensors with its live state and no longer counts\nchange: setting \"after disarming without presence\" – new name, only shown when persons are set up",
-        "de": "Geändert: Gehtest – das Türschloss steht unter den Sensoren mit seinem aktuellen Zustand und zählt nicht mehr mit\nGeändert: Einstellung „Nach dem Unscharfschalten ohne Anwesenheit“ – neuer Name, nur sichtbar, wenn Personen hinterlegt sind",
-        "ru": "изменено: проверка обходом – дверной замок показан под датчиками с текущим состоянием и больше не учитывается\nизменено: настройка «После снятия с охраны без присутствия» – новое название, видна только при заданных людях",
-        "pt": "alterado: teste de passagem – a fechadura aparece abaixo dos sensores com o estado atual e já não conta\nalterado: definição \"Depois de desativar sem presença\" – novo nome, só visível com pessoas configuradas",
-        "nl": "gewijzigd: looptest – het deurslot staat onder de sensoren met zijn actuele toestand en telt niet meer mee\ngewijzigd: instelling \"Na het uitschakelen zonder aanwezigheid\" – nieuwe naam, alleen zichtbaar als er personen zijn ingesteld",
-        "fr": "modifié : test de passage – la serrure s'affiche sous les capteurs avec son état actuel et ne compte plus\nmodifié : paramètre « Après le désarmement sans présence » – nouveau nom, visible seulement si des personnes sont configurées",
-        "it": "modificato: test di passaggio – la serratura è mostrata sotto i sensori con il suo stato attuale e non conta più\nmodificato: impostazione «Dopo il disinserimento senza presenza» – nuovo nome, visibile solo se sono configurate persone",
-        "es": "cambiado: prueba de recorrido – la cerradura se muestra bajo los sensores con su estado actual y ya no cuenta\ncambiado: ajuste «Después de desarmar sin presencia» – nuevo nombre, solo visible con personas configuradas",
-        "pl": "zmiana: test obchodu – zamek drzwi jest pokazany pod czujnikami z aktualnym stanem i nie jest już liczony\nzmiana: ustawienie „Po rozbrojeniu bez obecności” – nowa nazwa, widoczne tylko przy skonfigurowanych osobach",
-        "uk": "змінено: перевірка обходом – дверний замок показано під датчиками з поточним станом, і він більше не враховується\nзмінено: налаштування «Після зняття з охорони без присутності» – нова назва, видно лише за наявності людей",
-        "zh-cn": "更改：巡检测试 – 门锁显示在传感器下方并显示当前状态，不再计入\n更改：“撤防后无人在家时”设置 – 新名称，仅在设置了人员时显示"
       }
     },
     "titleLang": {
